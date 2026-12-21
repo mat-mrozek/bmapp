@@ -149,13 +149,13 @@ test('the same flow reads in Polish', async ({ page }) => {
   await prepareAMeeting(page, 'pl');
 });
 
-/** A meeting's row in the dashboard's tile, apart from the tile's other lists. */
+/** A meeting's row in the dashboard's "Upcoming meetings". */
 function dashboardRow(page: Page, teamName: string) {
   return page
-    .getByRole('region', { name: en.meetingsTile.heading })
-    .getByRole('listitem')
+    .getByRole('region', { name: en.upcoming.heading })
+    .getByRole('article')
     .filter({ hasText: teamName })
-    .filter({ has: page.getByRole('button') });
+    .first();
 }
 
 /*
@@ -221,7 +221,7 @@ test('the host checks readiness and chases who still owes data', async ({
   // 2. Another member answers the pulse check from the dashboard.
   await signInAs(page, other);
   await page.goto('/');
-  await dashboardRow(page, name).getByRole('button', { name: en.meetingsTile.fillPulse }).click();
+  await dashboardRow(page, name).getByRole('link', { name: en.tasks.pulseAction }).click();
   await page.getByRole('radio', { name: `4 – ${en.pulse.rating4}` }).check();
   await page.getByRole('button', { name: en.pulse.save, exact: true }).click();
   await expect(page.getByRole('button', { name: en.pulse.yourAnswer })).toBeVisible();
@@ -230,13 +230,11 @@ test('the host checks readiness and chases who still owes data', async ({
   await signInAs(page, host);
   await page.goto('/');
   const row = dashboardRow(page, name);
-  await expect(row).toContainText(en.meetingsTile.youHost);
-  await expect(row).toContainText(
-    fill(en.meetingsTile.pulseProgress, { answers: '1', members: '3' }),
-  );
-  await expect(row).toContainText(fill(en.meetingsTile.owing_other, { count: '3' }));
+  await expect(row).toContainText(en.upcoming.youHost);
+  await expect(row).toContainText('Pulse Check 1 of 3');
+  await expect(row).toContainText(fill(en.upcoming.owing_other, { count: '3' }));
   await expect(row).not.toContainText('@');
-  await row.getByRole('button', { name: en.meetingsTile.checkReadiness }).click();
+  await row.getByRole('link', { name: en.upcoming.readiness }).click();
   await expect(page).toHaveURL(/#readiness$/);
 
   // 4. The panel, scrolled into view, lists the remaining gaps and who owes them.

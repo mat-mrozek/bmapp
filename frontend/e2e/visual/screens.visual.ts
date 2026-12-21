@@ -163,6 +163,8 @@ async function settle(page: Page, network = true) {
 }
 
 async function shoot(page: Page, theme: string, name: string, fullPage = true) {
+  // No row left hovered by an earlier click: the pointer rests in an empty corner.
+  await page.mouse.move(1439, 899);
   // Overlays are taken at rest, not halfway through their fade.
   await page.screenshot({
     path: `test-results/visual/${theme}/${name}.png`,

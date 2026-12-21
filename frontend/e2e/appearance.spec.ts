@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { THEME_ATTRIBUTE } from '../src/theme/themes';
-import { signInAs } from './auth';
+import { ADMIN_EMAIL, signInAs } from './auth';
+import { apiAs, uniqueSuffix } from './api';
 
 const resolved = JSON.parse(
   readFileSync(resolve(process.cwd(), 'vendor/psei-ds/resolved/tokens.desktop.json'), 'utf8'),
@@ -30,10 +31,15 @@ async function loadedFamilies(page: Page): Promise<string[]> {
   });
 }
 
-test("Text is set in the design system's typefaces", async ({ page }) => {
+test("Text is set in the design system's typefaces", async ({ page, request }) => {
+  // A team's members, where the leader's mark is a code-like label; the
+  // dashboard has none.
+  const admin = await apiAs(request, ADMIN_EMAIL);
+  const name = `E2E Typefaces ${uniqueSuffix()}`;
+  const team = await admin.registerTeam(name, `e2e.typefaces.${uniqueSuffix()}@example.com`);
   await signInAs(page);
-  await page.goto('/');
-  await expect(page.locator('[aria-controls="account-menu"]')).toBeVisible();
+  await page.goto(`/teams/${team.id}/members`);
+  await expect(page.getByRole('heading', { name: `Members of ${name}` })).toBeVisible();
 
   const fonts = await page.evaluate(() => {
     const families = [...document.querySelectorAll('body *')]
@@ -43,7 +49,7 @@ test("Text is set in the design system's typefaces", async ({ page }) => {
   });
 
   expect(fonts.body.split(',')[0]?.replaceAll('"', '')).toBe('Plus Jakarta Sans');
-  // Code-like values (identifiers, figures in the old labels) are monospace.
+  // Code-like values (identifiers, the leader's mark) are monospace.
   expect(fonts.used.sort()).toEqual(['JetBrains Mono', 'Plus Jakarta Sans']);
   const loaded = await loadedFamilies(page);
   expect(loaded).toContain('Plus Jakarta Sans');
