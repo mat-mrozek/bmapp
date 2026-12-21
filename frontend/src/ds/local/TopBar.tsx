@@ -87,7 +87,15 @@ export function TopBar() {
   const signedIn = status === 'signedIn';
 
   return (
-    <AppBar position="sticky" color="inherit" sx={{ backgroundColor: 'var(--ds-surface-default)' }}>
+    <AppBar
+      position="sticky"
+      color="inherit"
+      // The strip and the bar draw their own lines below; the adapter's frame
+      // around the bar would add one above the strip and at both edges. On a
+      // narrow window the bar is clipped rather than scrolling the page
+      // sideways, until the phone's header is designed (stage 8).
+      sx={{ backgroundColor: 'var(--ds-surface-default)', border: 'none', overflowX: 'clip' }}
+    >
       <DeclarationsStrip declarations={summary.data?.declarations} />
       <Box
         sx={{

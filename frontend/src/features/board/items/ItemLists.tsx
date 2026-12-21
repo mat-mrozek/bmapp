@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import {
   nextStage,
   type ItemKind,
@@ -124,12 +124,22 @@ export function ItemLists({
   const focusAfterClose = useRef<FocusAfterClose | null>(null);
   // Where the entry open in the dialog stood, should the dialog close it.
   const dialogIndex = useRef(-1);
-  const { hash, state } = useLocation();
+  const location = useLocation();
+  const { hash, state } = location;
+  const navigate = useNavigate();
   // Off whenever the board is opened, and in neither the address nor storage:
   // the board is mostly shown to the whole team, where it must list every item.
   // The one exception is the dashboard's "All my items", which says so in the
-  // location state; a reload drops that state and turns it off again.
-  const [mine, setMine] = useState(() => (state as { mine?: unknown } | null)?.mine === true);
+  // location state. The browser keeps that state across a reload, so it is
+  // taken out of the history entry once read: a reload turns the filter off.
+  const openedMine = (state as { mine?: unknown } | null)?.mine === true;
+  const [mine, setMine] = useState(openedMine);
+  useEffect(() => {
+    if (!openedMine) return;
+    const rest = { ...(state as Record<string, unknown>) };
+    delete rest.mine;
+    void navigate(location, { replace: true, state: rest });
+  }, [openedMine, state, location, navigate]);
   const scrolledTo = useRef<string | null>(null);
   const named = hash.slice(1);
   const isList = named === anchors.problem || named === anchors.task;

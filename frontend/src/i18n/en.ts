@@ -51,7 +51,7 @@ export const en = {
   topBar: {
     logo: 'PSE Innowacje',
     product: 'Board Meetings',
-    navLabel: 'Sections',
+    navLabel: 'Main navigation',
     dashboard: 'Dashboard',
     teams: 'Teams',
     administration: 'Administration',
@@ -176,30 +176,6 @@ export const en = {
     closed: 'closed',
     closedLabel: '{{team}}: {{count}} closed, open the archive',
   },
-  dashboard: {
-    loading: 'Loading the dashboard…',
-    loadFailed: 'Could not load the dashboard.',
-    eyebrow: 'Weekly team briefing · Kaizen board',
-    heroTitle: 'The team board, online.',
-    heroBody:
-      'Record this meeting’s metric values, work the problems, agree the tasks. Every value belongs to the meeting it was recorded at, so the trend follows the sequence of meetings — not the calendar.',
-    footerNote: 'on-premise · board meetings application',
-    footerEnv: 'v0.1.0 · walking skeleton',
-    // A tile shows at most TILE_LIMIT rows; the visible caption is the same
-    // on both tiles, so the accessible name says what there is more of.
-    more: 'More…',
-    moreTeams: 'More teams',
-    moreMeetings: 'More board meetings',
-  },
-  declarations: {
-    band: 'Company declarations',
-    bandNote: 'Visible on every board',
-    mission: 'Mission',
-    vision: 'Vision',
-    values: 'Our values',
-    strategy: 'Strategic declaration',
-    goals: 'Goals',
-  },
   myTeams: {
     heading: 'My teams',
     // The count renders as a bare figure; this is what names it for a screen
@@ -215,46 +191,8 @@ export const en = {
     noTeams: 'You do not belong to any team yet.',
   },
   meetingsTile: {
-    heading: 'My board meetings',
-    empty: 'No board meeting is coming up.',
-    today: 'Today',
-    notOpened: 'not yet opened',
-    host: 'Host: {{name}}',
-    noHost: 'No host',
-    youHost: 'You host',
-    recorded: '{{recorded}} of {{total}} recorded',
-    pulseProgress: 'Pulse check {{answers}} of {{members}}',
-    // Both catalogues carry every plural form Polish needs, so that they keep
-    // one set of keys; English only ever reaches _one and _other.
-    owing_one: '{{count}} person still owes data',
-    owing_few: '{{count}} people still owe data',
-    owing_many: '{{count}} people still owe data',
-    owing_other: '{{count}} people still owe data',
-    checkReadiness: 'Check readiness',
     pulseAnswered: 'Pulse check answered',
     pulseNotAnswered: 'Pulse check not answered',
-    prepare: 'Prepare data',
-    fillPulse: 'Fill pulse check',
-    start: 'Start meeting',
-    opening: 'Opening the meeting…',
-  },
-  itemsTile: {
-    heading: 'My teams’ problems and tasks',
-    // Colon form, as myTeams.count: one string reads right for any count.
-    scope: 'Across my teams: {{count}}',
-    stage_open: 'Open',
-    stage_in_progress: 'In progress',
-    stage_archived: 'Archived',
-    split: '{{problems}} problems · {{tasks}} tasks',
-    footLeft: 'Raised at the board',
-    footRight: 'Closed → archived, never deleted',
-    teamLinksHeading: 'Lists by team',
-    problemsLink: 'Problems',
-    tasksLink: 'Tasks',
-    archiveLink: 'Archive',
-    assignedHeading: 'Assigned to me',
-    assignedTo: 'Assigned to {{name}}',
-    empty: 'Nothing is assigned to you right now.',
   },
   items: {
     kind_problem: 'Problem',
