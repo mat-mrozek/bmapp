@@ -24,9 +24,6 @@ const EXEMPT = [/^ds\//, /^test\//, /\.test\.tsx?$/];
  * no longer matches, so the list stays exact.
  */
 const LEGACY: Readonly<Record<string, number>> = {
-  'components/AccountControl.module.css': 3,
-  'components/AppHeader.module.css': 6,
-  'components/HeaderToggle.module.css': 1,
   'components/Modal.module.css': 1,
   // The language toggle's flags: pictures of flags, not interface colours.
   'components/flags.tsx': 7,
@@ -36,11 +33,6 @@ const LEGACY: Readonly<Record<string, number>> = {
   'features/board/items/items.module.css': 6,
   'features/board/pulse/PulseTrend.tsx': 3,
   'features/board/pulse/pulse.module.css': 2,
-  'features/dashboard/DashboardPage.module.css': 7,
-  'features/dashboard/DeclarationsBand.module.css': 7,
-  'features/dashboard/ItemsTile.module.css': 12,
-  'features/dashboard/MeetingsTile.module.css': 5,
-  'features/dashboard/TeamsPanel.module.css': 5,
   'features/meetings/meetings.module.css': 1,
   'features/metrics/CreateMetricDialog.module.css': 1,
   'features/projectsAndProducts/DetailPage.module.css': 1,

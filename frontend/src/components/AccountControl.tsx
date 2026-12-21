@@ -12,7 +12,7 @@
  * trigger. The trigger is drawn as in the BM-app topBar: a ghost dark button
  * with the account icon, the name and a chevron.
  */
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import Button from '@mui/material/Button';
@@ -39,13 +39,14 @@ export function AccountControl() {
   const { status, email, signIn, signOut } = useAuth();
   const user = useCurrentUser().data;
   const { followsSystem, followSystem, keepCurrent } = useTheme();
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const { pathname } = useLocation();
+  // Opened on one page: a change of page by any means closes the menu.
+  const [opened, setOpened] = useState<{ anchor: HTMLElement; on: string } | null>(null);
+  const anchor = opened?.on === pathname ? opened.anchor : null;
+  const setAnchor = (element: HTMLElement | null) =>
+    setOpened(element ? { anchor: element, on: pathname } : null);
   const followId = useId();
   const open = anchor !== null;
-
-  // A change of page by any means closes the menu.
-  useEffect(() => setAnchor(null), [pathname]);
 
   if (status === 'restoring') {
     return <Typography variant="labelLarge">{t('auth.restoring')}</Typography>;

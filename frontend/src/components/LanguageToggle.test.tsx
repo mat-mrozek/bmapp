@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import MenuList from '@mui/material/MenuList';
 import { LanguageToggle } from './LanguageToggle';
 import { renderWithLanguage } from '../test/render';
 import { en } from '../i18n/en';
@@ -21,7 +22,12 @@ const flagShown = (button: HTMLElement) =>
 
 describe('LanguageToggle', () => {
   it('offers Polish while the interface is in English', async () => {
-    await renderWithLanguage(<LanguageToggle />, 'en');
+    await renderWithLanguage(
+      <MenuList>
+        <LanguageToggle />
+      </MenuList>,
+      'en',
+    );
 
     const toggle = screen.getByRole('menuitem', { name: en.language.switchToPl });
     expect(flagShown(toggle)).toBe('pl');
@@ -31,7 +37,12 @@ describe('LanguageToggle', () => {
   });
 
   it('offers English while the interface is in Polish', async () => {
-    await renderWithLanguage(<LanguageToggle />, 'pl');
+    await renderWithLanguage(
+      <MenuList>
+        <LanguageToggle />
+      </MenuList>,
+      'pl',
+    );
 
     const toggle = screen.getByRole('menuitem', { name: pl.language.switchToEn });
     expect(flagShown(toggle)).toBe('en');
@@ -41,7 +52,12 @@ describe('LanguageToggle', () => {
   });
 
   it('switches to Polish, and the document language follows', async () => {
-    await renderWithLanguage(<LanguageToggle />, 'en');
+    await renderWithLanguage(
+      <MenuList>
+        <LanguageToggle />
+      </MenuList>,
+      'en',
+    );
 
     await userEvent.click(screen.getByRole('menuitem', { name: en.language.switchToPl }));
 
@@ -51,7 +67,12 @@ describe('LanguageToggle', () => {
   });
 
   it('switches back to English, and the document language follows', async () => {
-    await renderWithLanguage(<LanguageToggle />, 'pl');
+    await renderWithLanguage(
+      <MenuList>
+        <LanguageToggle />
+      </MenuList>,
+      'pl',
+    );
 
     await userEvent.click(screen.getByRole('menuitem', { name: pl.language.switchToEn }));
 
@@ -64,7 +85,12 @@ describe('LanguageToggle', () => {
     ['Enter', '{Enter}'],
     ['Space', ' '],
   ])('works from the keyboard with %s', async (_, key) => {
-    await renderWithLanguage(<LanguageToggle />, 'en');
+    await renderWithLanguage(
+      <MenuList>
+        <LanguageToggle />
+      </MenuList>,
+      'en',
+    );
 
     screen.getByRole('menuitem', { name: en.language.switchToPl }).focus();
     await userEvent.keyboard(key);
@@ -75,7 +101,12 @@ describe('LanguageToggle', () => {
   });
 
   it('does not rely on the flag alone', async () => {
-    await renderWithLanguage(<LanguageToggle />, 'en');
+    await renderWithLanguage(
+      <MenuList>
+        <LanguageToggle />
+      </MenuList>,
+      'en',
+    );
 
     const toggle = screen.getByRole('menuitem', { name: en.language.switchToPl });
     // The flag is never announced...
@@ -90,7 +121,9 @@ describe('LanguageToggle', () => {
       return (
         <>
           <input aria-label="draft" value={value} onChange={(e) => setValue(e.target.value)} />
-          <LanguageToggle />
+          <MenuList>
+            <LanguageToggle />
+          </MenuList>
         </>
       );
     }
@@ -104,7 +137,12 @@ describe('LanguageToggle', () => {
   });
 
   it('remembers the choice the user made', async () => {
-    await renderWithLanguage(<LanguageToggle />, 'en');
+    await renderWithLanguage(
+      <MenuList>
+        <LanguageToggle />
+      </MenuList>,
+      'en',
+    );
 
     await userEvent.click(screen.getByRole('menuitem', { name: en.language.switchToPl }));
 

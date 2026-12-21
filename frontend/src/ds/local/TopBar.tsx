@@ -10,7 +10,7 @@
  * (administrators only) centred on the bar, the theme button and the account
  * menu. Exactly one tab is selected: the one whose pages are shown.
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link as RouterLink, matchPath, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import AppBar from '@mui/material/AppBar';
@@ -77,19 +77,19 @@ export function TopBar() {
   const isAdmin = useIsAdmin();
   const { theme } = useTheme();
   const summary = useDashboardSummary();
-  const [teamsAnchor, setTeamsAnchor] = useState<HTMLElement | null>(null);
+  // Opened on one page: a change of page by any means closes the menu.
+  const [opened, setOpened] = useState<{ anchor: HTMLElement; on: string } | null>(null);
+  const teamsAnchor = opened?.on === pathname ? opened.anchor : null;
   const teamsOpen = teamsAnchor !== null;
+  const setTeamsAnchor = (anchor: HTMLElement | null) =>
+    setOpened(anchor ? { anchor, on: pathname } : null);
   const current = destinationOf(pathname, isAdmin);
   const signedIn = status === 'signedIn';
-
-  // A change of page by any means closes the menu.
-  useEffect(() => setTeamsAnchor(null), [pathname]);
 
   return (
     <AppBar position="sticky" color="inherit" sx={{ backgroundColor: 'var(--ds-surface-default)' }}>
       <DeclarationsStrip declarations={summary.data?.declarations} />
       <Box
-        component="header"
         sx={{
           position: 'relative',
           height: 'var(--ds-spacing-16)',
