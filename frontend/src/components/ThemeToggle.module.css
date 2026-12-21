@@ -1,8 +1,0 @@
-/* The half-filled circle from the mockup: decorative, hidden from the name. */
-.dial {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 1px solid var(--line-2);
-  background: linear-gradient(90deg, var(--ink) 50%, transparent 50%);
-}

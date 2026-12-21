@@ -1,5 +1,5 @@
 import { Navigate, Outlet, Route, Routes } from 'react-router';
-import { AppHeader } from './components/AppHeader';
+import { TopBar } from './ds/local/TopBar';
 import { useAuth } from './features/auth/AuthProvider';
 import { AuthCallbackPage } from './features/auth/AuthCallbackPage';
 import { SignedOutPanel } from './features/auth/SignedOutPanel';
@@ -22,7 +22,8 @@ import { TeamsPage } from './features/teams/TeamsPage';
 /**
  * The route table.
  *
- * The header is on the layout route, so every page has it by construction.
+ * The header - the declarations strip and the top bar - is on the layout
+ * route, so every page has it by construction.
  * An address nobody recognises lands on the dashboard rather than on an error: the
  * dashboard is the way in to everything else, which is what someone who
  * mistyped a URL needs.
@@ -38,7 +39,7 @@ export function AppRoutes({ completeSignIn }: { completeSignIn: () => Promise<bo
       <Route
         element={
           <>
-            <AppHeader />
+            <TopBar />
             <Outlet />
           </>
         }

@@ -8,7 +8,6 @@
  * already held to.
  */
 import type { ReactNode, SVGProps } from 'react';
-import type { ValueIcon as ValueIconCode } from '../api/dashboard';
 
 export type IconProps = Omit<SVGProps<SVGSVGElement>, 'viewBox' | 'children'>;
 
@@ -83,15 +82,6 @@ export function PulseIcon(props: IconProps) {
   );
 }
 
-/** Start a meeting. */
-export function PlayIcon(props: IconProps) {
-  return (
-    <Glyph {...props}>
-      <path d="M7 4.5v15l12-7.5z" />
-    </Glyph>
-  );
-}
-
 export function ProblemIcon(props: IconProps) {
   return (
     <Glyph {...props}>
@@ -136,15 +126,6 @@ export function BoardIcon(props: IconProps) {
     <Glyph {...props}>
       <rect x="3.5" y="4" width="17" height="16" rx="2" />
       <path d="M3.5 10h17M12 10v10" />
-    </Glyph>
-  );
-}
-
-/** "More…": the rest of a tile's list, on its own page. */
-export function ArrowRightIcon(props: IconProps) {
-  return (
-    <Glyph {...props}>
-      <path d="M4.5 12h15M13 5.5l6.5 6.5-6.5 6.5" />
     </Glyph>
   );
 }
@@ -262,112 +243,6 @@ export function FolderIcon(props: IconProps) {
       <path d="M3.5 6.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" />
     </Glyph>
   );
-}
-
-/** The mission. */
-export function TargetIcon(props: IconProps) {
-  return (
-    <Glyph {...props}>
-      <circle cx="12" cy="12" r="8.5" />
-      <circle cx="12" cy="12" r="5" />
-      <circle cx="12" cy="12" r="1.5" />
-    </Glyph>
-  );
-}
-
-/** The vision. */
-export function EyeIcon(props: IconProps) {
-  return (
-    <Glyph {...props}>
-      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
-      <circle cx="12" cy="12" r="3" />
-    </Glyph>
-  );
-}
-
-/** The strategic declaration: a compass, the direction set for years ahead. */
-export function CompassIcon(props: IconProps) {
-  return (
-    <Glyph {...props}>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M15.5 8.5 13.2 13.2 8.5 15.5 10.8 10.8z" />
-    </Glyph>
-  );
-}
-
-/** The goals. */
-export function FlagIcon(props: IconProps) {
-  return (
-    <Glyph {...props}>
-      <path d="M5 21V4M5 4.5h12l-2.5 4 2.5 4H5" />
-    </Glyph>
-  );
-}
-
-/*
- * The four values, after the legacy board's Start view: an outlined hexagon
- * with the value's sign inside, the same paths redrawn in the theme's ink
- * rather than the legacy gold.
- */
-function Hexagon({ children, ...props }: IconProps & { children: ReactNode }) {
-  return (
-    <Glyph viewBox="0 0 64 72" size={44} strokeWidth={2} {...props}>
-      <polygon points="32,3 60,19 60,53 32,69 4,53 4,19" strokeWidth={1.6} />
-      {children}
-    </Glyph>
-  );
-}
-
-/** Effectiveness: a check. */
-export function EffectivenessIcon(props: IconProps) {
-  return (
-    <Hexagon {...props}>
-      <path d="M22,37 L29,44 L43,28" />
-    </Hexagon>
-  );
-}
-
-/** Passion: a flame. */
-export function PassionIcon(props: IconProps) {
-  return (
-    <Hexagon {...props}>
-      <path d="M32,22 C 27,29 25,33 25,38 a7,7 0 0 0 14,0 c0,-3 -1.5,-5.5 -3,-8 -1,2 -2,3 -4,4 0,-4 0,-8 0,-12z" />
-    </Hexagon>
-  );
-}
-
-/** Innovation: a bulb. */
-export function InnovationIcon(props: IconProps) {
-  return (
-    <Hexagon {...props}>
-      <circle cx="32" cy="33" r="8" />
-      <path d="M28,44 L36,44 M29,48 L35,48 M32,25 L32,22 M41,29 L43,27 M23,29 L21,27" />
-    </Hexagon>
-  );
-}
-
-/** Collaboration: two figures. */
-export function CollaborationIcon(props: IconProps) {
-  return (
-    <Hexagon {...props}>
-      <circle cx="24" cy="30" r="4.5" />
-      <circle cx="40" cy="30" r="4.5" />
-      <path d="M16,48 c0,-6 4,-9 8,-9 4,0 6,2 8,2 2,0 4,-2 8,-2 4,0 8,3 8,9" />
-    </Hexagon>
-  );
-}
-
-const VALUE_ICONS = {
-  effectiveness: EffectivenessIcon,
-  passion: PassionIcon,
-  innovation: InnovationIcon,
-  collaboration: CollaborationIcon,
-} as const;
-
-/** The pictogram for a value, chosen by the code the API sends with it. */
-export function ValueIcon({ icon, ...props }: IconProps & { icon: ValueIconCode }) {
-  const Icon = VALUE_ICONS[icon];
-  return <Icon data-icon={icon} {...props} />;
 }
 
 /** A project's metric: a briefcase. */

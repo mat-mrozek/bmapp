@@ -56,7 +56,8 @@ class TestUpcoming:
         plan = upcoming([today, next_week, later], WEDNESDAYS, MONDAY)
 
         assert plan.opened == [today, next_week]
-        assert plan.proposed is None
+        # The schedule's next free date after the listed meetings: Wednesday 21.
+        assert plan.proposed == (datetime.date(2026, 10, 21), datetime.time(13, 0))
         assert plan.next_meeting_at == today.starts_at
 
     def test_without_one_today_the_first_after_today_is_listed(self) -> None:

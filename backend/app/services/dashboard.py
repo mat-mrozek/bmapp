@@ -436,7 +436,8 @@ class Upcoming:
 
     #: The opened meetings that still take values, dated today or later.
     opened: list[OpenedMeeting]
-    #: The schedule's proposal, when no meeting is opened from today on.
+    #: The schedule's proposal: its next free date after the listed meetings,
+    #: or from today on when none is listed.
     proposed: tuple[datetime.date, datetime.time] | None
     next_meeting_at: datetime.datetime | None
 
@@ -454,7 +455,14 @@ def upcoming(
     editable = editable_meetings(dates, today)
     listed = [meeting for meeting in opened if meeting.date in editable]
     if listed:
-        return Upcoming(listed, None, min(meeting.starts_at for meeting in listed))
+        # The schedule's next date after the listed meetings is shown too, as
+        # the dashboard drawn in Figma has it, so the team can open it ahead.
+        after = max(meeting.date for meeting in listed) + datetime.timedelta(days=1)
+        return Upcoming(
+            listed,
+            propose_next(schedule, dates, after),
+            min(meeting.starts_at for meeting in listed),
+        )
     proposed = propose_next(schedule, dates, today)
     return Upcoming([], proposed, to_instant(*proposed) if proposed else None)
 

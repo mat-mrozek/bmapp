@@ -10,6 +10,7 @@
  */
 import { useMemo } from 'react';
 import type { ReactNode } from 'react';
+import CssBaseline from '@mui/material/CssBaseline';
 import { ThemeProvider as MuiThemeProvider, useColorScheme } from '@mui/material/styles';
 import { appTheme } from '../ds/theme';
 import { resolveTheme, themeStorage } from './detect';
@@ -26,6 +27,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       noSsr
       disableTransitionOnChange
     >
+      {/* The body's type, colour and background from the design system, and
+          its tone rules (redesign-dashboard decision 7). */}
+      <CssBaseline />
       {children}
     </MuiThemeProvider>
   );

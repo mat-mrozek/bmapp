@@ -1,34 +1,32 @@
 import { useTranslation } from 'react-i18next';
+import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded';
+import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
+import { DsIconButton } from '../../vendor/psei-ds/adapters/mui/DsIconButton';
 import { useTheme } from '../theme/ThemeProvider';
-import shared from './HeaderToggle.module.css';
-import styles from './ThemeToggle.module.css';
 
 const SWITCH_TO = { dark: 'theme.switchToDark', light: 'theme.switchToLight' } as const;
 const CURRENT = { dark: 'theme.currentDark', light: 'theme.currentLight' } as const;
 
 /**
- * The theme control.
- *
- * Captioned with the theme it would switch to, as the mockup has it. That
- * caption alone is ambiguous read out of context - "Light" could as easily be
- * the theme you are in - so the accessible name says which way it goes and the
- * description says where you are now.
+ * The theme control in the header: one click switches to the other theme
+ * (`iconButton · Motyw` in the BM-app topBar, button dark ghost medium,
+ * no label). The icon shows the theme it switches to; the accessible name
+ * says which way it goes and the description says where you are now.
  */
 export function ThemeToggle() {
   const { t } = useTranslation();
   const { theme, next, toggle } = useTheme();
 
   return (
-    <button
-      type="button"
-      className={shared.toggle}
+    <DsIconButton
+      icon={next === 'dark' ? <DarkModeRoundedIcon /> : <LightModeRoundedIcon />}
+      color="dark"
+      variant="text"
+      size="medium"
       onClick={toggle}
       aria-label={t(SWITCH_TO[next])}
+      aria-description={t(CURRENT[theme])}
       title={t(CURRENT[theme])}
-    >
-      <span className={styles.dial} aria-hidden="true" />
-      <span>{t(`theme.${next}`)}</span>
-      <span className="visually-hidden">{t(CURRENT[theme])}</span>
-    </button>
+    />
   );
 }

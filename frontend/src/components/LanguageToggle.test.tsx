@@ -1,5 +1,5 @@
 /**
- * Scenarios for "A user can change the language" and "The document reports the
+ * Scenarios for "A user can change the language" (the toggle is an item of the account menu) and "The document reports the
  * active language" in specs/localization/spec.md.
  */
 import { useState } from 'react';
@@ -23,7 +23,7 @@ describe('LanguageToggle', () => {
   it('offers Polish while the interface is in English', async () => {
     await renderWithLanguage(<LanguageToggle />, 'en');
 
-    const toggle = screen.getByRole('button', { name: en.language.switchToPl });
+    const toggle = screen.getByRole('menuitem', { name: en.language.switchToPl });
     expect(flagShown(toggle)).toBe('pl');
     expect(screen.getByText(en.language.pl)).toHaveAttribute('lang', 'pl');
     expect(screen.getByText(en.language.currentEn)).toBeInTheDocument();
@@ -33,7 +33,7 @@ describe('LanguageToggle', () => {
   it('offers English while the interface is in Polish', async () => {
     await renderWithLanguage(<LanguageToggle />, 'pl');
 
-    const toggle = screen.getByRole('button', { name: pl.language.switchToEn });
+    const toggle = screen.getByRole('menuitem', { name: pl.language.switchToEn });
     expect(flagShown(toggle)).toBe('en');
     expect(screen.getByText(pl.language.en)).toHaveAttribute('lang', 'en');
     expect(screen.getByText(pl.language.currentPl)).toBeInTheDocument();
@@ -43,9 +43,9 @@ describe('LanguageToggle', () => {
   it('switches to Polish, and the document language follows', async () => {
     await renderWithLanguage(<LanguageToggle />, 'en');
 
-    await userEvent.click(screen.getByRole('button', { name: en.language.switchToPl }));
+    await userEvent.click(screen.getByRole('menuitem', { name: en.language.switchToPl }));
 
-    const toggle = await screen.findByRole('button', { name: pl.language.switchToEn });
+    const toggle = await screen.findByRole('menuitem', { name: pl.language.switchToEn });
     expect(flagShown(toggle)).toBe('en');
     expect(document.documentElement.lang).toBe('pl');
   });
@@ -53,9 +53,9 @@ describe('LanguageToggle', () => {
   it('switches back to English, and the document language follows', async () => {
     await renderWithLanguage(<LanguageToggle />, 'pl');
 
-    await userEvent.click(screen.getByRole('button', { name: pl.language.switchToEn }));
+    await userEvent.click(screen.getByRole('menuitem', { name: pl.language.switchToEn }));
 
-    const toggle = await screen.findByRole('button', { name: en.language.switchToPl });
+    const toggle = await screen.findByRole('menuitem', { name: en.language.switchToPl });
     expect(flagShown(toggle)).toBe('pl');
     expect(document.documentElement.lang).toBe('en');
   });
@@ -66,16 +66,18 @@ describe('LanguageToggle', () => {
   ])('works from the keyboard with %s', async (_, key) => {
     await renderWithLanguage(<LanguageToggle />, 'en');
 
-    screen.getByRole('button', { name: en.language.switchToPl }).focus();
+    screen.getByRole('menuitem', { name: en.language.switchToPl }).focus();
     await userEvent.keyboard(key);
 
-    expect(await screen.findByRole('button', { name: pl.language.switchToEn })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('menuitem', { name: pl.language.switchToEn }),
+    ).toBeInTheDocument();
   });
 
   it('does not rely on the flag alone', async () => {
     await renderWithLanguage(<LanguageToggle />, 'en');
 
-    const toggle = screen.getByRole('button', { name: en.language.switchToPl });
+    const toggle = screen.getByRole('menuitem', { name: en.language.switchToPl });
     // The flag is never announced...
     expect(toggle.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     // ...and the name and the visible caption carry the language without it.
@@ -95,18 +97,18 @@ describe('LanguageToggle', () => {
     await renderWithLanguage(<WithField />, 'en');
 
     await userEvent.type(screen.getByLabelText('draft'), 'Half typed');
-    await userEvent.click(screen.getByRole('button', { name: en.language.switchToPl }));
+    await userEvent.click(screen.getByRole('menuitem', { name: en.language.switchToPl }));
 
-    await screen.findByRole('button', { name: pl.language.switchToEn });
+    await screen.findByRole('menuitem', { name: pl.language.switchToEn });
     expect(screen.getByLabelText('draft')).toHaveValue('Half typed');
   });
 
   it('remembers the choice the user made', async () => {
     await renderWithLanguage(<LanguageToggle />, 'en');
 
-    await userEvent.click(screen.getByRole('button', { name: en.language.switchToPl }));
+    await userEvent.click(screen.getByRole('menuitem', { name: en.language.switchToPl }));
 
-    await screen.findByRole('button', { name: pl.language.switchToEn });
+    await screen.findByRole('menuitem', { name: pl.language.switchToEn });
     expect(window.localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('pl');
   });
 });

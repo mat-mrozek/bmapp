@@ -205,9 +205,10 @@ def test_the_dashboard_costs_a_fixed_number_of_statements(
     one, one_cost = _statements(session, client_as(lone))
     three, three_cost = _statements(session, client_as(busy))
 
-    assert (len(one["teams"]), len(one["meetings"]), len(one["assigned_items"])) == (1, 2, 2)
-    assert (len(three["teams"]), len(three["meetings"]), len(three["assigned_items"])) == (3, 6, 6)
-    assert all(m["recorded"] is not None for m in three["meetings"])
+    # Two opened meetings per team, and the date the schedule proposes after them.
+    assert (len(one["teams"]), len(one["meetings"]), len(one["assigned_items"])) == (1, 3, 2)
+    assert (len(three["teams"]), len(three["meetings"]), len(three["assigned_items"])) == (3, 9, 6)
+    assert all(m["recorded"] is not None for m in three["meetings"] if m["meeting_id"])
     assert len(one_cost) == len(three_cost), (one_cost, three_cost)
     # The teams, their meetings from today on, their active metrics, the values
     # at the listed meetings, the pulse answers, who still owes data, each

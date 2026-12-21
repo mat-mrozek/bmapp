@@ -5,6 +5,7 @@
  * Infrastructure has never met.
  */
 import { vi } from 'vitest';
+import type { DashboardTeam } from '../../api/dashboard';
 import type { Meeting, MeetingList } from '../../api/meetings';
 import type { PulseResults } from '../../api/pulse';
 import type { Team } from '../../api/teams';
@@ -12,6 +13,42 @@ import { derivedName, pulseResults } from '../board/boardFixture';
 import { dashboardSummary } from '../dashboard/dashboardFixture';
 
 export const NOW = new Date('2026-10-12T08:00:00Z');
+
+const NO_ITEMS = { not_started: 0, in_progress: 0, overdue: 0, closed: 0 };
+
+/** The viewer's three teams as the dashboard summary lists them. */
+export const PERSONAL_TEAMS: DashboardTeam[] = [
+  {
+    id: 'platform-core',
+    name: 'Platform Core',
+    initials: 'PC',
+    role: 'leader',
+    schedule: { weekday: 3, start_time: '13:00' },
+    next_meeting_at: '2026-10-14T11:00:00Z',
+    members: 6,
+    items: NO_ITEMS,
+  },
+  {
+    id: 'payments',
+    name: 'Payments',
+    initials: 'PY',
+    role: 'member',
+    schedule: null,
+    next_meeting_at: '2026-10-16T11:00:00Z',
+    members: 4,
+    items: NO_ITEMS,
+  },
+  {
+    id: 'infrastructure',
+    name: 'Infrastructure',
+    initials: 'IN',
+    role: 'member',
+    schedule: null,
+    next_meeting_at: null,
+    members: 3,
+    items: NO_ITEMS,
+  },
+];
 
 export function teamMeeting(teamId: string, date: string, host: string | null = null): Meeting {
   return {
@@ -67,7 +104,7 @@ export const ALL_TEAMS: Team[] = [
 export function serve(
   fetchMock: ReturnType<typeof vi.fn>,
   {
-    summary = dashboardSummary(),
+    summary = dashboardSummary({ teams: PERSONAL_TEAMS }),
     pulse = {},
     meetings = MEETINGS,
   }: {

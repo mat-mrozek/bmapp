@@ -6,6 +6,16 @@
  * colour, type size or spacing may be written as a value
  * (src/styles/designSystem.test.ts holds the rest of the application to that).
  * Every token needs a row in docs/ds-odstepstwa.md; set the dark value under
- * [data-ds-theme='dark'] as the package does. Empty until a redesigned page
- * needs one (the chart colours, O-02, and the declarations accent, O-03).
+ * [data-ds-theme='dark'] as the package does.
  */
+
+/* ds-odstepstwa: O-03 - the declarations' labels: the brand's navy in the
+   light theme, the gold of the board presentations in the dark one (the
+   BM-app Figma collection "BMAPP Brand", variable declarations/label). */
+:root {
+  --bmapp-declarations-label: var(--ds-brand-primary);
+}
+
+[data-ds-theme='dark'] {
+  --bmapp-declarations-label: #e8b04a;
+}

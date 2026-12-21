@@ -81,7 +81,11 @@ def test_an_opened_meeting_comes_before_the_proposal(
 
     (listed,) = dashboard["teams"]
     assert listed["next_meeting_at"] == "2026-10-15T08:00:00Z"
-    assert [meeting["meeting_id"] for meeting in dashboard["meetings"]] == [thursday["id"]]
+    # The schedule's next Wednesday after it is listed as not yet opened.
+    assert [(m["meeting_id"], m["date"]) for m in dashboard["meetings"]] == [
+        (thursday["id"], "2026-10-15"),
+        (None, "2026-10-21"),
+    ]
 
 
 def test_a_team_with_no_meeting_and_no_schedule(client: TestClient, client_as: ClientAs) -> None:

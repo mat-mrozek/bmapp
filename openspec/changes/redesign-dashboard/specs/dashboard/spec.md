@@ -33,7 +33,7 @@ The system SHALL show, on every page and above the header, a declarations strip 
 
 ### Requirement: The dashboard lists the viewer's board meetings
 
-The system SHALL show a section "Upcoming meetings" listing, from the viewer's teams' meetings that still take values and are dated today or later, the three that start soonest; a team with none SHALL contribute the date its schedule proposes, marked as not yet opened. Each row SHALL show its team and its date and start time. An opened row SHALL show its host and, in words and as a bar, its values and pulse answers of how many, and how many people still owe data.
+The system SHALL show a section "Upcoming meetings" listing, from the viewer's teams' meetings that still take values and are dated today or later, the three that start soonest, and each team's next free date its schedule proposes after them, marked as not yet opened. Each row SHALL show its team and its date and start time. An opened row SHALL show its host and, in words and as a bar, its values and pulse answers of how many, and how many people still owe data.
 
 #### Scenario: Today's and the next meeting are listed
 
@@ -461,6 +461,11 @@ The system SHALL list, in a section "My teams", every team the viewer is a membe
 
 - **WHEN** a team of the viewer has no meeting dated today or later and its board has no schedule
 - **THEN** the team is listed saying that it has no schedule
+
+#### Scenario: An opened meeting comes before the proposal
+
+- **WHEN** a team meets on Wednesdays and has opened a meeting for this Thursday
+- **THEN** its next meeting is this Thursday's, and "Upcoming meetings" lists Thursday's meeting and, after it, next Wednesday as not yet opened
 
 #### Scenario: A viewer on no team
 

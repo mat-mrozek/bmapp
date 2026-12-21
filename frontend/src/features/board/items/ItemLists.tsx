@@ -124,10 +124,12 @@ export function ItemLists({
   const focusAfterClose = useRef<FocusAfterClose | null>(null);
   // Where the entry open in the dialog stood, should the dialog close it.
   const dialogIndex = useRef(-1);
+  const { hash, state } = useLocation();
   // Off whenever the board is opened, and in neither the address nor storage:
   // the board is mostly shown to the whole team, where it must list every item.
-  const [mine, setMine] = useState(false);
-  const { hash, state } = useLocation();
+  // The one exception is the dashboard's "All my items", which says so in the
+  // location state; a reload drops that state and turns it off again.
+  const [mine, setMine] = useState(() => (state as { mine?: unknown } | null)?.mine === true);
   const scrolledTo = useRef<string | null>(null);
   const named = hash.slice(1);
   const isList = named === anchors.problem || named === anchors.task;
