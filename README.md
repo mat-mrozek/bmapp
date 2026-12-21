@@ -42,11 +42,14 @@ docker compose up -d          # PostgreSQL + backend + frontend
 docker compose exec backend alembic upgrade head
 ```
 
-Then open <http://localhost:5173>. You land on the dashboard. The header leads to
-your teams, meetings and pulse checks, and its Configuration group to the team
-registration page at `/teams`, the team metrics and the metric types. The header also carries the
-English/Polish language toggle, the dark/light theme toggle — dark by default, and
-your choice is remembered — and the account control.
+Then open <http://localhost:5173>. You land on the dashboard. Above every page
+sit the company's declarations, one line you can open in full, and the header:
+the Dashboard tab, the Teams menu (your teams and "All teams", the registration
+page at `/teams`), Administration for administrators (the metric types), the
+dark/light theme button — dark by default, and your choice is remembered — and
+the account menu, which carries the English/Polish language toggle. My teams,
+My meetings, My pulse check and the team metrics keep their addresses
+(`/my-teams`, `/my-meetings`, `/my-pulse`, `/team-metrics`).
 
 ### Signing in locally
 
@@ -169,8 +172,8 @@ once at startup: a language you chose explicitly before, else the first
 supported language the browser asks for (`pl-PL` counts as Polish), else
 English.
 
-To read it in Polish, click the language toggle in the page header — while the
-page is in English it shows the Polish flag and "Polski". The
+To read it in Polish, open the account menu in the page header and choose the
+language item — while the page is in English it offers Polish. The
 choice is remembered in `localStorage` under `bmapp.language` and applies on
 your next visit, so to get back to browser detection, clear that key. You can
 also set it directly — this is how the Playwright specs pin a language:
@@ -181,7 +184,7 @@ localStorage.setItem('bmapp.language', 'pl');   // in the browser console, then 
 
 ### Adding a language
 
-The header's language control is a two-state toggle, so a third language first
+The account menu's language item is a two-state toggle, so a third language first
 needs a control that can offer every language: `src/i18n/languages.test.ts`
 fails as soon as `SUPPORTED_LANGUAGES` grows past two, to make that impossible
 to miss. With that control in place:

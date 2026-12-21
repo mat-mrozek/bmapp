@@ -48,6 +48,8 @@ None.
 - `localization`: the language toggle sits in the account menu instead of the header.
 - `problems-and-tasks`: "Assigned to me" may start on when the board is opened from the dashboard's
   "All my items".
+- `appearance`: a step of work on the dashboard is a link drawn as a button; the dashboard's list
+  links are links.
 
 ## Impact
 
@@ -57,5 +59,8 @@ None.
   O-03), `src/ds/overrides.ts` (soft chip outline, O-04). Unit and e2e tests of the dashboard and the
   navigation rewritten; the dashboard's files leave the legacy list in `designSystem.test.ts`.
 - Backend: `GET /dashboard` response (additive fields per team and per meeting; `funnel`,
-  `strategy` and the value `icon` removed — the frontend is their only reader).
+  `strategy` and the value `icon` removed — the frontend is their only reader). The board meetings
+  list also proposes each team's next free date after its opened meetings, as the Figma frame draws.
+- Phone: the narrow-window dashboard test goes; the phone's header and dashboard are stage 8. Until
+  then the header is clipped on a narrow window rather than scrolling the page sideways.
 - No new dependency.

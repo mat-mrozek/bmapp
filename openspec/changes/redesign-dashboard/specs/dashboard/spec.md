@@ -531,8 +531,8 @@ The system SHALL close the Teams menu and the account control's menu when the vi
 
 #### Scenario: Opening one menu closes the other
 
-- **WHEN** the Teams menu is open and the visitor opens the account control's menu
-- **THEN** the account menu is open and the Teams menu is closed
+- **WHEN** the Teams menu is open and the visitor chooses the account control, and then chooses it again
+- **THEN** the first choice closes the Teams menu, the second opens the account menu, and the two are never open together
 
 #### Scenario: An open menu is not covered
 

@@ -51,6 +51,9 @@ are removed, and a goal group carries its `year` instead of a horizon text.
   these are response fields, and the frontend ships with the backend.
 - **Alternative rejected:** a second endpoint for the viewer's tasks. Two requests to draw one page,
   and two places to keep in step with the board.
+- The board meetings list also proposes each team's next free date after the opened meetings it
+  lists (`propose_next` from the day after the latest listed date), as the frame draws an "Open
+  meeting" row under an opened one. Before, a team with an opened meeting got no proposal.
 
 ### 2. Which rows expand and which action is filled is decided in one function
 
@@ -74,6 +77,10 @@ the window.
   `appBar`, so menus and dialogs stay above it without code of ours.
 - **Alternative rejected:** a fixed-height layout with `overflow: auto` on `main`. It matches the
   Figma frame literally but changes scrolling on eleven pages that this change does not redesign.
+- The adapter draws a frame around an `AppBar`; the strip and the bar draw their own lines below, so
+  the frame is switched off. On a window narrower than the bar the header is clipped rather than
+  scrolling the page sideways: the phone's header is stage 8, and the narrow-window dashboard e2e
+  test goes with the old header.
 
 ### 4. Local components live in `src/ds/local/`, one per Figma component
 
@@ -144,7 +151,8 @@ a failing request).
   there). `single-team-list` replaces it in stage 6.
 - "All my items" shows only with more than five items and leads to the board of the team holding
   most of them, passing `{ mine: true }` in the location state: the "Assigned to me" toggle stays
-  out of the address, as its requirement asks, and a reload turns it off.
+  out of the address, as its requirement asks. The browser keeps location state across a reload,
+  so the board takes `mine` out of the history entry once it has read it; a reload turns it off.
 
 ### 11. "Open meeting" stays on the dashboard
 
@@ -156,7 +164,9 @@ tasks, which the row now shows; leaving for the board would hide them.
 
 The menu lists the other four stages under "Change stage" and "Show on board". It saves through the
 same item update the board uses, then refetches the summary; a polite live region announces the new
-stage, or that the item was closed. No undo: the board's undo belongs to its own list.
+stage, or that the item was closed. Choosing "Act" first asks for confirmation in a dialog, with the
+board's own words: closing archives the item for good. No undo: the board's undo belongs to its own
+list, and the confirmation stands in for it.
 
 ## Risks / Trade-offs
 
