@@ -1,30 +1,37 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BMAPP</title>
     <script>
       /*
-       * Apply a remembered theme before the bundle loads, so a user who chose
-       * the light theme does not see the dark one flash first.
+       * Apply the theme before the bundle loads, so a user who chose the light
+       * theme, or whose system asks for it, does not see the dark one flash
+       * first (or the other way round). MUI takes over from here and sets the
+       * same attribute on every change.
        *
-       * The key and the default are repeated from src/theme/themes.ts, which
-       * cannot be imported this early. src/theme/noFlash.test.ts asserts the
-       * two agree, so they cannot drift apart unnoticed.
+       * The key, the values, the query and the attribute are repeated from
+       * src/theme/themes.ts, which cannot be imported this early.
+       * src/theme/noFlash.test.ts runs this script and asserts the two agree.
        */
       (function () {
-        var fallback = 'dark';
-        var theme = fallback;
+        var theme;
         try {
           var stored = window.localStorage.getItem('bmapp.theme');
           if (stored === 'dark' || stored === 'light') {
             theme = stored;
           }
         } catch (error) {
-          /* Site data blocked: the default is still correct. */
+          /* Site data blocked: follow the system. */
         }
-        document.documentElement.setAttribute('data-theme', theme);
+        if (!theme) {
+          var dark =
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          theme = dark ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-ds-theme', theme);
       })();
     </script>
   </head>

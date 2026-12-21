@@ -11,6 +11,9 @@ import { AuthContext } from '../features/auth/AuthProvider';
 import { renderWithLanguage } from '../test/render';
 import { en } from '../i18n/en';
 import { pl } from '../i18n/pl';
+import { setSystemTheme } from '../test/matchMediaStub';
+import { ThemeToggle } from './ThemeToggle';
+import { THEME_ATTRIBUTE, THEME_STORAGE_KEY } from '../theme/themes';
 
 const fetchMock = vi.fn();
 
@@ -21,6 +24,8 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  window.localStorage.clear();
+  document.documentElement.removeAttribute(THEME_ATTRIBUTE);
 });
 
 const account = (name: string, label: string = en.auth.accountLabel) =>
@@ -115,5 +120,45 @@ describe('the account control', () => {
 
     expect(screen.getByRole('button', { name: en.auth.signIn })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Account/ })).not.toBeInTheDocument();
+  });
+
+  // Requirement (appearance): A user can go back to following the system.
+  it('Following the system again', async () => {
+    setSystemTheme('dark');
+    window.localStorage.setItem(THEME_STORAGE_KEY, 'light');
+    await renderWithLanguage(
+      <>
+        <ThemeToggle />
+        <AccountControl />
+      </>,
+      'en',
+      { auth: { email: 'jan.kowalski@example.com' } },
+    );
+    expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe('light');
+    await userEvent.click(account('Jan Kowalski'));
+    const follow = screen.getByRole('checkbox', { name: en.theme.followSystem });
+    expect(follow).not.toBeChecked();
+
+    await userEvent.click(follow);
+
+    expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe('dark');
+    expect(follow).toBeChecked();
+    // Forgotten, so the next visit follows the system too.
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+  });
+
+  it('keeps the current theme as a choice when following the system is cleared', async () => {
+    setSystemTheme('dark');
+    await renderWithLanguage(<AccountControl />, 'pl', {
+      auth: { email: 'jan.kowalski@example.com' },
+    });
+    await userEvent.click(account('Jan Kowalski', pl.auth.accountLabel));
+    const follow = screen.getByRole('checkbox', { name: pl.theme.followSystem });
+    expect(follow).toBeChecked();
+
+    await userEvent.click(follow);
+
+    expect(follow).not.toBeChecked();
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
   });
 });

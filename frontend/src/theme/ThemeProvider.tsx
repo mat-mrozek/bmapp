@@ -1,49 +1,62 @@
 /**
- * The active theme, and the one control that changes it.
+ * The design system's theme around the application, and the controls that
+ * change it.
  *
- * The provider owns the `data-theme` attribute on the document element, which
- * is what the palettes in theme.css select on. index.html sets the same
- * attribute before the bundle loads so a remembered light theme does not flash
- * dark first; this simply takes over from there.
+ * MUI's provider keeps the mode (light, dark or following the system), listens
+ * to the system setting, and sets `data-ds-theme` on <html>, which switches
+ * both the MUI palette and the design system's `--ds-*` tokens. index.html
+ * sets the same attribute before the bundle loads so a remembered theme does
+ * not flash the other one first; this takes over from there.
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { ReactNode } from 'react';
-import { resolveTheme, storeTheme } from './detect';
-import { THEME_ATTRIBUTE, otherTheme, type Theme } from './themes';
-
-interface ThemeContextValue {
-  theme: Theme;
-  /** The theme using the control would switch to. */
-  next: Theme;
-  toggle: () => void;
-}
-
-const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
+import { ThemeProvider as MuiThemeProvider, useColorScheme } from '@mui/material/styles';
+import { appTheme } from '../ds/theme';
+import { resolveTheme, themeStorage } from './detect';
+import { THEME_STORAGE_KEY, otherTheme, type Theme } from './themes';
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(resolveTheme);
-
-  useEffect(() => {
-    document.documentElement.setAttribute(THEME_ATTRIBUTE, theme);
-  }, [theme]);
-
-  const toggle = useCallback(() => {
-    setTheme((current) => {
-      const chosen = otherTheme(current);
-      storeTheme(chosen);
-      return chosen;
-    });
-  }, []);
-
-  const value = useMemo(() => ({ theme, next: otherTheme(theme), toggle }), [theme, toggle]);
-
-  return <ThemeContext value={value}>{children}</ThemeContext>;
+  return (
+    <MuiThemeProvider
+      theme={appTheme}
+      defaultMode="system"
+      modeStorageKey={THEME_STORAGE_KEY}
+      storageManager={themeStorage}
+      // A client-rendered application: the mode is known on the first render.
+      noSsr
+      disableTransitionOnChange
+    >
+      {children}
+    </MuiThemeProvider>
+  );
 }
 
-export function useTheme(): ThemeContextValue {
-  const value = useContext(ThemeContext);
-  if (!value) {
-    throw new Error('useTheme must be used inside a ThemeProvider');
-  }
-  return value;
+interface ThemeControls {
+  /** The theme in effect. */
+  theme: Theme;
+  /** The theme using the toggle would switch to. */
+  next: Theme;
+  /** Whether no theme is remembered, so the interface follows the system. */
+  followsSystem: boolean;
+  /** Switch to the other theme and remember the choice. */
+  toggle: () => void;
+  /** Forget the remembered theme and follow the system. */
+  followSystem: () => void;
+  /** Keep the theme in effect, but as an explicit, remembered choice. */
+  keepCurrent: () => void;
+}
+
+export function useTheme(): ThemeControls {
+  const { mode, systemMode, setMode } = useColorScheme();
+  return useMemo(() => {
+    const theme: Theme = (mode === 'system' ? systemMode : mode) ?? resolveTheme();
+    return {
+      theme,
+      next: otherTheme(theme),
+      followsSystem: mode === 'system',
+      toggle: () => setMode(otherTheme(theme)),
+      followSystem: () => setMode('system'),
+      keepCurrent: () => setMode(theme),
+    };
+  }, [mode, systemMode, setMode]);
 }

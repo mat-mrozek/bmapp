@@ -239,6 +239,8 @@ export const en = {
     switchToLight: 'Switch to the light theme',
     currentDark: 'Current theme: dark',
     currentLight: 'Current theme: light',
+    // The account menu's choice to drop a remembered theme.
+    followSystem: 'Follow the system theme',
   },
   personal: {
     loading: 'Loading…',

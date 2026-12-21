@@ -1,5 +1,8 @@
 /*
- * The design tokens, in both themes.
+ * The application's original tokens, in both themes: the styling of the pages
+ * that have not moved to the PSEI design system yet (adopt-psei-design-system,
+ * design decision 7). Removed when the last page has moved. The page
+ * background and the typefaces already come from the design system.
  *
  * The palettes come from the landing page mockup in mockups/. Two deliberate
  * departures from it, both recorded in the change's design.md:
@@ -16,10 +19,11 @@
  * is a token that disappears in the other.
  */
 
-html[data-theme='dark'] {
+html[data-ds-theme='dark'] {
   color-scheme: dark;
 
-  --bg: #0a0e13;
+  /* The page background is the design system's on every page already. */
+  --bg: var(--ds-surface-page);
   --panel: #121a22;
   --panel-2: #18222c;
   --raise: rgba(255, 255, 255, 0.045);
@@ -71,10 +75,10 @@ html[data-theme='dark'] {
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
-html[data-theme='light'] {
+html[data-ds-theme='light'] {
   color-scheme: light;
 
-  --bg: #f6f5f1;
+  --bg: var(--ds-surface-page);
   --panel: #ffffff;
   --panel-2: #f1efe9;
   --raise: rgba(20, 24, 28, 0.03);
@@ -120,8 +124,9 @@ html[data-theme='light'] {
 }
 
 :root {
-  --font-sans: 'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  /* The design system's typefaces, on the pages that have not moved yet too. */
+  --font-sans: var(--ds-fontFamily), system-ui, sans-serif;
+  --font-mono: var(--ds-fontFamilyCode), ui-monospace, monospace;
 
   /* The mockup's 10px floor is raised to 11px. Nothing sits below it. */
   --fs-2xs: 0.6875rem;

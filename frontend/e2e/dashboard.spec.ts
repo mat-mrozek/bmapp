@@ -2,7 +2,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import { en } from '../src/i18n/en';
 import { pl } from '../src/i18n/pl';
 import { LANGUAGE_STORAGE_KEY } from '../src/i18n/languages';
-import { THEME_STORAGE_KEY } from '../src/theme/themes';
+import { THEME_ATTRIBUTE, THEME_STORAGE_KEY } from '../src/theme/themes';
 import { organizationToday } from '../src/features/board/organizationDate';
 import { ADMIN_EMAIL, displayName, signInAs } from './auth';
 import { addDays, apiAs, isoWeekday, uniqueSuffix } from './api';
@@ -342,15 +342,17 @@ test('the dashboard reads in Polish and switches back without a reload', async (
 });
 
 test('the theme can be toggled and the choice is remembered', async ({ page }) => {
+  // A system that asks for the dark theme, so the first visit starts dark.
+  await page.emulateMedia({ colorScheme: 'dark' });
   await signInAs(page);
   await useLanguage(page, 'en');
 
   await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('html')).toHaveAttribute(THEME_ATTRIBUTE, 'dark');
 
   await page.getByRole('button', { name: en.theme.switchToLight }).click();
 
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('html')).toHaveAttribute(THEME_ATTRIBUTE, 'light');
   await expect(
     page.evaluate((key) => window.localStorage.getItem(key), THEME_STORAGE_KEY),
   ).resolves.toBe('light');
@@ -358,7 +360,7 @@ test('the theme can be toggled and the choice is remembered', async ({ page }) =
   // The remembered choice is applied before the bundle loads, so the reload
   // comes back light rather than flashing dark first.
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('html')).toHaveAttribute(THEME_ATTRIBUTE, 'light');
   await expect(page.getByRole('button', { name: en.theme.switchToDark })).toBeVisible();
 });
 
