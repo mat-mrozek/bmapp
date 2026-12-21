@@ -1,0 +1,17 @@
+{
+  "radius": {
+    "surface": {
+      "$type": "dimension",
+      "$value": "{radius.card}",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Nesting",
+          "variable": "radius/surface",
+          "codeSyntax": {
+            "WEB": "var(--ds-radius-surface)"
+          }
+        }
+      }
+    }
+  }
+}

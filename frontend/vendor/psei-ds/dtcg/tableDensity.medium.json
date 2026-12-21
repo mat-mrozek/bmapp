@@ -1,0 +1,108 @@
+{
+  "table": {
+    "cellPaddingX": {
+      "$type": "dimension",
+      "$value": "{spacing.4}",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Table Density",
+          "variable": "table/cellPaddingX",
+          "codeSyntax": {
+            "WEB": "var(--ds-table-cellPaddingX)"
+          }
+        }
+      }
+    },
+    "cellPaddingY": {
+      "$type": "dimension",
+      "$value": "{spacing.3}",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Table Density",
+          "variable": "table/cellPaddingY",
+          "codeSyntax": {
+            "WEB": "var(--ds-table-cellPaddingY)"
+          }
+        }
+      }
+    },
+    "fontSize": {
+      "$type": "dimension",
+      "$value": "{fontSize.600}",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Table Density",
+          "variable": "table/fontSize",
+          "codeSyntax": {
+            "WEB": "var(--ds-table-fontSize)"
+          }
+        }
+      }
+    },
+    "iconSize": {
+      "$type": "dimension",
+      "$value": "{scale.20}",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Table Density",
+          "variable": "table/iconSize",
+          "codeSyntax": {
+            "WEB": "var(--ds-table-iconSize)"
+          }
+        }
+      }
+    },
+    "inlineControlSize": {
+      "$type": "dimension",
+      "$value": "{scale.24}",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Table Density",
+          "variable": "table/inlineControlSize",
+          "codeSyntax": {
+            "WEB": "var(--ds-table-inlineControlSize)"
+          }
+        }
+      }
+    },
+    "inputHeight": {
+      "$type": "dimension",
+      "$value": "{scale.32}",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Table Density",
+          "variable": "table/inputHeight",
+          "codeSyntax": {
+            "WEB": "var(--ds-table-inputHeight)"
+          }
+        }
+      }
+    },
+    "lineHeight": {
+      "$type": "dimension",
+      "$value": "{scale.24}",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Table Density",
+          "variable": "table/lineHeight",
+          "codeSyntax": {
+            "WEB": "var(--ds-table-lineHeight)"
+          }
+        }
+      }
+    },
+    "rowHeight": {
+      "$type": "dimension",
+      "$value": "{scale.48}",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Table Density",
+          "variable": "table/rowHeight",
+          "codeSyntax": {
+            "WEB": "var(--ds-table-rowHeight)"
+          }
+        }
+      }
+    }
+  }
+}
