@@ -1,0 +1,132 @@
+/* PSEI Design System – uzupełnienie motywu AG Grid 0.14.0.
+   Tylko to, czego nie da się wyrazić parametrem motywu. Wymaga ds.desktop.css. */
+
+/* typography/table/numeric: cyfry tabelaryczne, kolumna liczb układa się w równe pionowe linie */
+.ds-table-numeric {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Pole filtra daty: AG Grid dokłada ikonę lupy, DS jej nie ma w żadnym wariancie pola filtra */
+.ag-floating-filter .ag-input-field-search .ag-icon-search {
+  display: none;
+}
+.ag-floating-filter .ag-input-field-search .ag-input-field-input {
+  padding-inline-start: var(--ag-input-padding-start);
+}
+
+/* Menu filtrów: szerokość 240 jak tableSetFilterMenu / tableConditionFilterMenu; długie wartości Set Filter ucina wielokropek */
+.ag-filter-menu .ag-filter-wrapper {
+  width: 240px;
+}
+.ag-filter-menu .ag-set-filter-list {
+  min-width: 100%;
+}
+/* pozycja listy Set Filter: checkbox 12 od krawędzi (padding menu spacing/2 + pozycji spacing/1), odstęp do etykiety spacing/2 */
+.ag-filter-menu .ag-set-filter-item {
+  padding-inline-start: calc(var(--ds-spacing-2) + var(--ds-spacing-1));
+}
+.ag-filter-menu .ag-set-filter-item .ag-checkbox-label {
+  margin-inline-start: var(--ds-spacing-2);
+}
+/* conditionSelect: wysokość pola jak valueInput (table/inputHeight) */
+.ag-filter-menu .ag-picker-field-wrapper {
+  min-height: var(--ag-input-height);
+  height: var(--ag-input-height);
+}
+/* valueInput w tableConditionFilterMenu: bez ikony lupy (jak pole w wierszu filtrów); lupa zostaje tylko w wyszukiwarce Set Filter */
+.ag-simple-filter-body-wrapper .ag-input-field-search .ag-icon-search {
+  display: none;
+}
+.ag-simple-filter-body-wrapper .ag-input-field-search .ag-input-field-input {
+  padding-inline-start: var(--ag-input-padding-start);
+}
+
+/* tablePagination: liczby pogrubione ("1 do 20 z 8 618", "Strona 1 z 431") */
+.ag-paging-row-summary-panel-number,
+.ag-paging-number {
+  font-weight: var(--ds-fontWeight-semiBold);
+}
+
+/* AG Grid 36 renderuje numer bieżącej strony jako pole do wpisania (skok do strony).
+   Funkcja zostaje, wygląd jak w Figmie: pogrubiony tekst bez ramki; ramka pojawia się dopiero przy fokusie. */
+.ag-paging-number .ag-input-field-input {
+  border-color: transparent;
+  background: transparent;
+  padding: 0;
+  text-align: center;
+  font-weight: var(--ds-fontWeight-semiBold);
+  color: var(--ds-text-primary);
+  -moz-appearance: textfield;
+}
+.ag-paging-number .ag-input-field-input::-webkit-inner-spin-button,
+.ag-paging-number .ag-input-field-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.ag-paging-number .ag-input-field-input:focus-visible {
+  border-color: var(--ds-border-focus);
+}
+
+/* typography/table/numericStrong w wierszu sumy (tableSummaryRow) */
+.ag-row-pinned .ds-table-numeric,
+.ds-table-summary .ds-table-numeric {
+  font-weight: var(--ds-fontWeight-semiBold);
+}
+
+/* tableOverlay (dsGridOverlay.ts): komunikat w miejscu wierszy — padding spacing/12 × spacing/6, odstęp spacing/2,
+   tytuł body/mediumStrong text/primary, opis body/medium text/secondary, ikona 40 text/tertiary (error: error/main) */
+.ds-grid-overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-spacing-2);
+  padding: var(--ds-spacing-12) var(--ds-spacing-6);
+  box-sizing: border-box;
+  max-width: 100%;
+  text-align: center;
+  font-family: var(--ds-fontFamily);
+  font-size: var(--ds-typographySize-bodyMedium);
+  letter-spacing: var(--ds-letterSpacing-xs);
+  line-height: 1.4;
+}
+.ds-grid-overlay-title {
+  color: var(--ds-text-primary);
+  font-weight: var(--ds-fontWeight-semiBold);
+}
+.ds-grid-overlay-message {
+  color: var(--ds-text-secondary);
+  font-weight: var(--ds-fontWeight-regular);
+}
+.ds-grid-overlay-icon {
+  width: 40px;
+  height: 40px;
+  fill: var(--ds-text-tertiary);
+}
+.ds-grid-overlay[data-ds-overlay='error'] .ds-grid-overlay-icon {
+  fill: var(--ds-error-main);
+}
+/* linearProgress indeterminate: tor primary/opacity/12, segment ~40 % primary/main */
+.ds-grid-overlay-progress {
+  position: relative;
+  overflow: hidden;
+  width: 240px;
+  max-width: 100%;
+  height: var(--ds-spacing-1);
+  border-radius: var(--ds-borderRadius-full);
+  background-color: var(--ds-primary-opacity-12);
+}
+.ds-grid-overlay-progress-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  border-radius: var(--ds-borderRadius-full);
+  background-color: var(--ds-primary-main);
+  animation: ds-grid-overlay-progress 1.6s ease-in-out infinite;
+}
+@keyframes ds-grid-overlay-progress {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-grid-overlay-progress-bar { animation: none; transform: translateX(75%); }
+}

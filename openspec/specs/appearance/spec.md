@@ -39,24 +39,48 @@ body text, and at least 3:1 for large text and for the boundaries of controls.
 - **THEN** body text meets a contrast ratio of at least 4.5:1 against its background, and
   large text and control boundaries meet at least 3:1
 
-### Requirement: A first-time visitor gets the dark theme
+### Requirement: The interface uses the design system's palette, type and spacing
 
-The system SHALL display the dark theme to a visitor who has not chosen a theme. A
-remembered value that names an unsupported theme, or that cannot be read back, SHALL be
-ignored and the dark theme used, and the application SHALL start normally rather than
-failing.
+The system SHALL draw every colour, typeface, type size, spacing, corner radius and shadow of the interface from the PSEI design system, in both themes. A page SHALL NOT introduce a colour, type size or spacing of its own.
 
-#### Scenario: A first-time visitor sees the dark theme
+#### Scenario: Text is set in the design system's typefaces
 
-- **WHEN** a visitor with no remembered choice opens the application
+- **WHEN** any page is displayed in either theme
+- **THEN** its text is set in Plus Jakarta Sans, and code-like values such as identifiers are set in JetBrains Mono
+
+#### Scenario: No page brings its own colour or size
+
+- **WHEN** the application's stylesheets and components are audited
+- **THEN** no colour, type size or spacing is written as a literal value outside the one place that holds deviations from the design system
+
+#### Scenario: Both themes come from the design system
+
+- **WHEN** the interface is displayed in the dark theme and then in the light theme
+- **THEN** in each, the page background, surfaces, text and controls take the design system's values for that theme
+
+### Requirement: A first-time visitor gets the system's theme
+
+The system SHALL display, to a visitor who has not chosen a theme, the theme their operating system or browser asks for: the dark theme when it asks for a dark appearance, the light theme otherwise. A remembered value that names an unsupported theme, or that cannot be read back, SHALL be ignored in the same way, and the application SHALL start normally rather than failing.
+
+#### Scenario: The system asks for the light theme
+
+- **WHEN** a visitor with no remembered choice opens the application on a system set to a light appearance
+- **THEN** the interface is displayed in the light theme
+
+#### Scenario: The system asks for the dark theme
+
+- **WHEN** a visitor with no remembered choice opens the application on a system set to a dark appearance
 - **THEN** the interface is displayed in the dark theme
+
+#### Scenario: The system setting changes while the application is open
+
+- **WHEN** a visitor with no remembered choice has the application open and switches the system to the other appearance
+- **THEN** the interface follows it without a page reload
 
 #### Scenario: An unusable remembered value is ignored
 
-- **WHEN** the remembered theme names a theme the application does not support, or
-  cannot be read back
-- **THEN** the interface is displayed in the dark theme and the application starts
-  normally
+- **WHEN** the remembered theme names a theme the application does not support, or cannot be read back
+- **THEN** the interface is displayed in the theme the system asks for, and the application starts normally
 
 ### Requirement: A user can change the theme
 
@@ -96,7 +120,7 @@ into a form.
 ### Requirement: The chosen theme is remembered
 
 The system SHALL remember a theme the user chose explicitly and SHALL apply it on the
-user's later visits in preference to the default. The remembered theme SHALL be applied
+user's later visits in preference to the system's theme. The remembered theme SHALL be applied
 before the interface is first painted, so that a user who chose the light theme does not
 see the dark one flash first.
 
@@ -105,58 +129,58 @@ see the dark one flash first.
 - **WHEN** a user who chose the light theme opens the application again
 - **THEN** the interface is displayed in the light theme
 
+#### Scenario: A remembered choice wins over the system
+
+- **WHEN** a user who chose the light theme opens the application again on a system set to a dark appearance
+- **THEN** the interface is displayed in the light theme
+
 #### Scenario: The remembered theme is applied without a flash
 
 - **WHEN** a user who chose the light theme opens the application again
 - **THEN** the light theme is in effect from the first paint, and the dark theme is not
   displayed first
 
-### Requirement: Actions are outlined buttons
+### Requirement: A user can go back to following the system
 
-The system SHALL draw every button that performs an action as an outlined button: the panel's background, a border at control strength and text in the ink colour, with an accent tint while hovered. Pages SHALL NOT draw an action as a button filled with the accent colour. The header's navigation, language and theme controls are not actions in this sense.
+The system SHALL offer, in the account menu, a choice to follow the system's theme. Choosing it SHALL forget the remembered theme, so that the interface takes the system's theme at once and on later visits.
 
-#### Scenario: Actions on different pages look alike
+#### Scenario: Following the system again
 
-- **WHEN** the metric settings page, a team's members page, the meetings page and the dashboard are displayed in either theme
-- **THEN** every action button on them is outlined in the same way, and none of them is filled with the accent colour
+- **WHEN** a user who chose the light theme on a system set to a dark appearance chooses to follow the system
+- **THEN** the interface is redisplayed in the dark theme without a page reload, and on the next visit it still follows the system
 
-#### Scenario: An action is tinted on hover
+### Requirement: A page has one primary action
 
-- **WHEN** a pointer rests on an action button
-- **THEN** the button is tinted with the accent colour and its caption stays legible at 4.5:1
+The system SHALL draw the main action of a page as a button filled with the design system's primary colour, and SHALL draw no more than one such button on a page at a time. Every other action SHALL be an outlined or a text button. The header's navigation, language, theme and account controls are not actions in this sense.
 
-### Requirement: The solid accent marks a control that is on
+#### Scenario: The dashboard has one filled action
 
-The system SHALL fill a control with the solid accent colour only while that control is on: the chosen segment of a view switch, a toggle button that is pressed, or a disclosure button that is expanded. The same control SHALL be outlined while it is off. Its state SHALL also be exposed to assistive technology, not shown by colour alone.
+- **WHEN** the dashboard is displayed, in either theme, to a member who still owes a value for the nearest meeting
+- **THEN** the action that records that value is the only filled button on the page, and every other action is outlined or a text button
 
-#### Scenario: The chosen view is filled
+#### Scenario: A dialog's submit is its primary action
+
+- **WHEN** a dialog with a submit and a Cancel button is displayed
+- **THEN** the submit is filled with the primary colour and Cancel is a text button
+
+#### Scenario: The primary action is legible in both themes
+
+- **WHEN** a primary action is displayed in either theme
+- **THEN** its caption meets 4.5:1 against its fill
+
+### Requirement: A selected control is shown in the design system's selected state
+
+The system SHALL show the chosen segment of a view switch, a pressed toggle button or an expanded disclosure in the design system's selected state, and SHALL expose that state to assistive technology, not only by colour.
+
+#### Scenario: The chosen view is marked selected
 
 - **WHEN** a board is displayed with its metrics view chosen in the view switch
-- **THEN** the Metrics segment is filled with the solid accent and reported as pressed, and the other segments are outlined and reported as not pressed
+- **THEN** the Metrics segment is shown in the selected state and reported as pressed, and the other segments are shown unselected and reported as not pressed
 
-#### Scenario: A disclosure is filled while it is open
+#### Scenario: A filter on the page background stays visible
 
-- **WHEN** an administrator chooses "Register team" on the teams page and then chooses it again
-- **THEN** the button is filled with the solid accent and reported as expanded while the section is open, and is outlined and reported as collapsed after the second choice
-
-### Requirement: The default action of a group is marked lightly
-
-The system SHALL mark the default action of a group of related actions, such as the submit of a form or the first way to add something, by outlining it in the accent colour with accent text and a heavier caption. It SHALL NOT fill it. A group SHALL have at most one default action.
-
-#### Scenario: A form's submit is the default
-
-- **WHEN** a dialog with a submit and a Cancel button is displayed, such as creating a metric
-- **THEN** the submit is outlined in the accent colour with accent text and is not filled, and Cancel is an ordinary outlined button
-
-#### Scenario: Creating a metric is the default way to add one
-
-- **WHEN** a leader opens a team's metric settings page
-- **THEN** "Create new metric" is marked as the default
-
-#### Scenario: The default action is legible in both themes
-
-- **WHEN** a default action is displayed in either theme
-- **THEN** its caption meets 4.5:1 and its accent border meets 3:1 against the panel
+- **WHEN** a view switch that stands on the page background, such as the board's "Needs attention" filter, is displayed in the dark theme
+- **THEN** its selected segment is distinguishable from the page background and from the unselected segments
 
 ### Requirement: Navigation is a link
 

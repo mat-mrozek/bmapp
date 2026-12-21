@@ -320,8 +320,9 @@ test('Escape closes the account menu', async ({ page }) => {
   // The content arrives with the toggle event, a moment after the click.
   await expect(signOutButton).toBeVisible();
   // Focus inside the menu, so its return to the trigger is the browser's doing.
+  // The first control in it is the choice to follow the system's theme.
   await page.keyboard.press('Tab');
-  await expect(signOutButton).toBeFocused();
+  await expect(header(page).getByRole('checkbox', { name: en.theme.followSystem })).toBeFocused();
 
   await page.keyboard.press('Escape');
 

@@ -13,3 +13,11 @@ stubDialog();
 import { stubPopover } from './src/test/popoverStub';
 
 stubPopover();
+
+// jsdom has no matchMedia; the theme follows the system's appearance through it.
+// Each test starts on a system that asks for the light theme.
+import { afterEach } from 'vitest';
+import { resetSystemTheme, stubMatchMedia } from './src/test/matchMediaStub';
+
+stubMatchMedia();
+afterEach(resetSystemTheme);

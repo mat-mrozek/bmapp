@@ -1,0 +1,1247 @@
+// PSEI Design System – motyw Angular Material (M3) 0.14.0
+// Wygenerowane z tokenów DS i komponentów w Figmie. Przetestowane na @angular/material 22.2.3.
+// Wymaga załadowanego ds.desktop.css albo ds.mobile.css: wszystkie wartości idą przez var(--ds-*),
+// więc platformę (Desktop / Mobile) przełącza bundle CSS, a nie motyw.
+// Tryb ciemny (od 0.14.0): atrybut data-ds-theme="dark" na <html> (DsColorScheme z ds-material.ts). Tylko na <html>:
+// tokeny Angular Material (--mat-sys-*, --mat-*) są deklarowane na html i tam rozwiązują var(--ds-*).
+// Nazwy tokenów komponentów są walidowane przez mixiny *-overrides: literówka = błąd kompilacji.
+@use 'sass:map';
+@use 'sass:list';
+@use '@angular/material' as mat;
+
+$v: '--ds-';
+@function v($token) { @return var(#{$v}#{$token}); }
+@function layer($color) { @return linear-gradient(#{$color}, #{$color}); }
+
+html {
+  // Baza M3 tylko jako szkielet; wszystkie role kolorów nadpisane niżej tokenami DS.
+  @include mat.theme((
+    // color-scheme: role M3, których DS nie nadpisuje, idą przez light-dark() i przełączają się z color-scheme
+    // (ds.*.css: [data-ds-theme="dark"] { color-scheme: dark }). Domyślnie light, niezależnie od ustawień systemu (niżej).
+    color: (theme-type: color-scheme, primary: mat.$azure-palette, tertiary: mat.$yellow-palette),
+    typography: (plain-family: (Plus Jakarta Sans, system-ui, sans-serif), brand-family: (Plus Jakarta Sans, system-ui, sans-serif)),
+    density: 0,
+  ));
+
+  // mat.theme z theme-type: color-scheme ustawia „light dark” (za systemem); DS przełącza tryb tylko atrybutem data-ds-theme
+  color-scheme: light;
+
+  @include mat.theme-overrides((
+    primary: v('primary-main'),
+    on-primary: v('primary-contrastText'),
+    primary-container: v('primary-subtle'),
+    on-primary-container: v('primary-dark'),
+    // secondary nie występuje w komponentach DS; tylko fallback
+    secondary: v('secondary-main'),
+    on-secondary: v('secondary-contrastText'),
+    secondary-container: v('primary-subtle'),
+    on-secondary-container: v('primary-dark'),
+    tertiary: v('tertiary-main'),
+    on-tertiary: v('tertiary-contrastText'),
+    error: v('error-main'),
+    on-error: v('error-contrastText'),
+    error-container: v('error-subtle'),
+    on-error-container: v('error-dark'),
+    background: v('surface-page'),
+    on-background: v('text-primary'),
+    surface: v('surface-default'),
+    on-surface: v('text-primary'),
+    on-surface-variant: v('text-secondary'),
+    surface-container-lowest: v('surface-default'),
+    surface-container-low: v('surface-default'),
+    surface-container: v('surface-default'),
+    surface-container-high: v('surface-overlay'),
+    surface-container-highest: v('surface-sunken'),
+    surface-variant: v('surface-sunken'),
+    outline: v('border-default'),
+    outline-variant: v('border-subtle'),
+    inverse-surface: v('surface-inverse'),
+    inverse-on-surface: v('text-inverse'),
+    inverse-primary: v('border-focusOnColor'),
+    // stany: hover 8 · pressed 12 (jedna skala krycia DS)
+    hover-state-layer-opacity: 0.08,
+    pressed-state-layer-opacity: 0.12,
+    focus-state-layer-opacity: 0.12,
+    // kształty M3 → skala borderRadius DS
+    corner-none: 0,
+    corner-extra-small: v('borderRadius-sm'),
+    corner-small: v('borderRadius-md'),
+    corner-medium: v('borderRadius-lg'),
+    corner-large: v('borderRadius-xl'),
+    corner-extra-large: v('borderRadius-2xl'),
+    corner-full: v('borderRadius-full'),
+    level1: v('elevation-level1'),
+    level2: v('elevation-level2'),
+    level3: v('elevation-level3'),
+    level4: v('elevation-level4'),
+    level5: v('elevation-level4'),
+  ));
+
+  // ---------- button (appearance filled / outlined / ghost = mat-flat-button / mat-stroked-button / mat-button) ----------
+  // Domyślnie style=primary, size=small; inne przez dyrektywę dsButton (dsStyle, dsSize, dsIconOnly).
+  @include mat.button-overrides((
+    filled-container-shape: v('radius-control'),
+    outlined-container-shape: v('radius-control'),
+    text-container-shape: v('radius-control'),
+    filled-hover-state-layer-opacity: 0.08,
+    filled-pressed-state-layer-opacity: 0.12,
+    outlined-hover-state-layer-opacity: 0.08,
+    outlined-pressed-state-layer-opacity: 0.12,
+    text-hover-state-layer-opacity: 0.08,
+    text-pressed-state-layer-opacity: 0.12,
+    filled-label-text-transform: none,
+    outlined-label-text-transform: none,
+    text-label-text-transform: none,
+    filled-label-text-weight: v('fontWeight-semiBold'),
+    outlined-label-text-weight: v('fontWeight-semiBold'),
+    text-label-text-weight: v('fontWeight-semiBold'),
+    filled-label-text-font: v('fontFamily'),
+    outlined-label-text-font: v('fontFamily'),
+    text-label-text-font: v('fontFamily'),
+    outlined-outline-width: v('borderWidth-sm'),
+    filled-touch-target-display: none,
+    outlined-touch-target-display: none,
+    text-touch-target-display: none,
+    // fokus w DS to wyłącznie pierścień na :focus-visible, bez nakładki (M3 dokłada 12 %)
+    filled-focus-state-layer-opacity: 0,
+    outlined-focus-state-layer-opacity: 0,
+    text-focus-state-layer-opacity: 0,
+    // bez dyrektywy dsButton: style=primary, size=small (domyślna instancja w Figmie)
+    filled-container-color: v('primary-main'),
+    filled-label-text-color: v('primary-contrastText'),
+    filled-state-layer-color: v('primary-contrastText'),
+    filled-ripple-color: transparent,
+    outlined-label-text-color: v('primary-main'),
+    outlined-outline-color: v('primary-border'),
+    outlined-state-layer-color: v('primary-main'),
+    outlined-ripple-color: transparent,
+    text-label-text-color: v('primary-main'),
+    text-state-layer-color: v('primary-main'),
+    text-ripple-color: transparent,
+    filled-container-height: v('size-control-small'),
+    outlined-container-height: v('size-control-small'),
+    text-container-height: v('size-control-small'),
+    filled-horizontal-padding: v('spacing-2'),
+    outlined-horizontal-padding: v('spacing-2'),
+    text-horizontal-padding: v('spacing-2'),
+    filled-label-text-size: v('typographySize-buttonSmall'),
+    outlined-label-text-size: v('typographySize-buttonSmall'),
+    text-label-text-size: v('typographySize-buttonSmall'),
+  ));
+
+  // ---------- form field (textField / select appearance=outlined) ----------
+  // Etykieta zawsze labelMedium 12 px: w pustym polu w środku, po wpisaniu w wycięciu obrysu.
+  @include mat.form-field-overrides((
+    container-height: v('size-control-medium'),
+    container-vertical-padding: 8px, // 8 + 22 (body/medium) + 8 < 40: wysokość niesie container-height
+    container-text-font: v('fontFamily'),
+    container-text-size: v('typographySize-bodyMedium'),
+    container-text-line-height: 22px,
+    container-text-tracking: v('letterSpacing-xs'),
+    container-text-weight: v('fontWeight-regular'),
+    outlined-container-shape: v('radius-control'),
+    outlined-outline-color: v('border-default'),
+    outlined-outline-width: v('borderWidth-sm'),
+    outlined-hover-outline-color: v('border-strong'),
+    outlined-focus-outline-color: v('primary-border'),
+    outlined-focus-outline-width: v('borderWidth-md'),
+    outlined-disabled-outline-color: v('border-default'),
+    outlined-error-outline-color: v('error-main'),
+    outlined-error-hover-outline-color: v('error-main'),
+    outlined-error-focus-outline-color: v('error-main'),
+    outlined-label-text-font: v('fontFamily'),
+    outlined-label-text-size: v('typographySize-labelMedium'),
+    outlined-label-text-populated-size: v('typographySize-labelMedium'),
+    outlined-label-text-weight: v('fontWeight-medium'),
+    outlined-label-text-tracking: v('letterSpacing-xs'),
+    outlined-label-text-color: v('text-secondary'),
+    outlined-hover-label-text-color: v('text-secondary'),
+    outlined-focus-label-text-color: v('primary-main'),
+    outlined-disabled-label-text-color: v('text-disabled'),
+    outlined-error-label-text-color: v('text-error'),
+    outlined-error-hover-label-text-color: v('text-error'),
+    outlined-error-focus-label-text-color: v('text-error'),
+    outlined-input-text-color: v('text-primary'),
+    outlined-disabled-input-text-color: v('text-disabled'),
+    outlined-input-text-placeholder-color: v('text-tertiary'),
+    outlined-caret-color: v('primary-main'),
+    trailing-icon-color: v('text-primary'),
+    leading-icon-color: v('text-primary'),
+    disabled-trailing-icon-color: v('text-disabled'),
+    enabled-select-arrow-color: v('text-primary'),
+    focus-select-arrow-color: v('text-primary'),
+    disabled-select-arrow-color: v('text-disabled'),
+    subscript-text-font: v('fontFamily'),
+    subscript-text-size: v('typographySize-helper'),
+    subscript-text-line-height: 1.6,
+    subscript-text-tracking: v('letterSpacing-xs'),
+    subscript-text-weight: v('fontWeight-regular'),
+    error-text-color: v('text-error'),
+  ));
+  @include mat.select-overrides((
+    trigger-text-font: v('fontFamily'),
+    trigger-text-size: v('typographySize-bodyMedium'),
+    trigger-text-line-height: 22px,
+    trigger-text-tracking: v('letterSpacing-xs'),
+    enabled-trigger-text-color: v('text-primary'),
+    disabled-trigger-text-color: v('text-disabled'),
+    enabled-arrow-color: v('text-primary'),
+    focused-arrow-color: v('text-primary'),
+    disabled-arrow-color: v('text-disabled'),
+    panel-background-color: v('surface-default'),
+    container-elevation-shadow: v('elevation-level3'),
+  ));
+  @include mat.option-overrides((
+    label-text-font: v('fontFamily'),
+    label-text-size: v('typographySize-bodyMedium'),
+    label-text-line-height: 22px,
+    label-text-color: v('text-primary'),
+    hover-state-layer-color: v('surface-states-hover'),
+    selected-state-layer-color: v('primary-opacity-12'),
+    selected-state-label-text-color: v('text-primary'),
+  ));
+
+  // ---------- switch / switchWithLabel = mat-slide-toggle (size medium: tor 36×20, kciuk 16) ----------
+  @include mat.slide-toggle-overrides((
+    track-width: 36px,
+    track-height: 20px,
+    track-shape: v('borderRadius-full'),
+    track-outline-width: 0,
+    selected-track-outline-width: 0,
+    disabled-unselected-track-outline-width: 0,
+    handle-width: 16px,
+    handle-height: 16px,
+    selected-handle-size: 16px,
+    unselected-handle-size: 16px,
+    pressed-handle-size: 16px,
+    with-icon-handle-size: 16px,
+    unselected-handle-horizontal-margin: 0 2px,
+    selected-handle-horizontal-margin: 0 -2px, // tor kciuka jest już przesunięty o (36 − 16); −2 daje odstęp 2 px od prawej krawędzi
+    unselected-pressed-handle-horizontal-margin: 0 2px,
+    selected-pressed-handle-horizontal-margin: 0 -2px, // tor kciuka jest już przesunięty o (36 − 16); −2 daje odstęp 2 px od prawej krawędzi
+    unselected-with-icon-handle-horizontal-margin: 0 2px,
+    selected-with-icon-handle-horizontal-margin: 0 -2px, // tor kciuka jest już przesunięty o (36 − 16); −2 daje odstęp 2 px od prawej krawędzi
+    handle-shape: v('borderRadius-full'),
+    handle-elevation-shadow: v('elevation-level1'),
+    state-layer-size: 40px,
+    selected-track-color: v('primary-main'),
+    selected-hover-track-color: v('primary-main'),
+    selected-focus-track-color: v('primary-main'),
+    selected-pressed-track-color: v('primary-main'),
+    unselected-track-color: v('neutral-main'),
+    unselected-hover-track-color: v('neutral-main'),
+    unselected-focus-track-color: v('neutral-main'),
+    unselected-pressed-track-color: v('neutral-main'),
+    selected-handle-color: v('surface-default'),
+    selected-hover-handle-color: v('surface-default'),
+    selected-focus-handle-color: v('surface-default'),
+    selected-pressed-handle-color: v('surface-default'),
+    unselected-handle-color: v('surface-default'),
+    unselected-hover-handle-color: v('surface-default'),
+    unselected-focus-handle-color: v('surface-default'),
+    unselected-pressed-handle-color: v('surface-default'),
+    selected-hover-state-layer-color: v('primary-main'),
+    selected-focus-state-layer-color: v('primary-main'),
+    selected-pressed-state-layer-color: v('primary-main'),
+    unselected-hover-state-layer-color: v('primary-dark'),
+    unselected-focus-state-layer-color: v('primary-dark'),
+    unselected-pressed-state-layer-color: v('primary-dark'),
+    selected-hover-state-layer-opacity: 0.08,
+    selected-pressed-state-layer-opacity: 0.12,
+    unselected-hover-state-layer-opacity: 0.08,
+    unselected-pressed-state-layer-opacity: 0.12,
+    label-text-font: v('fontFamily'),
+    label-text-size: v('typographySize-labelMedium'),
+    label-text-weight: v('fontWeight-medium'),
+    label-text-tracking: v('letterSpacing-xs'),
+    label-text-line-height: 1.3,
+    label-text-color: v('text-primary'),
+    disabled-label-text-color: v('text-disabled'),
+    touch-target-display: none,
+  ));
+
+  // ---------- paper elevation=level0 = mat-card appearance="outlined" ----------
+  @include mat.card-overrides((
+    outlined-container-color: v('surface-default'),
+    outlined-container-shape: v('radius-card'),
+    outlined-outline-color: v('border-default'),
+    outlined-outline-width: v('borderWidth-card'),
+    outlined-container-elevation: v('elevation-level0'),
+    elevated-container-shape: v('radius-card'),
+    elevated-container-color: v('surface-default'),
+  ));
+
+  // ---------- divider (emphasis=subtle) ----------
+  @include mat.divider-overrides((color: v('border-subtle'), width: v('borderWidth-sm')));
+
+  // ---------- menu (menu selecta i menu akcji) ----------
+  @include mat.menu-overrides((
+    container-shape: v('radius-card'),
+    container-color: v('surface-default'),
+    container-elevation-shadow: v('elevation-level3'),
+    item-label-text-font: v('fontFamily'),
+    item-label-text-size: v('typographySize-bodyMedium'),
+    item-label-text-color: v('text-primary'),
+    item-hover-state-layer-color: v('surface-states-hover'),
+    item-focus-state-layer-color: v('surface-states-hover'),
+    item-icon-color: v('text-primary'),
+    item-icon-size: 24px,
+    item-spacing: v('spacing-1'),
+    item-leading-spacing: v('spacing-2'),
+    item-trailing-spacing: v('spacing-2'),
+    item-with-icon-leading-spacing: v('spacing-2'),
+    item-with-icon-trailing-spacing: v('spacing-2'),
+    // menuItem divider=true: linia border/subtle (divider emphasis=subtle) na dolnej krawędzi pozycji, bez odstępów.
+    // Material rysuje <mat-divider> w panelu z marginesami 8 px i kolorem surface-variant (reguła .mat-mdc-menu-panel .mat-divider).
+    divider-color: v('border-subtle'),
+    divider-top-spacing: 0,
+    divider-bottom-spacing: 0,
+  ));
+  // ---------- tooltip: surface/inverse, borderRadius/sm, labelMedium, bez cienia ----------
+  @include mat.tooltip-overrides((
+    container-color: v('surface-inverse'),
+    container-shape: v('borderRadius-sm'),
+    supporting-text-color: v('text-inverse'),
+    supporting-text-font: v('fontFamily'),
+    supporting-text-size: v('typographySize-labelMedium'),
+    supporting-text-weight: v('fontWeight-medium'),
+    supporting-text-tracking: v('letterSpacing-xs'),
+    supporting-text-line-height: 1.3,
+  ));
+
+  // ---------- sidebar (tone=onColor) = mat-sidenav mode="side" + mat-nav-list ----------
+  @include mat.sidenav-overrides((
+    container-width: 256px,
+    container-shape: 0,
+    container-background-color: v('surface-inverse'),
+    container-text-color: v('primary-contrastText'),
+    container-elevation-shadow: none,
+    container-divider-color: transparent,
+    content-background-color: v('surface-page'),
+    content-text-color: v('text-primary'),
+  ));
+}
+
+// navItem: 48 px, padding 12, odstęp 8, labelLarge, ikona 24, promień radius/control.
+// W sidebarze tone=onColor; poza nim tone=default.
+.mat-mdc-nav-list {
+  @include mat.list-overrides((
+    list-item-one-line-container-height: v('size-control-mediumRaised'),
+    list-item-container-shape: v('radius-control'),
+    list-item-label-text-font: v('fontFamily'),
+    list-item-label-text-size: v('typographySize-labelLarge'),
+    list-item-label-text-weight: v('fontWeight-medium'),
+    list-item-label-text-tracking: v('letterSpacing-xs'),
+    list-item-label-text-line-height: 20px,
+    list-item-leading-icon-size: 24px,
+    list-item-leading-icon-start-space: v('spacing-3'),
+    list-item-leading-icon-end-space: v('spacing-2'),
+    list-item-label-text-color: v('text-primary'),
+    list-item-hover-label-text-color: v('text-primary'),
+    list-item-leading-icon-color: v('text-primary'),
+    list-item-hover-leading-icon-color: v('text-primary'),
+    // matListItemMeta (chevron navGroup, ikona końcowa) tone=default: text/primary jak w Figmie i MUI (do 0.13.1 text/secondary z M3)
+    list-item-trailing-icon-color: v('text-primary'),
+    list-item-hover-trailing-icon-color: v('text-primary'),
+    list-item-trailing-supporting-text-color: v('text-primary'),
+    list-item-hover-state-layer-color: v('primary-dark'),
+    list-item-hover-state-layer-opacity: 0.08,
+    list-item-focus-state-layer-color: v('primary-dark'),
+    list-item-focus-state-layer-opacity: 0.12,
+    active-indicator-color: v('primary-opacity-12'),
+    active-indicator-shape: v('radius-control'),
+  ));
+  // ikona w slocie matListItemMeta: list nadaje jej font tekstu pomocniczego, przywracamy font ikon (20 px jak w Figmie);
+  // odstęp od etykiety spacing/2, od krawędzi tylko padding pozycji (Material: 28 / 16)
+  .mat-mdc-list-item .mat-icon.mdc-list-item__end { font-family: 'Material Icons Round'; font-size: 20px; width: 20px; height: 20px; margin-left: v('spacing-2'); margin-right: 0; }
+  .mat-mdc-list-item.mdc-list-item--activated { --mat-list-list-item-label-text-color: #{v('primary-dark')}; --mat-list-list-item-leading-icon-color: #{v('primary-dark')}; }
+}
+// aktywna grupa (zwinięta, strona w środku) tone=default: chevron primary/dark jak etykieta
+.mat-mdc-nav-list .mat-mdc-list-item.mdc-list-item--activated .mat-icon.mdc-list-item__end { color: v('primary-dark'); }
+// html: style komponentu MatList ładują się później i mają tę samą specyficzność (.mat-mdc-list-base { display: block },
+// .mdc-list-item--with-leading-icon.mdc-list-item { padding-right: 16px }); do 0.13.0 pozycje szły co 48 zamiast 52, padding 16 zamiast 12
+html .mat-mdc-nav-list { display: flex; flex-direction: column; gap: v('spacing-1'); }
+html .mat-mdc-nav-list .mat-mdc-list-item { padding-left: 0; padding-right: v('spacing-3'); }
+// inset pozycji: padding spacing/2 kontenera (sidebar content); Angular ustawia .mdc-list { padding: 8px 0 }
+.mat-mdc-nav-list.mat-mdc-list-base { padding: v('spacing-2'); }
+.mat-drawer .mat-mdc-nav-list, .mat-sidenav .mat-mdc-nav-list {
+  @include mat.list-overrides((
+    list-item-label-text-color: v('primary-contrastText'),
+    list-item-hover-label-text-color: v('primary-contrastText'),
+    list-item-leading-icon-color: v('primary-contrastText'),
+    list-item-hover-leading-icon-color: v('primary-contrastText'),
+    list-item-trailing-icon-color: v('primary-contrastText'),
+    list-item-trailing-supporting-text-color: v('primary-contrastText'), // matListItemMeta (wylogowanie, chevron navGroup) bierze kolor z tego tokenu
+    list-item-hover-state-layer-color: v('mono-light'),
+    list-item-focus-state-layer-color: v('mono-light'),
+    active-indicator-color: v('surface-states-onColor-selected'),
+  ));
+  .mat-mdc-list-item.mdc-list-item--activated { --mat-list-list-item-label-text-color: #{v('primary-contrastText')}; --mat-list-list-item-leading-icon-color: #{v('primary-contrastText')}; }
+  .mat-mdc-list-item:focus-visible { outline-color: v('border-focusOnColor'); }
+}
+.mat-sidenav .mat-divider { --mat-divider-color: #{v('inverse-opacity-12')}; }
+
+// navSubheader = div matSubheader w mat-nav-list: ui/overline, padding 16 / 12 / 8, nieklikalny
+.mat-mdc-nav-list .mat-mdc-subheader.mdc-list-group__subheader {
+  margin: 0; padding: v('spacing-4') v('spacing-3') v('spacing-2'); height: auto;
+  font-family: v('fontFamily'); font-size: v('typographySize-overline'); font-weight: v('fontWeight-semiBold');
+  letter-spacing: v('letterSpacing-sm'); line-height: 1.5; text-transform: uppercase; color: v('text-secondary');
+}
+.mat-drawer .mat-mdc-nav-list .mat-mdc-subheader.mdc-list-group__subheader,
+.mat-sidenav .mat-mdc-nav-list .mat-mdc-subheader.mdc-list-group__subheader { color: v('text-inverseSecondary'); }
+
+// navGroup = ds-nav-group (cdk-accordion): nagłówek jak navItem + chevron 20; dzieci wcięte do etykiety nagłówka (12 + 24 + 8),
+// odstęp spacing/1 jak między pozycjami listy; zwinięta grupa nie zostawia szczeliny
+.ds-nav-group { display: block; }
+.ds-nav-group .cdk-accordion-item { display: flex; flex-direction: column; }
+.ds-nav-group .ds-nav-group-header { width: 100%; border: 0; margin: 0; font: inherit; text-align: start; cursor: pointer; } // reset natywnego <button>
+.ds-nav-group .ds-nav-group-items { display: flex; flex-direction: column; gap: v('spacing-1'); padding-top: v('spacing-1'); }
+.ds-nav-group .ds-nav-group-items[hidden] { display: none; }
+.ds-nav-group .ds-nav-group-items .mat-mdc-list-item { padding-left: calc(#{v('spacing-3')} + 24px + #{v('spacing-2')}); }
+
+// ---------- button: style, size, icon-only (dyrektywa dsButton ustawia data-ds-*) ----------
+// stateLayer w kolorze treści: filled {style}/contrastText, outlined i ghost {style}/main — mechanizm M3 = mechanizm DS.
+@each $style in (primary, tertiary, inverse, dark, error, success, info, warning) {
+  .mat-mdc-button-base[data-ds-style='#{$style}'] {
+    @include mat.button-overrides((
+      filled-container-color: v('#{$style}-main'),
+      filled-label-text-color: v('#{$style}-contrastText'),
+      filled-state-layer-color: v('#{$style}-contrastText'),
+      filled-ripple-color: transparent,
+      filled-disabled-container-color: v('#{$style}-main'),
+      filled-disabled-label-text-color: v('#{$style}-contrastText'),
+      outlined-label-text-color: v('#{$style}-main'),
+      outlined-outline-color: v('#{$style}-border'),
+      outlined-state-layer-color: v('#{$style}-main'),
+      outlined-ripple-color: transparent,
+      outlined-disabled-label-text-color: v('#{$style}-main'),
+      outlined-disabled-outline-color: v('#{$style}-border'),
+      text-label-text-color: v('#{$style}-main'),
+      text-state-layer-color: v('#{$style}-main'),
+      text-ripple-color: transparent,
+      text-disabled-label-text-color: v('#{$style}-main'),
+    ));
+  }
+}
+// Rozmiary z Figmy: wysokość, padding poziomy, odstęp ikony, styl tekstu
+$button-sizes: (
+  small: (h: 'size-control-small', px: 'spacing-2', gap: 'spacing-2', icon: 20px, text: 'buttonSmall'),
+  medium: (h: 'size-control-medium', px: 'spacing-4', gap: 'spacing-2', icon: 24px, text: 'buttonMedium'),
+  large: (h: 'size-control-large', px: 'spacing-4', gap: 'spacing-3', icon: 32px, text: 'buttonLarge'),
+);
+@each $name, $z in $button-sizes {
+  .mat-mdc-button-base[data-ds-size='#{$name}'] {
+    @include mat.button-overrides((
+      filled-container-height: v(map.get($z, h)), outlined-container-height: v(map.get($z, h)), text-container-height: v(map.get($z, h)),
+      filled-horizontal-padding: v(map.get($z, px)), outlined-horizontal-padding: v(map.get($z, px)), text-horizontal-padding: v(map.get($z, px)),
+      text-with-icon-horizontal-padding: v(map.get($z, px)),
+      filled-icon-spacing: v(map.get($z, gap)), outlined-icon-spacing: v(map.get($z, gap)), text-icon-spacing: v(map.get($z, gap)),
+      filled-icon-offset: 0, outlined-icon-offset: 0, text-icon-offset: 0,
+      filled-label-text-size: v('typographySize-#{map.get($z, text)}'), outlined-label-text-size: v('typographySize-#{map.get($z, text)}'), text-label-text-size: v('typographySize-#{map.get($z, text)}'),
+    ));
+    min-width: 0;
+    .mat-icon { width: map.get($z, icon); height: map.get($z, icon); font-size: map.get($z, icon); }
+  }
+}
+// icon-only (label=off): kwadrat, borderRadius/full; extraSmall (24, ikona 16) istnieje tylko jako icon-only
+$icon-sizes: (extraSmall: (24px, 16px), small: (32px, 20px), medium: (40px, 24px), large: (56px, 32px));
+@each $name, $d in $icon-sizes {
+  .mat-mdc-button-base[data-ds-icon-only][data-ds-size='#{$name}'] {
+    @include mat.button-overrides((
+      filled-container-height: list.nth($d, 1), outlined-container-height: list.nth($d, 1), text-container-height: list.nth($d, 1),
+      filled-horizontal-padding: 0, outlined-horizontal-padding: 0, text-horizontal-padding: 0, text-with-icon-horizontal-padding: 0,
+      filled-container-shape: v('borderRadius-full'), outlined-container-shape: v('borderRadius-full'), text-container-shape: v('borderRadius-full'),
+    ));
+    width: list.nth($d, 1);
+    min-width: 0;
+    .mat-icon { width: list.nth($d, 2); height: list.nth($d, 2); font-size: list.nth($d, 2); margin: 0; }
+  }
+}
+// inverse filled (jasny przycisk na ciemnym tle) jedyny ma cień: enabled / pressed level1, hover level2, disabled bez cienia
+.mat-mdc-unelevated-button[data-ds-style='inverse'] {
+  box-shadow: v('elevation-level1');
+  &:hover { box-shadow: v('elevation-level2'); }
+  &:active { box-shadow: v('elevation-level1'); }
+  &:disabled, &[aria-disabled='true'] { box-shadow: none; }
+}
+// disabled: krycie całego przycisku 36 %, kolory bez zmian (receptura opacity/36)
+.mat-mdc-button-base[data-ds-style]:disabled, .mat-mdc-button-base[data-ds-style][aria-disabled='true'] { opacity: 0.36; }
+
+// ---------- chip (dyrektywa dsChip: variant filled / soft / outlined, color, size) ----------
+.mat-mdc-standard-chip[data-ds-chip] {
+  @include mat.chips-overrides((
+    container-height: v('size-control-small'),
+    container-shape-radius: v('borderRadius-full'),
+    label-text-font: v('fontFamily'),
+    label-text-size: v('typographySize-labelMedium'),
+    label-text-weight: v('fontWeight-medium'),
+    label-text-tracking: v('letterSpacing-xs'),
+    label-text-line-height: 1.3,
+    with-icon-icon-size: 16px,
+    outline-width: 0,
+    disabled-container-opacity: 1,
+  ));
+  .mdc-evolution-chip__action--primary { padding-left: v('spacing-3'); padding-right: v('spacing-3'); }
+  &[data-ds-size='small'] {
+    @include mat.chips-overrides((
+      container-height: v('size-control-extraSmall'),
+      container-shape-radius: v('radius-chip'),
+      label-text-size: v('typographySize-labelSmall'),
+      label-text-tracking: v('letterSpacing-none'),
+    ));
+    .mdc-evolution-chip__action--primary { padding-left: v('spacing-2'); padding-right: v('spacing-2'); }
+  }
+}
+@each $c in (primary, error, info, success, warning, neutral, inverse, dark) {
+  $text-soft: v('#{$c}-main');
+  $stroke: v('#{$c}-main');
+  $overlay: $c;
+  @if $c == neutral { $text-soft: v('text-primary'); $stroke: v('neutral-border'); $overlay: dark; }
+  @if $c == inverse { $stroke: v('border-inverse'); }
+  .mat-mdc-standard-chip[data-ds-chip][data-ds-color='#{$c}'] {
+    &[data-ds-variant='filled'] {
+      // dark filled = primary/dark (zaznaczenie w rodzinie primary, jak w Figmie; nie dark/main)
+      @if $c == dark { background-color: v('primary-dark'); } @else { background-color: v('#{$c}-main'); }
+      @include mat.chips-overrides((label-text-color: v('#{$c}-contrastText'), with-icon-icon-color: v('#{$c}-contrastText'), hover-state-layer-color: v('#{$c}-contrastText')));
+    }
+    &[data-ds-variant='soft'] {
+      // poza inverse: nieprzezroczysta podkładka surface/default pod tintem (soft wygląda jak na białym na każdym tle)
+      @if $c == inverse { background-color: v('#{$c}-opacity-12'); }
+      @else { background-color: v('surface-default'); background-image: linear-gradient(v('#{$c}-opacity-12'), v('#{$c}-opacity-12')); }
+      @include mat.chips-overrides((label-text-color: $text-soft, with-icon-icon-color: $text-soft, hover-state-layer-color: v('#{$overlay}-main')));
+    }
+    &[data-ds-variant='outlined'] {
+      background-color: transparent;
+      @include mat.chips-overrides((outline-width: v('borderWidth-sm'), outline-color: $stroke, label-text-color: $text-soft, with-icon-icon-color: $text-soft, hover-state-layer-color: v('#{$overlay}-main')));
+    }
+  }
+}
+
+// ---------- form field: rozmiary DS (dyrektywa dsField: dsSize) i pozycja etykiety ----------
+// etykieta po wypłynięciu zostaje 12 px (M3 skaluje ją do 0,75); ta sama zmienna liczy szerokość wycięcia.
+// html: styl komponentu MatFormField ustawia 0,75 tym samym selektorem i ładuje się później (0.11.0 przegrywało)
+html .mat-mdc-form-field { --mat-mdc-form-field-floating-label-scale: 1; }
+.mat-mdc-form-field {
+  // padding poziomy pola spacing/3 (12), etykieta w wycięciu: tekst 14 px od krawędzi
+  .mdc-text-field--outlined { padding-left: v('spacing-3'); padding-right: v('spacing-3'); }
+  .mat-mdc-form-field-icon-suffix, .mat-mdc-form-field-icon-prefix { padding: 0; .mat-icon { padding: 0; width: 24px; height: 24px; font-size: 24px; } }
+  .mat-mdc-form-field-icon-suffix { padding-left: v('spacing-2'); }
+  .mat-mdc-form-field-hint-wrapper, .mat-mdc-form-field-error-wrapper { padding: 0 v('spacing-3'); }
+  .mat-mdc-form-field-subscript-wrapper { margin-top: v('spacing-1'); }
+  .mat-mdc-select-arrow-wrapper { padding-left: v('spacing-2'); }
+}
+.mat-mdc-form-field.mat-form-field-disabled .mat-mdc-form-field-hint { color: v('text-disabled'); }
+$field-sizes: (mediumRaised: ('size-control-mediumRaised', 12px), large: ('size-control-large', 16px));
+@each $name, $d in $field-sizes {
+  .mat-mdc-form-field[data-ds-size='#{$name}'] {
+    @include mat.form-field-overrides((container-height: v(list.nth($d, 1)), container-vertical-padding: list.nth($d, 2)));
+  }
+}
+.mat-mdc-form-field[data-ds-size='large'] textarea.mat-mdc-input-element { margin: -1px 0; }
+// menu selecta i menuItem menuSize=medium (40 px)
+.mat-mdc-select-panel { border-radius: v('radius-card') !important; padding: 0 !important; }
+html .mat-mdc-option { min-height: v('size-control-medium'); padding-left: v('spacing-2'); padding-right: v('spacing-2'); } // style komponentu (16 px) ładują się później
+// menuItem selected: treść primary/dark; disabled + selected: neutral/opacity/12 + text/disabled
+.mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) .mdc-list-item__primary-text { color: v('primary-dark'); }
+.mat-mdc-select-panel .mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) { background-color: v('primary-opacity-12') !important; }
+.mat-mdc-select-panel .mat-mdc-option.mdc-list-item--selected.mat-mdc-option-active { background-image: linear-gradient(v('surface-states-hover'), v('surface-states-hover')); } // nakładka stanu na warstwie zaznaczenia, nie zamiast niej
+.mat-mdc-option.mdc-list-item--disabled { opacity: 1; .mdc-list-item__primary-text { color: v('text-disabled'); opacity: 1; } }
+.mat-mdc-option.mdc-list-item--disabled.mdc-list-item--selected { background-color: v('neutral-opacity-12'); }
+// menu akcji = mat-menu: lista bez paddingu, pozycje 40 px (menuItem medium), padding spacing/2, odstęp ikony spacing/1; disabled = text/disabled
+.mat-mdc-menu-panel .mat-mdc-menu-content { padding: 0; }
+.mat-mdc-menu-panel .mat-mdc-menu-item { min-height: v('size-control-medium'); } // M3 ustawia 48 w stylach komponentu
+.mat-mdc-menu-item .mat-icon { margin-right: v('spacing-1'); }
+.mat-mdc-menu-item[disabled] { opacity: 1; .mat-mdc-menu-item-text, .mat-icon { color: v('text-disabled'); opacity: 1; } }
+// menu dense (menuItem size=small): klasa ds-menu-small na panelu (mat-menu class="ds-menu-small"): 32 px, body/small, ikona 20
+.mat-mdc-menu-panel.ds-menu-small .mat-mdc-menu-item { min-height: v('size-control-small'); --mat-menu-item-label-text-size: #{v('typographySize-bodySmall')}; --mat-menu-item-label-text-tracking: #{v('letterSpacing-none')};
+  .mat-icon { width: 20px; height: 20px; font-size: 20px; } }
+// ---------- tooltip: padding 4 × 8, min. 24, max. 300; odstęp 8 (Angular domyślnie); tone=onColor: matTooltipClass="ds-tooltip-onColor"; strzałka: matTooltipClass="ds-tooltip-arrow" ----------
+.mat-mdc-tooltip .mdc-tooltip__surface { padding: v('spacing-1') v('spacing-2'); min-height: v('size-control-extraSmall'); max-width: 300px; box-sizing: border-box; display: flex; align-items: center; box-shadow: none; overflow: visible; }
+.mat-mdc-tooltip.ds-tooltip-onColor { @include mat.tooltip-overrides((container-color: v('surface-default'), supporting-text-color: v('text-primary'))); }
+.mat-mdc-tooltip.ds-tooltip-arrow .mdc-tooltip__surface::after { content: ''; position: absolute; width: 0; height: 0; border: 8px solid transparent; }
+.mat-mdc-tooltip-panel-above .ds-tooltip-arrow { margin-bottom: calc(#{v('spacing-2')} + 8px); .mdc-tooltip__surface::after { top: 100%; left: calc(50% - 8px); border-top-color: var(--mat-tooltip-container-color); border-bottom-width: 0; } }
+.mat-mdc-tooltip-panel-below .ds-tooltip-arrow { margin-top: calc(#{v('spacing-2')} + 8px); .mdc-tooltip__surface::after { bottom: 100%; left: calc(50% - 8px); border-bottom-color: var(--mat-tooltip-container-color); border-top-width: 0; } }
+.mat-mdc-tooltip-panel-left .ds-tooltip-arrow { margin-right: calc(#{v('spacing-2')} + 8px); .mdc-tooltip__surface::after { left: 100%; top: calc(50% - 8px); border-left-color: var(--mat-tooltip-container-color); border-right-width: 0; } }
+.mat-mdc-tooltip-panel-right .ds-tooltip-arrow { margin-left: calc(#{v('spacing-2')} + 8px); .mdc-tooltip__surface::after { right: 100%; top: calc(50% - 8px); border-right-color: var(--mat-tooltip-container-color); border-left-width: 0; } }
+
+// ---------- switchWithLabel: odstęp spacing/2 ----------
+.mat-mdc-slide-toggle .mdc-label { padding-left: v('spacing-2'); }
+.mat-mdc-slide-toggle .mdc-switch:disabled ~ .mdc-label, .mat-mdc-slide-toggle-disabled { opacity: 1; }
+.mat-mdc-slide-toggle.mat-mdc-slide-toggle-disabled .mdc-switch { opacity: 0.36; }
+
+// ---------- breadcrumbs (komponent dsBreadcrumbs; Angular Material go nie ma) ----------
+.ds-breadcrumbs ol {
+  display: flex; align-items: center; gap: v('spacing-2'); margin: 0; padding: 0; list-style: none;
+  font-family: v('fontFamily'); font-size: v('typographySize-labelMedium'); line-height: 1.3; letter-spacing: v('letterSpacing-xs');
+  color: v('text-secondary');
+}
+.ds-breadcrumbs li { display: inline-flex; align-items: center; gap: v('spacing-1'); min-height: v('size-control-extraSmall'); }
+.ds-breadcrumbs .mat-icon { width: 16px; height: 16px; font-size: 16px; }
+.ds-breadcrumbs a {
+  display: inline-flex; align-items: center; gap: v('spacing-1');
+  color: v('text-secondary'); font-weight: v('fontWeight-medium'); text-decoration: none;
+  border-bottom: v('borderWidth-sm') solid transparent;
+  &:hover { color: v('text-primary'); border-bottom-color: v('border-strong'); }
+}
+.ds-breadcrumbs [aria-current='page'] { display: inline-flex; align-items: center; gap: v('spacing-1'); color: v('text-primary'); font-weight: v('fontWeight-semiBold'); }
+.ds-breadcrumbs .ds-breadcrumbs-separator { color: v('text-secondary'); }
+// breadcrumbCollapsed: 24 × 24, tło neutral/opacity/12, borderRadius/sm, ikona „…” 20 px; hover / pressed = nakładka stateLayer
+.ds-breadcrumbs .ds-breadcrumbs-collapsed {
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  width: v('size-control-extraSmall'); height: v('size-control-extraSmall'); padding: 0; margin: 0; border: 0; cursor: pointer;
+  border-radius: v('borderRadius-sm'); background-color: v('neutral-opacity-12'); color: v('text-secondary');
+  .mat-icon { width: 20px; height: 20px; font-size: 20px; }
+  &:hover { background-image: linear-gradient(v('surface-states-hover'), v('surface-states-hover')); color: v('text-primary'); }
+  &:active { background-image: linear-gradient(v('surface-states-pressed'), v('surface-states-pressed')); color: v('text-primary'); }
+  &:focus-visible { outline: v('focusRing-width') solid v('border-focus'); outline-offset: v('focusRing-offset'); }
+}
+
+// ---------- globalnie ----------
+body { background-color: v('surface-page'); color: v('text-primary'); font-family: v('fontFamily'), system-ui, sans-serif; }
+// globalny focus ring: tylko :focus-visible
+:focus-visible { outline: v('focusRing-width') solid v('border-focus'); outline-offset: v('focusRing-offset'); }
+.mat-mdc-form-field :focus-visible { outline: none; }
+a.mat-mdc-list-item:focus-visible { outline-offset: calc(-1 * #{v('focusRing-width')}); }
+
+// ---------- tableLink (i link w tekście): text/link z podkreśleniem zawsze (tableLink w Figmie); komponent link = a[dsLink] niżej ----------
+a.ds-link { color: v('text-link'); text-decoration: underline; &:hover { color: v('text-linkHover'); } &:visited { color: v('text-linkVisited'); } }
+
+// ---------- link (komponent z Figmy) = a[dsLink]: button/small, {style}/main → hover {style}/solid/hover ----------
+// od 0.14.0: bez podkreślenia, podkreślenie w :hover i przy fokusie z klawiatury (:focus-visible)
+a.ds-standalone-link {
+  display: inline-flex; align-items: center; gap: v('spacing-1'); min-height: 20px; vertical-align: middle; white-space: nowrap;
+  border-radius: v('borderRadius-md'); text-decoration: none; cursor: pointer;
+  &:hover, &:focus-visible { text-decoration: underline; }
+  font-family: v('fontFamily'); font-size: v('typographySize-buttonSmall'); font-weight: v('fontWeight-semiBold'); letter-spacing: v('letterSpacing-none'); line-height: 1.5;
+  .mat-icon { font-family: 'Material Icons Round'; flex-shrink: 0; }
+  .ds-link-icon-start { width: 20px; height: 20px; font-size: 20px; }
+  .ds-link-icon-end { width: 16px; height: 16px; font-size: 16px; }
+  .ds-link-label:empty { display: none; }
+  &.ds-disabled { opacity: v('opacity-36'); pointer-events: none; }
+  .ds-link-spinner { animation: ds-link-spin 1s linear infinite; }
+  @media (prefers-reduced-motion: reduce) { .ds-link-spinner { animation: none; } }
+  @each $c in primary, dark, inverse, error, success, info, warning {
+    &[data-ds-style='#{$c}'] { color: v('#{$c}-main'); &:visited { color: v('#{$c}-main'); } &:hover { color: v('#{$c}-solid-hover'); } }
+  }
+}
+@keyframes ds-link-spin { to { transform: rotate(360deg); } }
+
+// ---------- datepicker / timepicker: popup jak menu (radius/card, level3), dni i godziny w stanach DS ----------
+html {
+  @include mat.datepicker-overrides((
+    calendar-container-shape: v('radius-card'),
+    calendar-container-elevation-shadow: v('elevation-level3'),
+    calendar-container-background-color: v('surface-default'),
+    calendar-container-text-color: v('text-primary'),
+    calendar-date-selected-state-background-color: v('primary-main'),
+    calendar-date-selected-state-text-color: v('primary-contrastText'),
+    calendar-date-today-outline-color: v('border-strong'),
+    calendar-date-hover-state-background-color: v('surface-states-hover'),
+    calendar-date-focus-state-background-color: v('surface-states-focused'),
+    calendar-text-font: v('fontFamily'),
+    calendar-body-label-text-color: v('text-secondary'),
+    calendar-header-text-color: v('text-secondary'),
+    calendar-period-button-text-color: v('text-primary'),
+    calendar-navigation-button-icon-color: v('text-primary'),
+    toggle-icon-color: v('text-primary'),
+    toggle-active-state-icon-color: v('primary-main'),
+  ));
+  @include mat.timepicker-overrides((
+    container-shape: v('radius-card'),
+    container-elevation-shadow: v('elevation-level3'),
+    container-background-color: v('surface-default'),
+  ));
+}
+// dateCalendar = mat-calendar (w mat-datepicker i samodzielnie): 304 px, padding spacing/3, odstęp spacing/2,
+// dzień = okrąg 40, miesiące i lata = pigułka 64 × 40 w 4 kolumnach z odstępem spacing/2, bez etykiet wierszy i linii pod dniami tygodnia
+// html: MatDatepicker ustawia .mat-calendar { display: block } i ładuje się później (do 0.13.0 brak gapu spacing/2 pod nagłówkiem)
+html .mat-calendar, html .mat-datepicker-content .mat-calendar {
+  width: 304px; height: auto; box-sizing: border-box; padding: v('spacing-3');
+  display: flex; flex-direction: column; gap: v('spacing-2');
+}
+.mat-calendar .mat-calendar-header { padding: 0; }
+.mat-calendar .mat-calendar-content { padding: 0; }
+.mat-calendar .mat-calendar-controls { margin: 0; height: v('size-control-medium'); align-items: center; gap: v('spacing-1'); }
+.mat-calendar .mat-calendar-period-button {
+  height: v('size-control-small'); min-width: 0; padding: 0 v('spacing-2'); --mat-button-text-horizontal-padding: #{v('spacing-2')};
+  border-radius: v('radius-control'); color: v('dark-main'); --mat-button-text-label-text-color: #{v('dark-main')};
+  font-size: v('typographySize-buttonSmall'); font-weight: v('fontWeight-semiBold'); letter-spacing: v('letterSpacing-none');
+  text-transform: lowercase; // Angular Material wymusza wielkie litery w kodzie (toLocaleUpperCase); polskie nazwy miesięcy są małymi
+}
+.mat-calendar .mat-calendar-previous-button, .mat-calendar .mat-calendar-next-button {
+  --mat-icon-button-state-layer-size: 32px; width: v('size-control-small'); height: v('size-control-small'); padding: 6px; color: v('dark-main');
+  svg { width: 20px; height: 20px; }
+}
+.mat-calendar .mat-calendar-table-header th { height: v('size-control-small'); padding: 0; font-size: v('typographySize-labelMedium'); font-weight: v('fontWeight-medium'); letter-spacing: v('letterSpacing-xs'); color: v('text-secondary'); }
+.mat-calendar .mat-calendar-table-header tr:has(.mat-calendar-table-header-divider) { display: none; }
+.mat-calendar .mat-calendar-body tr[aria-hidden='true']:has(> .mat-calendar-body-label) { display: none; } // osobny wiersz etykiety („2026”, „LIS”)
+.mat-calendar .mat-calendar-body-label { visibility: hidden; } // etykieta w pierwszym tygodniu zajmuje puste dni: zostaje jako odstęp
+.mat-calendar .mat-calendar-body-cell-content {
+  font-size: v('typographySize-labelLarge'); font-weight: v('fontWeight-medium'); letter-spacing: v('letterSpacing-xs'); text-transform: lowercase;
+  border-width: v('borderWidth-sm'); box-sizing: border-box;
+}
+.mat-calendar mat-month-view .mat-calendar-body-cell-container { padding: 20px 0 !important; } // wiersz 40 (Angular liczy go z proporcji)
+.mat-calendar mat-month-view .mat-calendar-body-cell-content { top: 0; left: 0; width: v('size-control-medium'); height: v('size-control-medium'); }
+.mat-calendar :is(mat-year-view, mat-multi-year-view) .mat-calendar-body-cell-container { padding: 24px 0 !important; } // 40 + odstęp spacing/2
+.mat-calendar :is(mat-year-view, mat-multi-year-view) .mat-calendar-body-cell-content { top: 4px; left: 3px; width: 64px; height: v('size-control-medium'); }
+.mat-calendar .mat-calendar-body-cell-preview { display: none; }
+.mat-calendar .mat-calendar-body-disabled { opacity: 0.36; }
+// timePicker = mat-timepicker: panel jak menu selecta, pozycje 40 px (menuItem medium), co 30 min (provideDsDates)
+html .mat-timepicker-panel { border-radius: v('radius-card'); padding: 0; }
+.mat-timepicker-panel .mat-mdc-option { min-height: v('size-control-medium'); height: v('size-control-medium'); }
+// wybrana pozycja zostaje primary/opacity/12 także jako aktywna (klawiatura); aktywność = nakładka hover na wierzchu
+.mat-timepicker-panel .mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) { background-color: v('primary-opacity-12') !important; }
+.mat-timepicker-panel .mat-mdc-option.mdc-list-item--selected.mat-mdc-option-active { background-image: linear-gradient(v('surface-states-hover'), v('surface-states-hover')); }
+.mat-timepicker-panel {
+  // aktywna pozycja (klawiatura) = nakładka hover; wybrana = primary/opacity/12 bez znacznika ✓ (menuItem selected)
+  @include mat.option-overrides((focus-state-layer-color: v('surface-states-hover'), selected-state-layer-color: v('primary-opacity-12')));
+  .mat-pseudo-checkbox { display: none; }
+}
+
+// przycisk otwierający kalendarz w polu 40 px: kontener 40 → ikona 24 bez dodatkowego paddingu
+.mat-mdc-form-field .mat-datepicker-toggle .mat-mdc-icon-button,
+.mat-mdc-form-field .mat-timepicker-toggle .mat-mdc-icon-button { --mat-icon-button-state-layer-size: 32px; padding: 4px; width: 32px; height: 32px; }
+
+// ---------- snackbar = MatSnackBar: surface/inverse, radius/inset, 48 px, level3; akcja jak button inverse ghost ----------
+html {
+  @include mat.snack-bar-overrides((
+    container-color: v('surface-inverse'),
+    container-shape: v('radius-inset'),
+    supporting-text-color: v('text-inverse'),
+    supporting-text-font: v('fontFamily'),
+    supporting-text-size: v('typographySize-bodyMedium'),
+    supporting-text-line-height: 22px,
+    supporting-text-weight: v('fontWeight-regular'),
+    button-color: v('inverse-main'),
+  ));
+  // ---------- dialog = MatDialog: surface/default, borderRadius/xl, level4, padding 24, odstęp 16, max 560 ----------
+  @include mat.dialog-overrides((
+    container-color: v('surface-default'),
+    container-shape: v('borderRadius-xl'),
+    container-elevation-shadow: v('elevation-level4'),
+    container-max-width: 560px,
+    container-small-max-width: calc(100vw - 2 * #{v('spacing-4')}),
+    container-min-width: 0,
+    headline-padding: v('spacing-6') v('spacing-6') v('spacing-4'), // odstęp tytuł–treść (spacing/4) niesie tytuł: Angular zeruje górny padding treści pod tytułem
+    content-padding: v('spacing-4') v('spacing-6') v('spacing-6'),
+    with-actions-content-padding: v('spacing-4') v('spacing-6') 0,
+    actions-padding: v('spacing-6') v('spacing-6') v('spacing-6'),
+    actions-alignment: flex-end,
+    subhead-color: v('text-primary'),
+    subhead-font: v('fontFamily'),
+    subhead-size: v('typographySize-h2'), // tytuł = headings/h2 (do 0.13.x h6, ta sama wartość 20)
+    subhead-line-height: 1.6,
+    subhead-weight: v('fontWeight-semiBold'),
+    subhead-tracking: v('letterSpacing-sm'),
+    supporting-text-color: v('text-secondary'),
+    supporting-text-font: v('fontFamily'),
+    supporting-text-size: v('typographySize-bodyMedium'),
+    supporting-text-line-height: 1.4,
+    supporting-text-weight: v('fontWeight-regular'),
+    supporting-text-tracking: v('letterSpacing-xs'),
+  ));
+}
+.mat-mdc-snack-bar-container .mdc-snackbar__surface { display: flex; align-items: center; min-height: v('size-control-mediumRaised'); padding: v('spacing-2') v('spacing-2') v('spacing-2') v('spacing-4'); box-shadow: v('elevation-level3'); }
+.mat-mdc-snack-bar-container .mat-mdc-snack-bar-label { padding: 0; display: flex; align-items: center; }
+.mat-mdc-snack-bar-container .mat-mdc-snack-bar-actions { padding: 0; margin: 0 0 0 v('spacing-2'); }
+// akcje dialogu: odstęp 8; actions=vertical: klasa ds-dialog-actions-vertical na mat-dialog-actions
+.mat-mdc-dialog-actions { gap: v('spacing-2'); }
+// wyższa specyficzność: reguła MatDialog (margin-left: 8px) ładuje się później i w 0.11.0 wygrywała (odstęp 16 zamiast 8)
+.mat-mdc-dialog-container .mat-mdc-dialog-actions .mat-mdc-button-base + .mat-mdc-button-base { margin-left: 0; }
+.mat-mdc-dialog-actions.ds-dialog-actions-vertical { flex-direction: column-reverse; align-items: stretch; }
+html .mat-mdc-dialog-title { margin: 0; } // html: MatDialog ustawia margin: 0 0 1px tym samym selektorem i ładuje się później
+// MDC dokłada przed tytułem linię bazową 40 px; w DS tytuł zaczyna się od paddingu 24
+.mat-mdc-dialog-container .mat-mdc-dialog-title::before { display: none; }
+// scrim: dark/opacity/36 pod dialogiem
+.cdk-overlay-dark-backdrop { background: v('dark-opacity-36'); }
+
+// ---------- alert (komponent ds-alert; Angular Material go nie ma) ----------
+.ds-alert {
+  display: flex; flex-direction: column; gap: v('spacing-3');
+  padding: v('spacing-3'); border-radius: v('radius-surface'); // Nesting: samodzielny radius/card, w paper / card / dialog radius/inset
+  font-family: v('fontFamily'); font-size: v('typographySize-bodyMedium'); line-height: 1.4; letter-spacing: v('letterSpacing-xs');
+  .ds-alert-main { display: flex; gap: v('spacing-3'); align-items: flex-start; }
+  .ds-alert-icon { flex: none; width: 24px; height: 24px; font-size: 24px; }
+  .ds-alert-content { flex: 1; min-width: 0; padding-top: 1px; display: flex; flex-direction: column; gap: v('spacing-1'); }
+  .ds-alert-title { font-weight: v('fontWeight-semiBold'); }
+  .ds-alert-actions { display: flex; gap: v('spacing-2'); &:empty { display: none; } [dsAlertActions] { display: contents; } .mat-mdc-button-base { flex: 1; } }
+  .ds-alert-close { flex: none; }
+}
+@each $s in (success, info, warning, error) {
+  .ds-alert[data-ds-severity='#{$s}'] {
+    // soft = podkładka surface/default + tint {severity}/opacity/12 + obrys jak outlined; outlined = biel + obrys
+    &[data-ds-variant='soft'] { background: linear-gradient(v('#{$s}-opacity-12'), v('#{$s}-opacity-12')), v('surface-default'); color: v('#{$s}-dark'); border: v('borderWidth-sm') solid v('#{$s}-border'); .ds-alert-icon { color: v('#{$s}-main'); } }
+    &[data-ds-variant='outlined'] { background: v('surface-default'); color: v('#{$s}-dark'); border: v('borderWidth-sm') solid v('#{$s}-border'); .ds-alert-icon { color: v('#{$s}-main'); } }
+    &[data-ds-variant='filled'] { background: v('#{$s}-main'); color: v('#{$s}-contrastText'); .ds-alert-icon { color: v('#{$s}-contrastText'); } }
+  }
+}
+
+// ---------- checkbox / radio = mat-checkbox / mat-radio-button (dyrektywa dsChoice: dsColor, dsSize) ----------
+// Kwadrat MDC 18 px i pierścień 20 px to dokładnie glif DS w rozmiarze large (ikona 24). Mniejsze rozmiary = skala całej
+// kontrolki (k = ikona / 24) razem z nakładką stanu (48 · k = 32 / 40 / 48). Ujemny margines sprowadza zajmowane miejsce
+// do rozmiaru glifu, więc nakładka wystaje poza kontrolkę, a odstęp do etykiety (spacing/2) liczy się od glifu.
+html {
+  @include mat.checkbox-overrides((
+    state-layer-size: 48px,
+    touch-target-display: none,
+    unselected-icon-color: v('neutral-main'),
+    unselected-hover-icon-color: v('neutral-main'),
+    unselected-focus-icon-color: v('neutral-main'),
+    unselected-hover-state-layer-color: v('primary-dark'),
+    unselected-focus-state-layer-color: v('primary-dark'),
+    unselected-pressed-state-layer-color: v('primary-dark'),
+    unselected-hover-state-layer-opacity: 0.08,
+    unselected-pressed-state-layer-opacity: 0.12,
+    unselected-focus-state-layer-opacity: 0,
+    selected-icon-color: v('neutral-main'),
+    selected-hover-icon-color: v('neutral-main'),
+    selected-focus-icon-color: v('neutral-main'),
+    selected-pressed-icon-color: v('neutral-main'),
+    selected-checkmark-color: v('surface-default'), // znacznik wycięty w glifie (Figma, MUI): w neutral biały, nie neutral/contrastText
+    selected-hover-state-layer-color: v('primary-dark'),
+    selected-focus-state-layer-color: v('primary-dark'),
+    selected-pressed-state-layer-color: v('primary-dark'),
+    selected-hover-state-layer-opacity: 0.08,
+    selected-pressed-state-layer-opacity: 0.12,
+    selected-focus-state-layer-opacity: 0,
+    disabled-selected-icon-color: v('text-disabled'),
+    disabled-unselected-icon-color: v('text-disabled'),
+    disabled-selected-checkmark-color: v('surface-default'),
+    disabled-label-color: v('text-disabled'),
+    label-text-color: v('text-primary'),
+    label-text-font: v('fontFamily'),
+    label-text-size: v('typographySize-labelMedium'),
+    label-text-weight: v('fontWeight-medium'),
+    label-text-tracking: v('letterSpacing-xs'),
+    label-text-line-height: 1.3,
+  ));
+  @include mat.radio-overrides((
+    state-layer-size: 48px,
+    touch-target-display: none,
+    unselected-icon-color: v('neutral-main'),
+    unselected-hover-icon-color: v('neutral-main'),
+    unselected-focus-icon-color: v('neutral-main'),
+    unselected-pressed-icon-color: v('neutral-main'),
+    selected-icon-color: v('neutral-main'),
+    selected-hover-icon-color: v('neutral-main'),
+    selected-focus-icon-color: v('neutral-main'),
+    selected-pressed-icon-color: v('neutral-main'),
+    ripple-color: v('primary-dark'),
+    checked-ripple-color: v('primary-dark'),
+    disabled-selected-icon-color: v('text-disabled'),
+    disabled-unselected-icon-color: v('text-disabled'),
+    disabled-selected-icon-opacity: 1,
+    disabled-unselected-icon-opacity: 1,
+    disabled-label-color: v('text-disabled'),
+    label-text-color: v('text-primary'),
+    label-text-font: v('fontFamily'),
+    label-text-size: v('typographySize-labelMedium'),
+    label-text-weight: v('fontWeight-medium'),
+    label-text-tracking: v('letterSpacing-xs'),
+    label-text-line-height: 1.3,
+  ));
+}
+@each $c in (primary, info, error, warning, success, dark, inverse) {
+  .mat-mdc-checkbox[data-ds-color='#{$c}'] {
+    @include mat.checkbox-overrides((
+      selected-icon-color: v('#{$c}-main'), selected-hover-icon-color: v('#{$c}-main'), selected-focus-icon-color: v('#{$c}-main'), selected-pressed-icon-color: v('#{$c}-main'),
+      selected-checkmark-color: v('#{$c}-contrastText'),
+      selected-hover-state-layer-color: v('#{$c}-main'), selected-focus-state-layer-color: v('#{$c}-main'), selected-pressed-state-layer-color: v('#{$c}-main'),
+    ));
+  }
+  .mat-mdc-radio-button[data-ds-color='#{$c}'] {
+    @include mat.radio-overrides((
+      selected-icon-color: v('#{$c}-main'), selected-hover-icon-color: v('#{$c}-main'), selected-focus-icon-color: v('#{$c}-main'), selected-pressed-icon-color: v('#{$c}-main'),
+      checked-ripple-color: v('#{$c}-main'),
+    ));
+  }
+}
+// inverse (ciemne tło): nakładka inverse także dla niezaznaczonej, disabled text/inverseDisabled
+@mixin ds-checkbox-inverse {
+    @include mat.checkbox-overrides((
+      selected-icon-color: v('inverse-main'), selected-hover-icon-color: v('inverse-main'), selected-focus-icon-color: v('inverse-main'), selected-pressed-icon-color: v('inverse-main'),
+      selected-checkmark-color: v('inverse-contrastText'),
+      selected-hover-state-layer-color: v('inverse-main'), selected-focus-state-layer-color: v('inverse-main'), selected-pressed-state-layer-color: v('inverse-main'),
+      unselected-hover-state-layer-color: v('inverse-main'), unselected-focus-state-layer-color: v('inverse-main'), unselected-pressed-state-layer-color: v('inverse-main'),
+      disabled-selected-icon-color: v('text-inverseDisabled'), disabled-unselected-icon-color: v('text-inverseDisabled'), disabled-selected-checkmark-color: v('inverse-contrastText'),
+    ));
+}
+@mixin ds-radio-inverse {
+    @include mat.radio-overrides((
+      selected-icon-color: v('inverse-main'), selected-hover-icon-color: v('inverse-main'), selected-focus-icon-color: v('inverse-main'), selected-pressed-icon-color: v('inverse-main'),
+      ripple-color: v('inverse-main'), checked-ripple-color: v('inverse-main'),
+      disabled-selected-icon-color: v('text-inverseDisabled'), disabled-unselected-icon-color: v('text-inverseDisabled'),
+    ));
+}
+.mat-mdc-checkbox[data-ds-color='inverse'] { @include ds-checkbox-inverse; }
+.mat-mdc-radio-button[data-ds-color='inverse'] { @include ds-radio-inverse; }
+
+$choice-sizes: (small: (16px, 0.6667, 'labelSmall'), medium: (20px, 0.8333, 'labelMedium'), large: (24px, 1, 'labelLarge'));
+@each $name, $d in $choice-sizes {
+  $icon: list.nth($d, 1);
+  $k: list.nth($d, 2);
+  .mat-mdc-checkbox[data-ds-size='#{$name}'] .mdc-checkbox,
+  .mat-mdc-radio-button[data-ds-size='#{$name}'] .mdc-radio {
+    transform: scale($k);
+    margin: calc((#{$icon} - 48px) / 2);
+  }
+  .mat-mdc-checkbox[data-ds-size='#{$name}'], .mat-mdc-radio-button[data-ds-size='#{$name}'] {
+    --mat-checkbox-label-text-size: #{v('typographySize-' + list.nth($d, 3))};
+    --mat-radio-label-text-size: #{v('typographySize-' + list.nth($d, 3))};
+  }
+}
+.mat-mdc-checkbox[data-ds-size='small'], .mat-mdc-radio-button[data-ds-size='small'] { --mat-checkbox-label-text-tracking: #{v('letterSpacing-none')}; --mat-radio-label-text-tracking: #{v('letterSpacing-none')}; }
+// podwójna klasa: style komponentów Angulara są wstrzykiwane po globalnych i wygrywają przy tej samej wadze
+.mat-mdc-checkbox.mat-mdc-checkbox .mdc-label, .mat-mdc-radio-button.mat-mdc-radio-button .mdc-label { padding-left: v('spacing-2'); }
+// host jako inline-flex: element liniowy dokładał ~3 px na linię bazową (wiersz 23 zamiast 20, odstępy w grupie 7 zamiast 4)
+.mat-mdc-checkbox.mat-mdc-checkbox, .mat-mdc-radio-button.mat-mdc-radio-button { display: inline-flex; vertical-align: middle; }
+.mat-mdc-checkbox .mdc-checkbox__background { border-radius: 2px; }
+
+// ---------- checkboxGroup / radioGroup (komponent ds-choice-group) ----------
+.ds-choice-group { display: flex; flex-direction: column; gap: v('spacing-1'); margin: 0; padding: 0; border: 0; min-width: 0; }
+.ds-choice-group-label { padding: 0; font-family: v('fontFamily'); font-size: v('typographySize-labelMedium'); font-weight: v('fontWeight-semiBold'); line-height: 1.3; letter-spacing: v('letterSpacing-xs'); color: v('text-primary'); margin-bottom: v('spacing-1'); }
+.ds-choice-group-options, .ds-choice-group-options > .mat-mdc-radio-group { display: flex; flex-direction: column; gap: v('spacing-1'); align-items: flex-start; }
+.ds-choice-group-helper { font-family: v('fontFamily'); font-size: v('typographySize-helper'); line-height: 1.6; letter-spacing: v('letterSpacing-xs'); color: v('text-secondary'); }
+.ds-choice-group[data-ds-state='error'] { .ds-choice-group-label, .ds-choice-group-helper { color: v('text-error'); } }
+.ds-choice-group[data-ds-state='disabled'] { .ds-choice-group-label, .ds-choice-group-helper { color: v('text-disabled'); } }
+
+// ---------- Kontekst tła (tone=default / onPage) dla komponentów z torem surface/sunken ----------
+// Bez kontekstu (tło strony, surface/page) = onPage; mat-card, dialog i panele menu = default; atrybut data-ds-tone na
+// własnych kontenerach aplikacji. Zmienne --ds-ctx-* dziedziczą się, więc wygrywa najbliższy przodek.
+$tone-default: (
+  toggleTrack: v('surface-sunken'), toggleOutline: none, toggleThumb: v('surface-raised'), // od 0.14.0 surface/raised (Dark: jaśniejszy od karty)
+  toggleThumbShadow: v('elevation-level1'), toggleThumbDisabled: v('surface-default'),
+);
+$tone-page: (
+  toggleTrack: v('surface-default'), toggleOutline: 0 0 0 v('borderWidth-sm') v('border-default'), toggleThumb: v('primary-subtle'), // od 0.14.0 kryte primary/subtle
+  toggleThumbShadow: none, toggleThumbDisabled: v('surface-sunken'),
+);
+@function ctx($name) { @return var(--ds-ctx-#{$name}, map.get($tone-page, $name)); }
+@mixin tone-vars($m) { @each $k, $val in $m { --ds-ctx-#{$k}: #{$val}; } }
+
+// ---------- toggleButtonGroup = mat-button-toggle-group (dyrektywa dsToggleGroup: dsSize) ----------
+// Tor surface/sunken (radius/control, padding i odstęp spacing/1), segmenty przezroczyste (radius/controlInner),
+// wybrany segment = kciuk: surface/raised + elevation/level1, treść primary/dark. Bez separatorów i obrysu M3.
+// iconStyle success / warning / error: klasa koloru na ikonie, <mat-icon class="ds-icon-success">check_circle</mat-icon>.
+html {
+  @include mat.button-toggle-overrides((
+    shape: v('radius-control'),
+    background-color: transparent,
+    text-color: v('text-secondary'),
+    // selected-state-background-color i disabled-selected-*: z kontekstu tła na grupie (niżej), nie na html
+    selected-state-text-color: v('primary-dark'),
+    state-layer-color: v('primary-dark'),
+    hover-state-layer-opacity: 0.08,
+    focus-state-layer-opacity: 0,
+    disabled-state-text-color: v('text-disabled'),
+    disabled-state-background-color: transparent,
+    disabled-selected-state-text-color: v('text-disabled'),
+    divider-color: transparent,
+    label-text-font: v('fontFamily'),
+    label-text-weight: v('fontWeight-medium'),
+    label-text-tracking: v('letterSpacing-xs'),
+  ));
+}
+// tone: tor surface/sunken + kciuk biały z cieniem (default) albo tor surface/default z obrysem border/default + kciuk soft
+// primary/subtle bez cienia (onPage). Wartości z --ds-ctx-* (kontekst tła, koniec pliku); tokeny Angular Material
+// deklarowane na grupie, bo var() w zmiennej rozwiązuje się tam, gdzie zmienną zadeklarowano (na html zamarzłby kontekst strony).
+// Prefiks html: Angular Material ma .mat-button-toggle-group-appearance-standard:not([class*=mat-elevation-z]) { box-shadow: none }
+// o tej samej specyficzności, wstrzykiwane później.
+html .mat-button-toggle-group.mat-button-toggle-group-appearance-standard {
+  --mat-button-toggle-selected-state-background-color: #{ctx('toggleThumb')};
+  --mat-button-toggle-disabled-selected-state-background-color: #{ctx('toggleThumbDisabled')};
+  background: ctx('toggleTrack'); box-shadow: ctx('toggleOutline');
+  border: 0; border-radius: v('radius-control'); padding: v('spacing-1'); gap: v('spacing-1');
+  .mat-button-toggle { border: 0 !important; border-radius: v('radius-controlInner'); overflow: hidden; }
+  .mat-button-toggle-checked { box-shadow: ctx('toggleThumbShadow'); }
+  .mat-button-toggle-checked.mat-button-toggle-disabled { box-shadow: none; }
+  // przycisk segmentu jako flex: inaczej linia bazowa dokłada 2 px (segment 26 zamiast 24)
+  .mat-button-toggle-button { display: flex; align-items: center; }
+  .mat-button-toggle-appearance-standard .mat-button-toggle-label-content { display: inline-flex; align-items: center; gap: v('spacing-1'); }
+}
+$toggle-sizes: (
+  small: ('size-control-extraSmall', v('spacing-1'), 16px, 'labelSmall'),
+  medium: ('size-control-small', v('spacing-2'), 24px, 'labelMedium'),
+  large: ('size-control-mediumRaised', v('spacing-3'), 32px, 'labelLarge'),
+);
+@each $name, $d in $toggle-sizes {
+  .mat-button-toggle-group[data-ds-size='#{$name}'] {
+    --mat-button-toggle-height: #{v(list.nth($d, 1))};
+    --mat-button-toggle-label-text-size: #{v('typographySize-' + list.nth($d, 4))};
+    .mat-button-toggle-appearance-standard .mat-button-toggle-label-content { padding: 0 list.nth($d, 2); line-height: v(list.nth($d, 1)); }
+    .mat-icon { width: list.nth($d, 3); height: list.nth($d, 3); font-size: list.nth($d, 3); }
+  }
+}
+// iconStyle: ikona w kolorze roli we wszystkich stanach i przy zaznaczeniu; wyłączony segment = text/disabled
+.mat-button-toggle-disabled .mat-icon:is(.ds-icon-success, .ds-icon-warning, .ds-icon-error) { color: v('text-disabled'); }
+
+// ---------- kolor ikony (iconStyle w toggleButton i własne użycia): ds-icon-{rola} = {rola}/main ----------
+@each $c in success, warning, error, info, primary {
+  .mat-icon.ds-icon-#{$c} { color: v('#{$c}-main'); }
+}
+
+// ---------- tabs = mat-tab-group / mat-tab-nav-bar: bez tła, linia border/subtle, 48 px ----------
+// layout=fixed = domyślne rozciąganie zakładek (mat-stretch-tabs); layout=scrollable = mat-stretch-tabs="false" (zakładki hug, padding spacing/2)
+html {
+  @include mat.tabs-overrides((
+    container-height: v('size-control-mediumRaised'),
+    divider-color: v('border-subtle'),
+    divider-height: 0, // linia rysowana wewnątrz 48 px (pod wskaźnikiem), jak w Figmie i MUI
+    active-indicator-color: v('primary-main'),
+    active-focus-indicator-color: v('primary-main'),
+    active-hover-indicator-color: v('primary-main'),
+    active-indicator-height: v('borderWidth-md'),
+    active-indicator-shape: 0,
+    label-text-font: v('fontFamily'),
+    label-text-size: v('typographySize-labelLarge'),
+    label-text-weight: v('fontWeight-medium'),
+    label-text-tracking: v('letterSpacing-xs'),
+    label-text-line-height: 20px,
+    inactive-label-text-color: v('text-secondary'),
+    inactive-hover-label-text-color: v('text-secondary'),
+    inactive-focus-label-text-color: v('text-secondary'),
+    active-label-text-color: v('primary-dark'),
+    active-hover-label-text-color: v('primary-dark'),
+    active-focus-label-text-color: v('primary-dark'),
+  ));
+}
+.mat-mdc-tab-header, .mat-mdc-tab-nav-bar { background: transparent; }
+.mat-mdc-tab-label-container, .mat-mdc-tab-link-container { box-shadow: inset 0 calc(-1 * #{v('borderWidth-sm')}) 0 v('border-subtle'); }
+// layout=fixed: zakładki dzielą szerokość po równo (jak MUI variant="fullWidth"), a nie według długości etykiet
+.mat-mdc-tab-group-stretch-tabs .mat-mdc-tab, .mat-mdc-tab-nav-bar-stretch-tabs .mat-mdc-tab-link { flex: 1 1 0; }
+.mat-mdc-tab.mdc-tab, .mat-mdc-tab-link.mdc-tab { min-width: 0; padding: 0 v('spacing-4'); }
+.mat-mdc-tab-group:not(.mat-mdc-tab-group-stretch-tabs) .mat-mdc-tab-labels,
+.mat-mdc-tab-nav-bar:not(.mat-mdc-tab-nav-bar-stretch-tabs) .mat-mdc-tab-links { padding: 0 v('spacing-2'); }
+// wskaźnik wcięty 12 px z obu stron zakładki
+:is(.mat-mdc-tab, .mat-mdc-tab-link) .mdc-tab-indicator__content--underline { width: calc(100% - 2 * #{v('spacing-3')}); margin: 0 auto; }
+// stateLayer: hover / pressed = surface/states/hover | pressed (pełny kolor nakładki, bez dodatkowego krycia M3)
+:is(.mat-mdc-tab, .mat-mdc-tab-link) .mdc-tab__ripple::before { opacity: 0 !important; }
+:is(.mat-mdc-tab, .mat-mdc-tab-link):not(.mat-mdc-tab-disabled):hover { background-image: linear-gradient(v('surface-states-hover'), v('surface-states-hover')); }
+:is(.mat-mdc-tab, .mat-mdc-tab-link):not(.mat-mdc-tab-disabled):active { background-image: linear-gradient(v('surface-states-pressed'), v('surface-states-pressed')); }
+// disabled = text/disabled (receptura tabs: kolor, nie krycie)
+html :is(.mat-mdc-tab, .mat-mdc-tab-link).mat-mdc-tab-disabled { opacity: 1; } // style komponentu Angular (0.4) ładują się później: wyższa specyficzność
+:is(.mat-mdc-tab, .mat-mdc-tab-link).mat-mdc-tab-disabled .mdc-tab__text-label { color: v('text-disabled'); }
+// ikona przed etykietą: 20 px, odstęp spacing/2 (szablon etykiety: <ng-template mat-tab-label><mat-icon>…</mat-icon>Etykieta</ng-template>)
+:is(.mat-mdc-tab, .mat-mdc-tab-link) .mdc-tab__text-label { gap: v('spacing-2'); }
+:is(.mat-mdc-tab, .mat-mdc-tab-link) .mdc-tab__text-label .mat-icon { width: 20px; height: 20px; font-size: 20px; margin: 0; }
+
+// ---------- card (klikalna) = mat-card appearance="outlined" dsCard [dsTone] + element akcji .ds-card-action (a / button) na całej karcie ----------
+// tone=default: jak paper level0, hover / pressed dark/opacity/8 | 12 nad treścią; tone=highlight: primary/dark bez obrysu, treść text/inverse
+.mat-mdc-card[data-ds-card] { overflow: hidden; }
+.mat-mdc-card[data-ds-card] .ds-card-action {
+  display: block; position: relative; width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none;
+  font: inherit; color: inherit; text-align: inherit; text-decoration: none; cursor: pointer; outline: none;
+  &::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+  &:hover::after { background: v('dark-opacity-8'); }
+  &:active::after { background: v('dark-opacity-12'); }
+}
+.mat-mdc-card[data-ds-card]:has(.ds-card-action:focus-visible) { outline: v('focusRing-width') solid v('border-focus'); outline-offset: v('focusRing-offset'); }
+.mat-mdc-card[data-ds-card][data-ds-tone='highlight'] {
+  @include mat.card-overrides((outlined-container-color: v('primary-dark'), outlined-outline-width: 0));
+  color: v('text-inverse');
+  .ds-card-action:hover::after { background: v('primary-states-onMain-hover'); }
+  .ds-card-action:active::after { background: v('primary-states-onMain-pressed'); }
+}
+
+// ---------- pagination (komponent ds-pagination; Angular Material go nie ma) ----------
+.ds-pagination { display: block; }
+.ds-pagination ul { display: flex; align-items: center; gap: v('spacing-1'); margin: 0; padding: 0; list-style: none; }
+.ds-pagination .ds-pagination-item {
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  min-width: v('size-control-medium'); height: v('size-control-medium'); padding: 0 v('spacing-3'); margin: 0; border: 0; border-radius: v('borderRadius-full');
+  background: transparent; color: v('text-primary'); cursor: pointer;
+  font-family: v('fontFamily'); font-size: v('typographySize-labelLarge'); font-weight: v('fontWeight-medium'); letter-spacing: v('letterSpacing-xs'); line-height: 1.4;
+  .mat-icon { width: 24px; height: 24px; font-size: 24px; }
+  &:hover:not(:disabled):not(.ds-pagination-ellipsis) { background-image: linear-gradient(v('surface-states-hover'), v('surface-states-hover')); }
+  &:active:not(:disabled):not(.ds-pagination-ellipsis) { background-image: linear-gradient(v('surface-states-pressed'), v('surface-states-pressed')); }
+  &.ds-selected { background-color: v('primary-opacity-12'); color: v('primary-dark'); }
+  &:disabled { color: v('text-disabled'); cursor: default; }
+  &:focus-visible { outline: v('focusRing-width') solid v('border-focus'); outline-offset: v('focusRing-offset'); }
+}
+.ds-pagination .ds-pagination-icon { padding: 0; }
+.ds-pagination .ds-pagination-ellipsis { cursor: default; }
+.ds-pagination[data-ds-size='small'] .ds-pagination-item { min-width: v('size-control-small'); height: v('size-control-small'); font-size: v('typographySize-labelMedium'); line-height: 1.3;
+  .mat-icon { width: 20px; height: 20px; font-size: 20px; } }
+.ds-pagination[data-ds-size='large'] .ds-pagination-item { min-width: v('size-control-mediumRaised'); height: v('size-control-mediumRaised'); }
+
+// ---------- badge = matBadge + dsBadge: licznik 16 (spacing/4, padding spacing/1, labelSmallStrong), kropka 8 (matBadgeSize="small") ----------
+// pierścień 2 px surface/default na zewnątrz; środek znacznika na rogu elementu (jak MUI overlap rectangular)
+html {
+  @include mat.badge-overrides((
+    background-color: v('error-main'), text-color: v('error-contrastText'),
+    container-shape: v('borderRadius-full'), container-size: v('spacing-4'), container-padding: 0 v('spacing-1'),
+    container-offset: calc(-1 * #{v('spacing-4')}) 0, container-overlap-offset: calc(-0.5 * #{v('spacing-4')}) 0,
+    small-size-container-size: v('spacing-2'), small-size-container-padding: 0,
+    small-size-container-offset: calc(-1 * #{v('spacing-2')}) 0, small-size-container-overlap-offset: calc(-0.5 * #{v('spacing-2')}) 0,
+    text-font: v('fontFamily'), text-size: v('typographySize-labelSmall'), text-weight: v('fontWeight-semiBold'), line-height: v('spacing-4'),
+  ));
+}
+.mat-badge-content { box-shadow: 0 0 0 v('borderWidth-md') v('surface-default'); letter-spacing: v('letterSpacing-none'); }
+// poziomo środek na rogu niezależnie od szerokości („99+”), jak MUI; właściwość translate nie koliduje z transform animacji
+.mat-badge-overlap.mat-badge-after .mat-badge-content { translate: -50% 0; }
+.mat-badge-overlap.mat-badge-before .mat-badge-content { translate: 50% 0; }
+@each $c in primary, success, warning, info, neutral {
+  [data-ds-badge-color='#{$c}'] { @include mat.badge-overrides((background-color: v('#{$c}-main'), text-color: v('#{$c}-contrastText'))); }
+}
+
+// ---------- linearProgress = mat-progress-bar: tor primary/opacity/12, 4 px, borderRadius/full; pasek primary/main ----------
+html {
+  @include mat.progress-bar-overrides((
+    active-indicator-color: v('primary-main'), track-color: v('primary-opacity-12'),
+    active-indicator-height: v('spacing-1'), track-height: v('spacing-1'), track-shape: v('borderRadius-full'),
+  ));
+}
+.mat-mdc-progress-bar { border-radius: v('borderRadius-full'); overflow: hidden; }
+
+// ---------- avatar = ds-avatar: size/control/* 24–56, primary/opacity/12 + primary/main, rounded = borderRadius/md ----------
+.ds-avatar { position: relative; display: inline-flex; flex: none; vertical-align: middle; width: v('size-control-medium'); height: v('size-control-medium'); }
+.ds-avatar-shape {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; overflow: hidden; box-sizing: border-box;
+  border-radius: v('borderRadius-full'); background-color: v('primary-opacity-12'); color: v('primary-main'); user-select: none;
+  font-family: v('fontFamily'); font-size: v('typographySize-labelLarge'); font-weight: v('fontWeight-semiBold'); letter-spacing: v('letterSpacing-xs'); line-height: 1.4;
+  .mat-icon { width: 24px; height: 24px; font-size: 24px; }
+  &.ds-avatar-image { background-color: v('neutral-light'); }
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+.ds-avatar[data-ds-shape='rounded'] .ds-avatar-shape { border-radius: v('borderRadius-md'); }
+@each $size, $box, $font, $lh, $ls, $icon in
+  (extraSmall, 'size-control-extraSmall', 'typographySize-labelSmall', 1.3, 'letterSpacing-none', 16px),
+  (small, 'size-control-small', 'typographySize-labelMedium', 1.3, 'letterSpacing-xs', 20px),
+  (mediumRaised, 'size-control-mediumRaised', 'typographySize-bodyMedium', 1.4, 'letterSpacing-xs', 24px),
+  (large, 'size-control-large', 'typographySize-h2', 1.6, 'letterSpacing-sm', 32px) { // h2 (do 0.13.x h6, ta sama wartość 20)
+  .ds-avatar[data-ds-size='#{$size}'] {
+    width: v($box); height: v($box);
+    .ds-avatar-shape { font-size: v($font); line-height: $lh; letter-spacing: v($ls); }
+    .ds-avatar-shape .mat-icon { width: $icon; height: $icon; font-size: $icon; }
+  }
+}
+// badge avatara: kropka 8 w prawym dolnym rogu; circular jak MUI overlap circular (14 %), rounded wystaje 1 px poza avatar (jak w Figmie)
+.ds-avatar-badge {
+  position: absolute; right: 14%; bottom: 14%; transform: translate(50%, 50%);
+  width: v('spacing-2'); height: v('spacing-2'); border-radius: v('borderRadius-full');
+  background-color: v('error-main'); box-shadow: 0 0 0 v('borderWidth-md') v('surface-default');
+}
+.ds-avatar[data-ds-shape='rounded'] .ds-avatar-badge { right: 3px; bottom: 3px; }
+@each $c in error, primary, success, warning, info, neutral { .ds-avatar-badge[data-ds-color='#{$c}'] { background-color: v('#{$c}-main'); } }
+
+// ---------- keyValueRow: dl.ds-key-value > div.ds-key-value-row > dt + dd ----------
+.ds-key-value { margin: 0; padding: 0; }
+.ds-key-value-row {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: v('spacing-4');
+  padding: 10px 0;  // 10 + 20 + 10 = 40 jak w Figmie (padding 10 nie ma tokenu, zgłoszone)
+  font-family: v('fontFamily'); font-size: v('typographySize-labelLarge'); letter-spacing: v('letterSpacing-xs'); line-height: 1.4;
+  & + & { border-top: v('borderWidth-sm') solid v('border-subtle'); }
+  > dt { margin: 0; flex: 0 0 auto; max-width: 50%; color: v('text-secondary'); font-weight: v('fontWeight-medium'); }
+  > dd { margin: 0; flex: 1 1 0; min-width: 0; text-align: right; overflow-wrap: anywhere; color: v('text-primary'); font-weight: v('fontWeight-semiBold'); }
+  &.ds-muted > dd { color: v('text-tertiary'); }
+}
+
+// ---------- Nesting: powierzchnie zagnieżdżone w treści paper / card / dialog ----------
+// Tryb nested (--ds-radius-surface = radius/inset) ustawiany na zawartości kontenera, nie na nim samym.
+// Własne kontenery aplikacji: atrybut data-ds-nesting="nested" na ich zawartości (z ds.*.css).
+:is(.mat-mdc-card, .mat-mdc-dialog-surface) > * { --ds-radius-surface: #{v('radius-inset')}; }
+
+// ---------- listItem = mat-list (poza nawigacją): headline się zawija, leading / trailing wyśrodkowane ----------
+// DS: headline bez ucinania (wiersz rośnie z treścią, min. wysokość jak w M3), threeLine wyrównany do środka jak one/twoLine.
+// Wysokości 48 / 64 / 88 (lines="1" / "2" / "3"), padding spacing/4, odstęp spacing/4; headline body/medium text/primary, supportingText body/small text/secondary;
+// leading / trailing 24 text/secondary; hover / pressed = nakładka; selected (mat-list-option) = primary/opacity/12 bez zmiany koloru treści; disabled = krycie opacity/36.
+// Divider: <mat-divider [inset]="true"> nie — DS wcina 16 od lewej: klasa ds-list-divider na mat-list-item (linia w ::after).
+.mat-mdc-list:not(.mat-mdc-nav-list), .mat-mdc-selection-list, .mat-mdc-action-list {
+  @include mat.list-overrides((
+    list-item-one-line-container-height: v('size-control-mediumRaised'),
+    list-item-two-line-container-height: v('spacing-16'),
+    list-item-three-line-container-height: v('spacing-22'),
+    list-item-label-text-font: v('fontFamily'), list-item-label-text-size: v('typographySize-bodyMedium'), list-item-label-text-weight: v('fontWeight-regular'),
+    list-item-label-text-line-height: 1.4, list-item-label-text-tracking: v('letterSpacing-xs'),
+    list-item-label-text-color: v('text-primary'), list-item-hover-label-text-color: v('text-primary'), list-item-focus-label-text-color: v('text-primary'),
+    list-item-supporting-text-font: v('fontFamily'), list-item-supporting-text-size: v('typographySize-bodySmall'), list-item-supporting-text-weight: v('fontWeight-regular'),
+    list-item-supporting-text-line-height: 1.4, list-item-supporting-text-tracking: v('letterSpacing-none'), list-item-supporting-text-color: v('text-secondary'),
+    list-item-leading-icon-size: 24px, list-item-leading-icon-color: v('text-secondary'), list-item-hover-leading-icon-color: v('text-secondary'),
+    list-item-leading-icon-start-space: v('spacing-4'), list-item-leading-icon-end-space: v('spacing-4'),
+    list-item-trailing-icon-size: 24px, list-item-trailing-icon-color: v('text-secondary'), list-item-hover-trailing-icon-color: v('text-secondary'),
+    list-item-leading-avatar-size: v('size-control-medium'), list-item-leading-avatar-shape: v('borderRadius-full'), list-item-leading-avatar-color: v('primary-opacity-12'),
+    // stany jako nakładka background-image (jak w pozostałych komponentach), warstwa stanu M3 wyłączona
+    list-item-hover-state-layer-opacity: 0, list-item-focus-state-layer-opacity: 0,
+    list-item-selected-container-color: v('primary-opacity-12'),
+    list-item-disabled-label-text-color: v('text-primary'), list-item-disabled-label-text-opacity: 1,
+    list-item-disabled-leading-icon-color: v('text-secondary'), list-item-disabled-leading-icon-opacity: 1,
+    list-item-disabled-trailing-icon-color: v('text-secondary'), list-item-disabled-trailing-icon-opacity: 1,
+    list-item-disabled-state-layer-opacity: 0,
+  ));
+  .mat-mdc-list-item.mdc-list-item--disabled { opacity: v('opacity-36'); }
+  .mat-mdc-list-item.mdc-list-item--with-three-lines { padding-top: v('spacing-3'); padding-bottom: v('spacing-3'); }
+  .mat-mdc-list-item.mdc-list-item--with-trailing-icon .mdc-list-item__end { margin-left: v('spacing-4'); }
+  // size=small (od 0.14.0): klasa ds-list-small na liście (jak MUI <List dense>): 40 / 56 / 72, padding pionowy spacing/1
+  // (threeLine spacing/2), headline body/compact 14; supportingText bez zmian
+  &.ds-list-small {
+    @include mat.list-overrides((
+      list-item-one-line-container-height: v('size-control-medium'),
+      list-item-two-line-container-height: v('spacing-14'),
+      list-item-three-line-container-height: v('spacing-18'),
+      list-item-label-text-size: v('typographySize-bodyCompact'),
+    ));
+    .mat-mdc-list-item.mdc-list-item { padding-top: v('spacing-1'); padding-bottom: v('spacing-1'); }
+    .mat-mdc-list-item.mdc-list-item--with-three-lines { padding-top: v('spacing-2'); padding-bottom: v('spacing-2'); }
+    // twoLine: MDC buduje wysokość z linii bazowych (::before 32 + ::after 20 + 20 = 57 > 56); w DS wiersz rośnie z treści
+    // jak w medium, więc linie bazowe wyłączone, treść wyśrodkowana (Figma: 56 = min. wysokość)
+    .mat-mdc-list-item.mdc-list-item--with-two-lines {
+      align-items: center;
+      .mdc-list-item__primary-text { margin-bottom: 0; line-height: 1.4; &::before, &::after { display: none; } }
+      .mdc-list-item__secondary-text::before { display: none; }
+    }
+  }
+  // ikona w matListItemMeta: list nadaje jej font tekstu pomocniczego, przywracamy font ikon (24 px, text/secondary)
+  .mat-mdc-list-item .mat-icon.mdc-list-item__end { font-family: 'Material Icons Round'; font-size: 24px; width: 24px; height: 24px; color: v('text-secondary'); }
+  .mat-mdc-list-item.ds-list-divider { position: relative; }
+  .mat-mdc-list-item.ds-list-divider::after { content: ''; position: absolute; left: v('spacing-4'); right: 0; bottom: 0; border-bottom: v('borderWidth-sm') solid v('border-default'); pointer-events: none; }
+  .mat-mdc-list-item.mat-mdc-list-item-interactive:is(:hover, :focus-visible):not(.mdc-list-item--disabled) { background-image: linear-gradient(v('surface-states-hover'), v('surface-states-hover')); }
+  .mat-mdc-list-item.mat-mdc-list-item-interactive:focus-visible { outline-offset: calc(-1 * #{v('focusRing-width')}); }
+  .mat-mdc-list-item.mat-mdc-list-item-interactive:active:not(.mdc-list-item--disabled) { background-image: linear-gradient(v('surface-states-pressed'), v('surface-states-pressed')); }
+  .mat-mdc-list-item.mdc-list-item { height: auto; }
+  .mat-mdc-list-item.mdc-list-item--with-one-line { min-height: var(--mat-list-list-item-one-line-container-height, 56px); }
+  .mat-mdc-list-item.mdc-list-item--with-two-lines { min-height: var(--mat-list-list-item-two-line-container-height, 72px); }
+  .mat-mdc-list-item.mdc-list-item--with-three-lines { min-height: var(--mat-list-list-item-three-line-container-height, 88px); align-items: center; }
+  .mdc-list-item__content { white-space: normal; }
+  .mdc-list-item__primary-text { white-space: normal; overflow: visible; text-overflow: clip; }
+  // .mat-mdc-list-item w selektorze: w mat-action-list / mat-selection-list reguła MatList (margin-top: 16px) ma tę samą specyficzność i wygrywała
+  // leading / trailing zawsze wyśrodkowane (MDC: twoLine i threeLine do góry z margin-top 16; twoLine do 0.13.1 było −4 px)
+  .mat-mdc-list-item:is(.mdc-list-item--with-two-lines, .mdc-list-item--with-three-lines) :is(.mdc-list-item__start, .mdc-list-item__end) { align-self: center; margin-top: 0; }
+}
+
+// ---------- tone=onColor (ciemne tło): atrybut data-ds-tone="onColor" na przodku (ds-choice-group tone="onColor", sidebar, baner) ----------
+// Etykiety text/inverse, nagłówek grupy text/inverse, helper text/inverseSecondary, błąd text/inverseError, disabled text/inverseDisabled;
+// checkbox / radio jak color=inverse; switch: tor on inverse/main, kciuk inverse/contrastText w obu stanach (stan pokazuje tylko tor).
+// Na końcu pliku: ta sama specyficzność co reguły dsColor, więc wygrywa kolejnością.
+[data-ds-tone='onColor'] {
+  .mat-mdc-checkbox {
+    @include ds-checkbox-inverse;
+    @include mat.checkbox-overrides((label-text-color: v('text-inverse'), disabled-label-color: v('text-inverseDisabled')));
+  }
+  .mat-mdc-radio-button {
+    @include ds-radio-inverse;
+    @include mat.radio-overrides((label-text-color: v('text-inverse'), disabled-label-color: v('text-inverseDisabled')));
+  }
+  .mat-mdc-slide-toggle {
+    @include mat.slide-toggle-overrides((
+      selected-track-color: v('inverse-main'), selected-hover-track-color: v('inverse-main'), selected-focus-track-color: v('inverse-main'), selected-pressed-track-color: v('inverse-main'),
+      selected-handle-color: v('inverse-contrastText'), selected-hover-handle-color: v('inverse-contrastText'), selected-focus-handle-color: v('inverse-contrastText'), selected-pressed-handle-color: v('inverse-contrastText'),
+      unselected-handle-color: v('inverse-contrastText'), unselected-hover-handle-color: v('inverse-contrastText'), unselected-focus-handle-color: v('inverse-contrastText'), unselected-pressed-handle-color: v('inverse-contrastText'),
+      selected-hover-state-layer-color: v('inverse-main'), selected-focus-state-layer-color: v('inverse-main'), selected-pressed-state-layer-color: v('inverse-main'),
+      unselected-hover-state-layer-color: v('inverse-main'), unselected-focus-state-layer-color: v('inverse-main'), unselected-pressed-state-layer-color: v('inverse-main'),
+      label-text-color: v('text-inverse'), disabled-label-text-color: v('text-inverseDisabled'),
+    ));
+  }
+  .ds-choice-group-label { color: v('text-inverse'); }
+  .ds-choice-group-helper { color: v('text-inverseSecondary'); }
+}
+// stan grupy na ciemnym tle: atrybut tone może być na samej grupie (ds-choice-group tone="onColor") albo na przodku
+.ds-choice-group[data-ds-state='error'][data-ds-tone='onColor'], [data-ds-tone='onColor'] .ds-choice-group[data-ds-state='error'] {
+  .ds-choice-group-label, .ds-choice-group-helper { color: v('text-inverseError'); }
+}
+.ds-choice-group[data-ds-state='disabled'][data-ds-tone='onColor'], [data-ds-tone='onColor'] .ds-choice-group[data-ds-state='disabled'] {
+  .ds-choice-group-label, .ds-choice-group-helper { color: v('text-inverseDisabled'); }
+}
+
+// ---------- Kontekst tła tone=default / onPage (patrz „Kontekst tła” wyżej) ----------
+:is(.mat-mdc-card, .mat-mdc-dialog-surface, .mat-mdc-menu-panel, .mat-mdc-select-panel), [data-ds-tone='default'] { @include tone-vars($tone-default); }
+[data-ds-tone='onPage'] { @include tone-vars($tone-page); }

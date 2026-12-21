@@ -217,6 +217,7 @@ export const pl: Translations = {
     switchToLight: 'Przełącz na motyw jasny',
     currentDark: 'Bieżący motyw: ciemny',
     currentLight: 'Bieżący motyw: jasny',
+    followSystem: 'Motyw zgodny z systemem',
   },
   personal: {
     loading: 'Wczytywanie…',

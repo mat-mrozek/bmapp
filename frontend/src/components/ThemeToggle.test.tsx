@@ -1,12 +1,13 @@
 /** The theme control: what it says, what it does, and what it leaves alone. */
 import { useState } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithLanguage } from '../test/render';
 import { changeLanguage } from '../i18n';
 import { en } from '../i18n/en';
 import { pl } from '../i18n/pl';
+import { setSystemTheme } from '../test/matchMediaStub';
 import { THEME_ATTRIBUTE, THEME_STORAGE_KEY } from '../theme/themes';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -17,8 +18,12 @@ afterEach(() => {
 
 const themeOf = () => document.documentElement.getAttribute(THEME_ATTRIBUTE);
 
+// These tests start on a system that asks for the dark theme, so the first
+// switch is to the light one.
+beforeEach(() => setSystemTheme('dark'));
+
 describe('ThemeToggle', () => {
-  it('starts in the dark theme and offers the light one', async () => {
+  it('starts in the system theme and offers the other one', async () => {
     await renderWithLanguage(<ThemeToggle />, 'en');
 
     expect(themeOf()).toBe('dark');

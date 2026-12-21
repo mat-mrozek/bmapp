@@ -184,7 +184,8 @@ describe('the header', () => {
     await renderWithLanguage(<AppRoutes completeSignIn={async () => true} />, 'en', { route: '/' });
     expect(nav()).toBeInTheDocument();
     expect(screen.getByRole('button', { name: en.language.switchToPl })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: en.theme.switchToLight })).toBeInTheDocument();
+    // Each test starts on a system that asks for the light theme.
+    expect(screen.getByRole('button', { name: en.theme.switchToDark })).toBeInTheDocument();
 
     await chooseConfiguration(en.nav.teams);
 

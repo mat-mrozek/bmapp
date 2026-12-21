@@ -1,0 +1,11 @@
+/*
+ * The application's own tokens, for what the design system does not have yet.
+ *
+ * Loaded after the vendored ds.desktop.css, so a token here may build on
+ * --ds-* tokens. The one stylesheet outside the vendored package where a
+ * colour, type size or spacing may be written as a value
+ * (src/styles/designSystem.test.ts holds the rest of the application to that).
+ * Every token needs a row in docs/ds-odstepstwa.md; set the dark value under
+ * [data-ds-theme='dark'] as the package does. Empty until a redesigned page
+ * needs one (the chart colours, O-02, and the declarations accent, O-03).
+ */

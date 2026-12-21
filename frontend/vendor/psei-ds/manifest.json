@@ -1,0 +1,137 @@
+{
+  "adapters": {
+    "agGrid": {
+      "files": [
+        "adapters/agGrid/dsGridTheme.ts",
+        "adapters/agGrid/dsGrid.css",
+        "adapters/agGrid/dsGridOverlay.ts"
+      ],
+      "testedWith": "ag-grid-community/enterprise 36.2.0"
+    },
+    "mui": {
+      "files": [
+        "adapters/mui/dsMuiTheme.ts",
+        "adapters/mui/DsIconButton.tsx",
+        "adapters/mui/DsAlertActions.tsx",
+        "adapters/mui/DsNavGroup.tsx",
+        "adapters/mui/DsAvatar.tsx",
+        "adapters/mui/DsKeyValue.tsx",
+        "adapters/mui/DsLink.tsx",
+        "adapters/mui/dsMuiPickers.ts",
+        "adapters/mui/dsIcons.tsx"
+      ],
+      "testedWith": "@mui/material 9.5.0, @mui/x-date-pickers 9.15.0, dayjs 1.11.23, React 19.3.1",
+      "themes": {
+        "dsTheme": "tylko jasny (jak 0.13.x)",
+        "dsThemeWithDark": "jasny + ciemny (colorSchemes, data-ds-theme)",
+        "dsThemeWithPickersAndDark": "z pickerami MUI X, jasny + ciemny"
+      }
+    },
+    "angular": {
+      "files": [
+        "adapters/angular/_ds-material.scss",
+        "adapters/angular/ds-material.ts",
+        "adapters/angular/ds-material-dates.ts",
+        "adapters/angular/ds-icons.ts"
+      ],
+      "testedWith": "@angular/material 22.2.3, @angular/material-date-fns-adapter 22.2.3, date-fns 4.4.0, Angular 22.2.3"
+    },
+    "flutter": {
+      "files": [
+        "adapters/flutter/README.md",
+        "adapters/flutter/analysis_options.yaml",
+        "adapters/flutter/lib/psei_ds.dart",
+        "adapters/flutter/lib/src/ds_icons.g.dart",
+        "adapters/flutter/lib/src/ds_theme.dart",
+        "adapters/flutter/lib/src/ds_tokens.g.dart",
+        "adapters/flutter/pubspec.yaml",
+        "adapters/flutter/test/contract_test.dart",
+        "adapters/flutter/test/tokens_test.dart",
+        "adapters/flutter/fonts/"
+      ],
+      "platform": "Mobile (rozwiązany w generatorze)",
+      "testedWith": "analiza statyczna i flutter test nie uruchomione w środowisku wydania 0.14.0 (brak Fluttera); ostatnia analiza statyczna: Flutter 3.50, material_ui 1.12.0, Dart 3.14.2 (0.13.x)"
+    }
+  },
+  "examples": [
+    "examples/react/",
+    "examples/angular/"
+  ],
+  "assets": [
+    "assets/pseLogo.default.svg",
+    "assets/pseLogo.white.svg",
+    "assets/icons/psei/round-helicopter.svg"
+  ],
+  "changelog": {
+    "0.14.0": "Nowa skala typografii (display 32, h1–h6 24/20/18/16/14/12 SemiBold 140 %, body/compact 14; zmiana łamiąca, tabela migracji w RELEASE-NOTES.md). Tryb Dark: blok [data-ds-theme=\"dark\"] w ds.*.css (Alias Dark + ponowna deklaracja tokenów zależnych), dtcg/theme.light|dark.json, resolved klucz dark; MUI dsThemeWithDark / dsThemeWithPickersAndDark (colorSchemes, atrybut data-ds-theme), dsTheme bez zmian (tylko jasny); Angular DsColorSchemeService + DS_COLOR_SCHEME_SCRIPT, theme-type color-scheme; AG Grid browserColorScheme inherit. Komponenty: listItem size=small (MUI dense, Angular ds-list-small), toggleButton iconStyle i kciuk surface/raised / primary/subtle, tab iconEnd, link bez podkreślenia (hover), tytuły dialog/avatar h2. Poprawki: MUI DsNavGroup w Drawer, Angular chevron navGroup tone=default, Angular twoLine wyśrodkowany. Pominięte: charts/* (0.16.0). Test kontraktu 870/870 (204 pomiary w Dark).",
+    "0.13.1": "Patch adaptera Angular Material: reguły o specyficzności stylów komponentów Materiala przegrywały (style komponentu wstrzykiwane później). Sidebar: pozycje co 52 px (gap spacing/1), padding navItem 12, ikona matListItemMeta primary/contrastText na surface/inverse. Menu: <mat-divider> bez marginesów 8 px, kolor border/subtle. Do tego: dialog bez dodatkowego 1 px pod tytułem, dateCalendar z gapem spacing/2 pod nagłówkiem, listItem threeLine w mat-action-list / mat-selection-list z wyśrodkowanym leading. Tokeny, MUI i Flutter bez zmian. Szczegóły: RELEASE-NOTES.md.",
+    "0.13.0": "Kontekst tła tone=onPage: toggleButtonGroup ma tone default / onPage (Figma: onColor → onPage, segment toggleButton z osią tone). Adaptery MUI i Angular wybierają wygląd z kontekstu tła: w paper / card / dialog / menu tor surface/sunken i kciuk biały z elevation/level1, na tle strony tor surface/default z obrysem border/default i kciuk soft primary/opacity/12 (disabled wybrany surface/sunken). Atrybut data-ds-tone=\"default\" | \"onPage\" na własnych kontenerach. Wybrany disabled segment bez cienia (jak w Figmie). Tokeny bez zmian. Szczegóły: RELEASE-NOTES.md.",
+    "0.12.0": "Kontrolki na ciemnym tle: 6 tokenów text/inverse* (inverseLink, inverseLinkHover, inverseLinkVisited, inverseError, inverseWarning, inverseSuccess); tone=onColor w MUI i Angular (atrybut data-ds-tone=\"onColor\" na kontenerze, Angular także ds-choice-group tone) dla checkbox / radio z etykietą, grup i switch; glify inverse: disabled text/inverseDisabled, hover niezaznaczonej inverse/opacity/8. Poprawki: chip dark filled = primary/dark (MUI, Angular); Angular: etykieta pola 12 px (bez scale 0,75), odstęp akcji dialogu 8, znacznik checkboxa neutral biały, select bez ✓ i z tłem zaznaczenia przy fokusie. Szczegóły: RELEASE-NOTES.md.",
+    "0.11.0": "Wydanie dla Fluttera: adapters/flutter (pakiet Dart psei_ds) z tokenami Semantic / Shape / Platform Mobile / Nesting, typografią z fontami w pakiecie, cieniami, ikonami własnymi i motywem dla material_ui (button, chip, listItem, checkbox, radio, switch, card, dialog, bottomSheet, snackbar, linearProgress, divider). Kontrola krzyżowa z resolved/tokens.mobile.json, testy kontraktu Fluttera w test/. Tokeny i adaptery webowe bez zmian. Responsywność weba na telefonach odłączona od tego wydania. Szczegóły: RELEASE-NOTES.md.",
+    "0.10.0": "Wydanie desktopowe: zweryfikowane w obu adapterach menu / menuItem, card, tooltip, pagination, badge, avatar (MUI DsAvatar.tsx, Angular ds-avatar), linearProgress, keyValueRow (DsKeyValue.tsx, dsKeyValueRow), listItem, link (DsLink.tsx, a dsLink), tableOverlay (agGrid/dsGridOverlay.ts) i menu filtrów AG Grid. Zmiany zachowania: menuItem padding spacing/2 (też select i timePicker), MUI Badge domyślnie error, listy Angular 48 / 64 / 88. Tokeny bez zmian. Szczegóły: RELEASE-NOTES.md.",
+    "0.9.0": "Nowe w Figmie i w obu adapterach: pickery dat (datePicker, timePicker, dateCalendar, pickerDay, pickerPeriod), nawigacja (navSubheader, navGroup: MUI DsNavGroup.tsx, Angular ds-nav-group; breadcrumbCollapsed), zakładki (tabs, tab). Angular: DsDateFnsAdapter (skróty dni pn–nd), lista godzin co 30 min. Tokeny bez zmian. Szczegóły: RELEASE-NOTES.md.",
+    "0.8.0": "Kolekcja kontekstowa Nesting (--ds-radius-surface; [data-ds-nesting=\"nested\"]) i token radius/inset. Alert: radius/surface, soft z podkładką surface/default i obrysem; chip soft z podkładką; snackbar radius/inset; button inverse filled z cieniem zależnym od stanu; listItem w Angularze bez ucinania tytułu i z threeLine wyśrodkowanym; ikony własne psei:* (MUI dsIcons.tsx, Angular provideDsIcons). Jaśniejsze */border statusów, h5/h6 lineHeight 140 %. Szczegóły: RELEASE-NOTES.md.",
+    "0.7.2": "Poprawka: examples/angular/shell.ts importował ds-material ze ścieżki spoza paczki (../ds/). Dodana kontrola importów: każdy względny import, @use i ścieżka do assets/ w paczce musi wskazywać plik w paczce.",
+    "0.7.1": "Poprawka: przywrócone style chipa w adapterze MUI (usunięte przypadkiem w 0.7.0 przy dodawaniu pól wyboru; statusy w tabelach były w pełnym kolorze i za duże). Dodany test kontraktu: 52 pomiary zweryfikowanych komponentów w React i Angularze, uruchamiany przed każdym wydaniem.",
+    "0.7.0": "Formaty dat DS (DD.MM.RRRR, GG:MM, „DD.MM.RRRR, GG:MM”). MUI: dsMuiPickers.ts (style pola MUI X 9 z tej samej funkcji co TextField, formaty, polskie podpowiedzi, dzień w kalendarzu); eksport dsThemeOptions i dsOutlinedFieldStyles. Angular: ds-material-dates.ts (date-fns, pl) i style datepicker / timepicker. AG Grid: dsFormatDate, dsFormatDateTime; dsDate formatuje sam. Przykłady: logbook → logBookEntryForm, pickery w formularzu, daty w flights jako dsDate. CLAUDE.md: reguły dat i UTC, pickery, przewijanie tabel. Komponenty: alert, snackbar, dialog, scrim w obu adapterach (MUI: DsAlertActions; Angular: ds-alert). Logo PSE z biblioteki jako assets/, podpięte w ramie aplikacji. Fokus przycisków w Angularze bez nakładki M3 (tylko pierścień). Formularze: checkbox, checkboxWithLabel, checkboxGroup, radio, radioWithLabel, radioGroup, toggleButton, toggleButtonGroup w obu adapterach (Angular: dyrektywy dsChoice, dsToggleGroup i komponent ds-choice-group).",
+    "0.6.0": "Adapter Angular Material M3, przykłady w Angularze, CLAUDE.md.",
+    "0.5.0": "MUI: warstwa formularzy, przykład formularza LogBook.",
+    "0.4.0": "MUI przebudowany na podstawie komponentów z Figmy, DsIconButton, przykład flights.",
+    "0.3.0": "Adapter MUI (wersja z tokenów).",
+    "0.2.0": "Adapter AG Grid (Theming API).",
+    "0.1.0": "Pierwszy eksport tokenów."
+  },
+  "name": "psei-ds-tokens",
+  "version": "0.14.0",
+  "date": "2026-12-21",
+  "status": "pre-1.0, roboczy – nazwy mogą się zmienić",
+  "source": {
+    "figmaFileKey": "9QacDwhimRKFB3KenbBS3G",
+    "dump": "zmienne lokalne (figma/dumpTokens.js)"
+  },
+  "counts": {
+    "Primitive": 143,
+    "Alias": 158,
+    "Scale": 28,
+    "Semantic": 165,
+    "Shape": 52,
+    "Typography": 53,
+    "Platform": 8,
+    "Table Density": 8,
+    "Nesting": 1,
+    "textStyles": 34,
+    "effectStyles": 5
+  },
+  "contexts": {
+    "Table Density": {
+      "default": "medium",
+      "attribute": "data-ds-table-density",
+      "modes": [
+        "medium",
+        "small"
+      ]
+    },
+    "Nesting": {
+      "default": "root",
+      "attribute": "data-ds-nesting",
+      "modes": [
+        "root",
+        "nested"
+      ]
+    }
+  },
+  "theme": {
+    "collection": "Alias",
+    "default": "light",
+    "attribute": "data-ds-theme",
+    "modes": [
+      "light",
+      "dark"
+    ]
+  },
+  "excluded": [
+    "Semantic charts/1–12 i style typography/charts/* (bez łańcucha Alias i bez Dark; tokeny wykresów w 0.16.0)",
+    "paint style gradient/main",
+    "typografia slajdów Story (ExtraBold 64–112)"
+  ]
+}

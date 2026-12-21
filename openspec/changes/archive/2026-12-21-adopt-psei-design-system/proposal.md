@@ -33,7 +33,8 @@ theme. They have to change before any redesigned page is built.
   accent fill. Replaces "The solid accent marks a control that is on".
 - **BREAKING (appearance): the first visit follows the system setting.** A
   visitor who has not chosen a theme gets the theme their operating system or
-  browser asks for (`prefers-color-scheme`), dark when it asks for none. A
+  browser asks for (`prefers-color-scheme`): dark when it asks for dark,
+  light otherwise. A
   choice made with the theme control is remembered and wins, as today. The
   account menu offers "Follow the system" to drop a remembered choice.
 - **Typefaces change** from IBM Plex Sans / Mono to Plus Jakarta Sans and
@@ -65,7 +66,8 @@ they belong to `appearance`.
 - **Frontend dependencies (new):** `@mui/material` with `@emotion/react` and
   `@emotion/styled` (required by the `psei-ds` MUI adapter),
   `@mui/icons-material` (Material Icons Rounded, the design system's icon set),
-  `@fontsource-variable/plus-jakarta-sans`, `@fontsource/jetbrains-mono`.
+  `@fontsource/plus-jakarta-sans`, `@fontsource/jetbrains-mono` (design.md
+  decision 10).
   They replace `controls.module.css`, the hand-made `Modal.tsx`, the IBM Plex
   fonts and, by the end of the redesign, `theme.css` and the page CSS Modules.
 - **Vendored package:** `psei-ds` 0.14.0 or later, copied read-only into

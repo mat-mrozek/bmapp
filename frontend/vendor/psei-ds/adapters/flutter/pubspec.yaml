@@ -1,0 +1,36 @@
+name: psei_ds
+description: PSEI Design System dla Fluttera – tokeny, typografia, cienie, ikony własne i motyw (ThemeData) z Figmy.
+version: 0.14.0
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.11.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  fonts:
+    - family: JetBrains Mono
+      fonts:
+        - asset: fonts/JetBrainsMono-w400.ttf
+          weight: 400
+    - family: Plus Jakarta Sans
+      fonts:
+        - asset: fonts/PlusJakartaSans-w300.ttf
+          weight: 300
+        - asset: fonts/PlusJakartaSans-w400.ttf
+          weight: 400
+        - asset: fonts/PlusJakartaSans-w500.ttf
+          weight: 500
+        - asset: fonts/PlusJakartaSans-w600.ttf
+          weight: 600
+        - asset: fonts/PlusJakartaSans-w700.ttf
+          weight: 700

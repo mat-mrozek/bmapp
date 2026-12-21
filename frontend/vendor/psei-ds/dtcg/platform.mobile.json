@@ -1,0 +1,114 @@
+{
+  "borderWidth": {
+    "card": {
+      "$type": "dimension",
+      "$value": "{borderWidth.none}",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Platform",
+          "variable": "borderWidth/card",
+          "codeSyntax": {
+            "WEB": "var(--ds-borderWidth-card)"
+          }
+        }
+      }
+    }
+  },
+  "radius": {
+    "card": {
+      "$type": "dimension",
+      "$value": "{borderRadius.xl}",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Platform",
+          "variable": "radius/card",
+          "codeSyntax": {
+            "WEB": "var(--ds-radius-card)"
+          }
+        }
+      }
+    },
+    "chip": {
+      "$type": "dimension",
+      "$value": "{borderRadius.full}",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Platform",
+          "variable": "radius/chip",
+          "codeSyntax": {
+            "WEB": "var(--ds-radius-chip)"
+          }
+        }
+      }
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": "{borderRadius.full}",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Platform",
+          "variable": "radius/control",
+          "codeSyntax": {
+            "WEB": "var(--ds-radius-control)"
+          }
+        }
+      }
+    },
+    "controlInner": {
+      "$type": "dimension",
+      "$value": "{borderRadius.full}",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Platform",
+          "variable": "radius/controlInner",
+          "codeSyntax": {
+            "WEB": "var(--ds-radius-controlInner)"
+          }
+        }
+      }
+    },
+    "inset": {
+      "$type": "dimension",
+      "$value": "{borderRadius.lg}",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Platform",
+          "variable": "radius/inset",
+          "codeSyntax": {
+            "WEB": "var(--ds-radius-inset)"
+          }
+        }
+      }
+    }
+  },
+  "shadow": {
+    "card": {
+      "ambient": {
+        "$type": "color",
+        "$value": "{dark.opacity.12}",
+        "$extensions": {
+          "com.figma": {
+            "collection": "Platform",
+            "variable": "shadow/card/ambient",
+            "codeSyntax": {
+              "WEB": "var(--ds-shadow-card-ambient)"
+            }
+          }
+        }
+      },
+      "key": {
+        "$type": "color",
+        "$value": "{dark.opacity.8}",
+        "$extensions": {
+          "com.figma": {
+            "collection": "Platform",
+            "variable": "shadow/card/key",
+            "codeSyntax": {
+              "WEB": "var(--ds-shadow-card-key)"
+            }
+          }
+        }
+      }
+    }
+  }
+}

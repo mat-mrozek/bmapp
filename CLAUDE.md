@@ -97,7 +97,7 @@ between boards (replaced by metric types).
 |----------|--------|
 | Database | PostgreSQL 18, migrations via Alembic |
 | Backend  | Python 3.14, FastAPI, SQLAlchemy 2.x, Pydantic v2, PyJWT |
-| Frontend | React 19 + TypeScript 6, Vite 8, react-router, TanStack Query, Recharts (pinned), i18next, oidc-client-ts |
+| Frontend | React 19 + TypeScript 6, Vite 8, react-router, TanStack Query, MUI 9 on the PSEI design system (`psei-ds`), Recharts (pinned), i18next, oidc-client-ts |
 | Tests    | pytest (+ pytest-bdd, httpx), Vitest + Testing Library, Playwright |
 | Tooling  | uv, Ruff, mypy, ESLint + Prettier |
 | Runtime  | Docker Compose, on-premise; OpenShift images (`*/Dockerfile.openshift`); Railway for a dev-mode demo only |
@@ -117,19 +117,36 @@ Conventions the code alone won't tell you:
   (`team_name.duplicate`); `message` is for developers and never displayed. A
   released code is never renamed. Services set it on their `DomainError`;
   Pydantic validators raise `PydanticCustomError` with the code as its type.
-- **Styling:** theme tokens in `frontend/src/styles/theme.css` (dark default,
-  light alternative), CSS Modules in components, `--line-control` on anything
-  operable. Buttons come only from `src/styles/controls.module.css` (`.button`,
-  `.default`, `.segmented`, `.link`); solid accent fill marks an on state, never
-  an action. `contrast.test.ts` and `controls.test.ts` enforce this.
-- **Overlays use the platform:** native `popover` and `<dialog>`, never
-  hand-rolled outside-click or z-index code. Dialogs reuse
-  `components/Modal.tsx`; unit tests use `src/test/popoverStub.ts`.
+- **Styling comes from the PSEI design system.** The package is vendored
+  read-only in `frontend/vendor/psei-ds/` (version in `VERSION`); read its
+  `CLAUDE.md` before building a page. Pages are built from MUI components
+  themed by `src/ds/theme.ts`, colours and sizes from `--ds-*` tokens; one
+  filled primary action per page. The theme follows the system until the user
+  picks one (`bmapp.theme`; `useTheme()` in `src/theme/ThemeProvider.tsx`).
+- **Deviations from the design system live only in `frontend/src/ds/`**
+  (`overrides.ts` for the MUI theme, `tokens.css` for local tokens, `local/`
+  for the BM-app file's local components), each with a row in
+  `docs/ds-odstepstwa.md` and a `// ds-odstepstwa: O-nn` comment. No colour,
+  type size or spacing is written as a value anywhere else;
+  `src/styles/designSystem.test.ts` and `contrast.test.ts` enforce this. A
+  `TODO(DS)` without a register row is not a deviation, it is debt.
+- **Pages not yet moved** keep `src/styles/theme.css`, their CSS Modules and
+  `src/styles/controls.module.css` until their redesign change; they already
+  take the page background and typefaces from the design system. Never add a
+  file to the legacy list in `designSystem.test.ts`.
+- **Overlays come from MUI** (Dialog, Menu, Popover, Tooltip, Snackbar), styled
+  by the design system's theme; never hand-rolled outside-click or z-index
+  code. Pages not yet moved keep native `popover` / `<dialog>` and
+  `components/Modal.tsx` (unit tests: `src/test/popoverStub.ts`).
+- **A screen change is reviewed as screenshots before it is merged:**
+  `npm run screenshots` (1440 × 900, both themes) side by side with
+  `docs/ui/figma/`, against the numbers in `docs/interfejs.md`.
 - **The OpenShift Dockerfiles name no organization's infrastructure:** base
   images and package indexes are build arguments with public defaults, private
   credentials optional BuildKit secrets.
 - **Fonts are self-hosted** (`@fontsource`), never from a CDN: the deployment is
-  on-premise.
+  on-premise. Plus Jakarta Sans comes from the static package, whose family
+  name is the one the design system's `--ds-fontFamily` names.
 - **After changing a frontend dependency** run
   `docker compose up -d --build --renew-anon-volumes frontend`; the anonymous
   `node_modules` volume otherwise keeps the old tree.
@@ -201,7 +218,8 @@ archive.
   stating in plain language: `metric_status.feature`, `item_lifecycle.feature`.
   No BDD for CRUD plumbing.
 - Playwright (`frontend/e2e/`) covers the main user flows; add a spec when a
-  change adds one.
+  change adds one. Unit tests start on a system that asks for the light theme
+  (`src/test/matchMediaStub.ts`); Playwright emulates the one a test needs.
 - Fix failing tests; never skip or weaken one to get to green.
 
 Before finishing, run the narrowest relevant tests, then the full gates:
@@ -216,7 +234,7 @@ cd frontend && npm run test && npm run lint && npm run typecheck
 ## Git workflow
 
 - Branch from `main`: `feature/<short-name>`, `fix/<short-name>`,
-  `docs/<short-name>`.
+  `docs/<short-name>`, `chore/<short-name>`.
 - Conventional Commits (`feat:`, `fix:`, `test:`, `refactor:`, `docs:`,
   `chore:`), imperative, ≤ 72 characters in the subject.
 - Every change goes through a PR stating what and why, listing new

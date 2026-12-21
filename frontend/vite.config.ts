@@ -37,7 +37,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./vitest.setup.ts'],
-    exclude: ['e2e/**', 'node_modules/**'],
+    exclude: ['e2e/**', 'node_modules/**', 'vendor/**'],
     // Without this a CSS module imports as {}, so a component test comparing
     // classes (controls.button and the like) would compare undefined. Vitest's
     // default class-name strategy is stable, so a test can import the module.

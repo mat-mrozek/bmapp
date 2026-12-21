@@ -56,7 +56,8 @@ Pages are built from MUI components themed by `dsTheme`.
   the CSS Modules. It gives the colours and nothing of the components, and the
   next redesign would throw it away.
 - MUI's major version is the one the package's contract test runs on, as
-  stated in the package README.
+  stated in the package README. Pinned to `~9.5.0` (the package was tested on
+  9.5.0); an upgrade goes with a package release that names the new version.
 
 ### 2. The package is vendored read-only
 
@@ -102,12 +103,35 @@ replaces the convention "Overlays use the platform" and `components/Modal.tsx`.
 The stored key stays `bmapp.theme` with values `dark` and `light`; no stored
 value means "follow the system". The script that applies the theme before
 first paint reads `prefers-color-scheme` when nothing is stored, and the
-application listens to its change. "Follow the system" removes the key. The
-attribute the design system reads to switch themes (introduced in 0.14.0) is
-set on `<html>` next to `data-theme`, and `dsTheme` is created for the active
-mode.
+application listens to its change. "Follow the system" removes the key.
 
 - **Why:** a visitor who chose a theme keeps it; nothing is migrated.
+- **Implementation (settled when applying):** MUI keeps the mode. The
+  application is wrapped in MUI's `ThemeProvider` with the package's dark-aware
+  theme (`withDsDark`, see `src/ds/theme.ts`), `defaultMode="system"`,
+  `modeStorageKey="bmapp.theme"` and a storage manager of the application's
+  own (`themeStorage` in `src/theme/detect.ts`). The storage manager is what
+  keeps the stored values to `dark` and `light`: MUI on its own would store
+  `system` for "follow the system", take any other stored string as a mode,
+  and keep two more keys for scheme names this application does not have.
+- **One attribute, `data-ds-theme`.** MUI sets it on `<html>`, and it switches
+  both the MUI palette and the `--ds-*` tokens. `theme.css` selects on the same
+  attribute instead of `data-theme`, so the old and the new styling cannot
+  disagree about the theme in effect.
+- **The pre-paint script stays hand-written in `index.html`, not MUI's
+  `InitColorSchemeScript`.** That component emits its script only during a
+  server render, so in a client-rendered Vite application it never runs, and
+  its script, like the provider, accepts any stored value as a mode.
+  `noFlash.test.ts` runs the script and compares it with `resolveTheme()`.
+- **No preference means light.** MUI decides the system theme from
+  `(prefers-color-scheme: dark)` alone. Browsers always report light or dark,
+  so the earlier "dark when the system states none" could not be observed and
+  would have needed a second detection beside MUI's; the scenario was dropped
+  from the spec.
+- **No `CssBaseline` yet.** It restyles `<body>` (font size, colour,
+  background), which would change every page not yet moved. It arrives with
+  the first page built from MUI components (`redesign-dashboard`), which also
+  needs it for the adapter's `tone` rules.
 
 ### 6. Local components are application components named as in Figma
 
@@ -149,6 +173,33 @@ is written in `docs/interfejs.md` and checked by measurement in the e2e specs
   package, for both themes, and keeps its thresholds.
 - `controls.test.ts` becomes the literal-value check from decision 3.
 - The theme tests gain the system-default cases.
+- **Settled when applying:**
+  - Design-system pairs below a threshold today (for example `text/success`
+    and `warning/main` on the light page, `border/strong` on the page) are
+    listed in the test as known shortfalls, recorded as deviation O-08 and
+    raised with the design system. The test fails when one starts to pass, so
+    the list cannot outlive the fix. No local colour corrects them.
+  - `theme.css` is still audited, now on the design system's page background,
+    because the pages not yet moved are drawn with it. The test of the removed
+    scenario "The default action is legible in both themes" is gone.
+  - The literal-value check (`designSystem.test.ts`) counts the literals in
+    each file of the pages not yet moved; those counts must match exactly, a
+    file can only leave the list, and any other file must have none. The
+    "No page draws a link as a button" test moved there from
+    `controls.test.ts`.
+  - The typeface and page-background scenarios are measured in the browser
+    (`e2e/appearance.spec.ts`): computed font families and loaded font faces,
+    and the body's background against `surface/page` in each theme.
+
+### 10. Plus Jakarta Sans from the static package
+
+`@fontsource/plus-jakarta-sans` (400, 500, 600, 700) instead of the variable
+package named in the proposal.
+
+- **Why:** the design system's `--ds-fontFamily` names "Plus Jakarta Sans";
+  the variable package registers "Plus Jakarta Sans Variable", which would need
+  a local override of a design-system token. JetBrains Mono also loads 500 and
+  600, because the pages not yet moved set their monospace labels bold.
 
 ## Risks / Trade-offs
 

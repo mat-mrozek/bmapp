@@ -1,9 +1,15 @@
 /**
- * Both palettes have to stay legible.
+ * Both themes have to stay legible.
  *
- * The tokens are read out of theme.css and resolved to sRGB here rather than
- * being restated, so a colour darkened by hand in the stylesheet is checked by
- * this test rather than quietly dropping below the threshold.
+ * Two palettes are audited. The design system's tokens, read from the vendored
+ * psei-ds package for both themes, are what every page moves to. theme.css,
+ * the application's original palette, still styles the pages that have not
+ * moved, now on the design system's page background; it is audited as before
+ * until it is removed.
+ *
+ * Colours are read from the source files and resolved to sRGB here rather than
+ * being restated, so a colour changed in a release or by hand in a stylesheet
+ * is checked by this test rather than quietly dropping below the threshold.
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -13,11 +19,36 @@ import { describe, expect, it } from 'vitest';
 // stylesheet, and it is the source tokens that are being audited.
 const css = readFileSync(resolve(process.cwd(), 'src/styles/theme.css'), 'utf8');
 
+/**
+ * The design system's resolved tokens: every token's light value, and the
+ * values that differ in the dark theme (`resolved/tokens.desktop.json`).
+ */
+const resolved = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'vendor/psei-ds/resolved/tokens.desktop.json'), 'utf8'),
+) as { medium: Record<string, string>; dark: Record<string, string> };
+
+type ThemeName = 'dark' | 'light';
 type Tokens = Map<string, string>;
 type Rgb = [number, number, number];
 
-function tokensFor(theme: 'dark' | 'light'): Tokens {
-  const block = new RegExp(`html\\[data-theme='${theme}'\\]\\s*\\{([\\s\\S]*?)\\n\\}`).exec(css);
+function designSystemTokens(theme: ThemeName): Tokens {
+  return new Map(
+    Object.entries(theme === 'dark' ? { ...resolved.medium, ...resolved.dark } : resolved.medium),
+  );
+}
+
+/** A design-system token by its Figma path, `surface/page` for `--ds-surface-page`. */
+function ds(theme: ThemeName, path: string): string {
+  const name = `--ds-${path.replaceAll('/', '-')}`;
+  const value = designSystemTokens(theme).get(name);
+  if (value === undefined) {
+    throw new Error(`the design system has no ${name}`);
+  }
+  return value;
+}
+
+function tokensFor(theme: ThemeName): Tokens {
+  const block = new RegExp(`html\\[data-ds-theme='${theme}'\\]\\s*\\{([\\s\\S]*?)\\n\\}`).exec(css);
   const body = block?.[1];
   if (body === undefined) {
     throw new Error(`theme.css declares no block for the ${theme} theme`);
@@ -26,7 +57,15 @@ function tokensFor(theme: 'dark' | 'light'): Tokens {
   for (const line of body.split('\n')) {
     const declaration = /^\s*(--[\w-]+):\s*(.+);\s*$/.exec(line);
     if (declaration?.[1] !== undefined && declaration[2] !== undefined) {
-      tokens.set(declaration[1], declaration[2].trim());
+      // A token taken over from the design system resolves to its value there.
+      const value = declaration[2].trim();
+      const reference = /^var\((--ds-[\w-]+)\)$/.exec(value)?.[1];
+      tokens.set(
+        declaration[1],
+        reference === undefined
+          ? value
+          : ds(theme, reference.slice('--ds-'.length).replaceAll('-', '/')),
+      );
     }
   }
   return tokens;
@@ -95,11 +134,11 @@ function mix(front: string, share: number, behind: string): Rgb {
 
 /** A colour token resolved to sRGB, plus the alpha it is painted at. */
 function parse(value: string): { rgb: Rgb; alpha: number } {
-  const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(value);
+  const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})?$/i.exec(value);
   if (hex) {
     return {
       rgb: [hex[1], hex[2], hex[3]].map((part) => parseInt(part ?? '0', 16)) as Rgb,
-      alpha: 1,
+      alpha: hex[4] === undefined ? 1 : parseInt(hex[4], 16) / 255,
     };
   }
   const oklch = /^oklch\(([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/.exec(value);
@@ -116,7 +155,7 @@ function parse(value: string): { rgb: Rgb; alpha: number } {
       alpha: Number(rgba[4]),
     };
   }
-  throw new Error(`theme.css holds a colour this test cannot read: ${value}`);
+  throw new Error(`a palette holds a colour this test cannot read: ${value}`);
 }
 
 /** Composite a possibly translucent colour onto an opaque surface. */
@@ -139,13 +178,96 @@ function contrast(foreground: Rgb, background: Rgb): number {
   return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
 }
 
+// ---------------------------------------------------------------------------
+// The design system's tokens, in both themes.
+// ---------------------------------------------------------------------------
+
+const DS_SURFACES = ['surface/page', 'surface/default', 'surface/raised', 'surface/sunken'];
+// Where coloured text and marks stand: the page, and paper, card and dialog.
+const DS_TEXT_SURFACES = ['surface/page', 'surface/default'];
+const DS_BODY_INKS = ['text/primary', 'text/secondary'];
+const DS_STATUS_INKS = ['text/link', 'text/error', 'text/success', 'text/warning'];
+const DS_MARKS = ['error/main', 'warning/main', 'success/main', 'info/main'];
+
+/**
+ * Pairs of design-system tokens below the threshold today. Each is recorded in
+ * docs/ds-odstepstwa.md (O-08) and raised with the design system; it is not
+ * corrected with a local colour. The test fails when one starts to pass, so
+ * the entry is removed with the release that fixes it.
+ */
+const KNOWN_SHORTFALLS: ReadonlySet<string> = new Set([
+  'light text/error on surface/page',
+  'light text/success on surface/page',
+  'light text/success on surface/default',
+  'light text/warning on surface/page',
+  'light border/strong on surface/page',
+  'light warning/main on surface/page',
+  'light warning/main on surface/default',
+  'dark text/error on surface/default',
+  'dark border/strong on surface/default',
+]);
+
+function dsRatio(theme: ThemeName, ink: string, surface: string): number {
+  const background = ds(theme, surface);
+  return contrast(composite(ds(theme, ink), background), parse(background).rgb);
+}
+
+/** Holds a pair to its threshold, or to staying a recorded shortfall. */
+function expectDs(theme: ThemeName, ink: string, surface: string, threshold: number): void {
+  const pair = `${theme} ${ink} on ${surface}`;
+  const ratio = dsRatio(theme, ink, surface);
+  if (KNOWN_SHORTFALLS.has(pair)) {
+    expect(ratio, `${pair} now passes: remove it from KNOWN_SHORTFALLS and O-08`).toBeLessThan(
+      threshold,
+    );
+  } else {
+    expect(ratio, pair).toBeGreaterThanOrEqual(threshold);
+  }
+}
+
+describe.each(['dark', 'light'] as const)("the design system's %s theme", (theme) => {
+  it('Both themes are legible', () => {
+    for (const surface of DS_SURFACES) {
+      for (const ink of DS_BODY_INKS) {
+        expectDs(theme, ink, surface, 4.5);
+      }
+    }
+    for (const surface of DS_TEXT_SURFACES) {
+      for (const ink of DS_STATUS_INKS) {
+        expectDs(theme, ink, surface, 4.5);
+      }
+      expectDs(theme, 'border/strong', surface, 3);
+      for (const mark of DS_MARKS) {
+        expectDs(theme, mark, surface, 3);
+      }
+    }
+  });
+
+  it('The primary action is legible in both themes', () => {
+    expectDs(theme, 'primary/contrastText', 'primary/main', 4.5);
+  });
+
+  it('records only shortfalls that exist', () => {
+    const pairs = [...KNOWN_SHORTFALLS].filter((pair) => pair.startsWith(`${theme} `));
+    for (const pair of pairs) {
+      const [, ink, , surface] = pair.split(' ');
+      expect(() => ds(theme, ink!), pair).not.toThrow();
+      expect(() => ds(theme, surface!), pair).not.toThrow();
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// theme.css, the original palette, until the last page has moved.
+// ---------------------------------------------------------------------------
+
 const INKS = ['--ink', '--ink-2', '--ink-3', '--good', '--warn', '--bad', '--accent'];
 const SURFACES = ['--bg', '--panel', '--panel-2'];
 const STATUSES = ['--status-green', '--status-amber', '--status-red'];
 const PDCA_MARKS = ['--pdca-ring', '--pdca-done'];
 const PAIRINGS = SURFACES.flatMap((surface) => INKS.map((ink) => [ink, surface] as const));
 
-describe.each(['dark', 'light'] as const)('the %s theme', (theme) => {
+describe.each(['dark', 'light'] as const)('the original palette, %s theme', (theme) => {
   const tokens = tokensFor(theme);
 
   it.each(PAIRINGS)('renders %s on %s at 4.5:1 or better', (ink, surface) => {
@@ -224,27 +346,6 @@ describe.each(['dark', 'light'] as const)('the %s theme', (theme) => {
     expect(ratio).toBeGreaterThanOrEqual(4.5);
   });
 });
-
-// The default action is drawn in --accent on the panels a form or a tile sits on.
-const DEFAULT_SURFACES = ['--panel', '--panel-2'];
-
-it.each(['dark', 'light'] as const)(
-  'The default action is legible in both themes (%s)',
-  (theme) => {
-    const tokens = tokensFor(theme);
-    for (const surface of DEFAULT_SURFACES) {
-      const background = token(tokens, surface);
-
-      const ratio = contrast(
-        composite(token(tokens, '--accent'), background),
-        parse(background).rgb,
-      );
-
-      expect(ratio, `caption on ${surface}`).toBeGreaterThanOrEqual(4.5);
-      expect(ratio, `border on ${surface}`).toBeGreaterThanOrEqual(3);
-    }
-  },
-);
 
 it.each(['dark', 'light'] as const)('keeps an action legible on its hover tint (%s)', (theme) => {
   const tokens = tokensFor(theme);

@@ -12,11 +12,17 @@
  * group is: what it holds is ordinary content and a button, reached by Tab.
  * Like that group it is a native `popover="auto"`, which the browser closes on
  * an outside click and on Escape and draws above the page.
+ *
+ * The menu also holds the choice to follow the system's theme (appearance:
+ * "A user can go back to following the system"). It is a checkbox, so whether
+ * the interface follows the system is visible as well as changeable; clearing
+ * it keeps the theme in effect as an explicit choice.
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../features/auth/AuthProvider';
 import { useCurrentUser } from '../features/auth/useCurrentUser';
+import { useTheme } from '../theme/ThemeProvider';
 import controls from '../styles/controls.module.css';
 import styles from './AccountControl.module.css';
 
@@ -24,6 +30,7 @@ export function AccountControl() {
   const { t } = useTranslation();
   const { status, email, signIn, signOut } = useAuth();
   const user = useCurrentUser().data;
+  const { followsSystem, followSystem, keepCurrent } = useTheme();
   // Set only from the panel's toggle event: the browser opens and closes the
   // popover, and this follows it for `aria-expanded` and the menu's content.
   const [open, setOpen] = useState(false);
@@ -72,6 +79,14 @@ export function AccountControl() {
         {open && (
           <>
             <p className={styles.email}>{email}</p>
+            <label className={styles.option}>
+              <input
+                type="checkbox"
+                checked={followsSystem}
+                onChange={(event) => (event.target.checked ? followSystem() : keepCurrent())}
+              />
+              {t('theme.followSystem')}
+            </label>
             <button type="button" className={controls.button} onClick={() => void signOut()}>
               {t('auth.signOut')}
             </button>
