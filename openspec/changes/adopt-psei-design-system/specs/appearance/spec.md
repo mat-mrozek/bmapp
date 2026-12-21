@@ -23,7 +23,7 @@ The system SHALL draw every colour, typeface, type size, spacing, corner radius 
 
 ### Requirement: A first-time visitor gets the system's theme
 
-The system SHALL display, to a visitor who has not chosen a theme, the theme their operating system or browser asks for, and the dark theme when it asks for none. A remembered value that names an unsupported theme, or that cannot be read back, SHALL be ignored in the same way, and the application SHALL start normally rather than failing.
+The system SHALL display, to a visitor who has not chosen a theme, the theme their operating system or browser asks for: the dark theme when it asks for a dark appearance, the light theme otherwise. A remembered value that names an unsupported theme, or that cannot be read back, SHALL be ignored in the same way, and the application SHALL start normally rather than failing.
 
 #### Scenario: The system asks for the light theme
 
@@ -35,11 +35,6 @@ The system SHALL display, to a visitor who has not chosen a theme, the theme the
 - **WHEN** a visitor with no remembered choice opens the application on a system set to a dark appearance
 - **THEN** the interface is displayed in the dark theme
 
-#### Scenario: The system asks for nothing
-
-- **WHEN** a visitor with no remembered choice opens the application where the system states no appearance preference
-- **THEN** the interface is displayed in the dark theme
-
 #### Scenario: The system setting changes while the application is open
 
 - **WHEN** a visitor with no remembered choice has the application open and switches the system to the other appearance
@@ -48,7 +43,7 @@ The system SHALL display, to a visitor who has not chosen a theme, the theme the
 #### Scenario: An unusable remembered value is ignored
 
 - **WHEN** the remembered theme names a theme the application does not support, or cannot be read back
-- **THEN** the interface is displayed in the theme the system asks for, or dark when it asks for none, and the application starts normally
+- **THEN** the interface is displayed in the theme the system asks for, and the application starts normally
 
 ### Requirement: A user can go back to following the system
 
@@ -121,7 +116,7 @@ see the dark one flash first.
 
 ### Requirement: A first-time visitor gets the dark theme
 
-**Reason**: The agreed redesign follows the system's appearance setting on a first visit; dark stays the fallback when the system states no preference.
+**Reason**: The agreed redesign follows the system's appearance setting on a first visit.
 **Migration**: Replaced by "A first-time visitor gets the system's theme". Visitors who chose a theme keep it.
 
 ### Requirement: Actions are outlined buttons
