@@ -26,7 +26,7 @@ The reference material (`docs/interfejs.md`, `docs/ui/`, `docs/ds-odstepstwa.md`
 ## 4. Conventions
 
 - [x] 4.1 Update CLAUDE.md: Styling (design system, `frontend/src/ds/`, the register), overlays from MUI, the screenshot review before a page change is merged
-- [ ] 4.2 Run the full gates (`npm run test`, `npm run lint`, `npm run typecheck`, Playwright) and the screenshot script; attach the screenshots to the PR
+- [x] 4.2 Run the full gates (`npm run test`, `npm run lint`, `npm run typecheck`, Playwright) and the screenshot script; attach the screenshots to the PR
 
 ## Workflow follow-up
 
