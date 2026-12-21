@@ -22,7 +22,10 @@ from tests.integration.dashboard_api import (
     team_with,
 )
 from tests.integration.meetings_api import open_meeting, set_schedule
+from tests.integration.metric_types_api import add_rag_metric
 from tests.integration.metrics_api import add_metric, record
+from tests.integration.project_metrics_api import add_metric_of, set_active
+from tests.integration.projects_api import add_product, add_project
 from tests.integration.pulse_api import answer
 from tests.integration.teams_api import member_id
 
@@ -50,13 +53,50 @@ def test_the_summary_is_returned(client_as: ClientAs, assigned: Any) -> None:
     summary = DashboardSummary.model_validate(response.json())
     assert summary.current_user.email == VIEWER
     assert summary.declarations.goals
-    assert summary.declarations.strategy.statements
     assert summary.declarations.values
     assert [team.name for team in summary.teams] == ["Platform"]
     assert [meeting.team for meeting in summary.meetings] == ["Platform"]
-    assert summary.funnel.scope_teams == 1
-    assert summary.funnel.stages
+    assert summary.teams[0].members >= 1
+    assert summary.teams[0].items.not_started + summary.teams[0].items.in_progress >= 0
     assert len(summary.assigned_items) == 2
+
+
+def test_the_viewers_own_metrics_are_returned_per_meeting(
+    client: TestClient, client_as: ClientAs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Scenario: The viewer's own metrics are returned per meeting."""
+    freeze_today(monkeypatch)
+    other = "jan@example.com"
+    team = team_with(client, "Platform", VIEWER, other)
+    viewer, jan = member_id(team, VIEWER), member_id(team, other)
+    meeting = open_meeting(client, team["id"], "2026-10-14", "09:30")
+    scheduled = team_with(client, "Payments", VIEWER)
+    set_schedule(client, scheduled["id"], weekday=5, time="09:30")
+    add_metric(client, scheduled["id"], "Refunds", owner_employee_id=member_id(scheduled, VIEWER))
+    project = add_project(client, team["id"], code="PC-2026-07")
+    lead_time = add_metric(client, team["id"], "Lead time", owner_employee_id=viewer)
+    status = add_rag_metric(
+        client, team["id"], "Status projektu", project_id=project["id"], owner_employee_id=viewer
+    )
+    product = add_product(client, team["id"])
+    add_metric_of(client, team["id"], "NPS", product_id=product["id"], owner_employee_id=viewer)
+    set_active(client, team["id"], "products", product["id"], False)
+    add_metric(client, team["id"], "Open bugs", owner_employee_id=jan)
+    record(client, team["id"], meeting["id"], lead_time["id"], value="4")
+
+    meetings = dashboard_of(client_as(VIEWER))["meetings"]
+
+    opened, proposed = meetings
+    assert opened["meeting_id"] == meeting["id"]
+    assert sorted(
+        (m["name"], m["parent"], m["value_domain"], m["recorded"]) for m in opened["own_metrics"]
+    ) == [
+        ("Lead time", None, "number", True),
+        ("Status projektu", "PC-2026-07", "rag", False),
+    ]
+    assert {m["id"] for m in opened["own_metrics"]} == {lead_time["id"], status["id"]}
+    assert proposed["meeting_id"] is None
+    assert proposed["own_metrics"] == []
 
 
 def test_the_summary_requires_authentication(anonymous_client: TestClient) -> None:
@@ -170,6 +210,7 @@ def test_the_dashboard_costs_a_fixed_number_of_statements(
     assert all(m["recorded"] is not None for m in three["meetings"])
     assert len(one_cost) == len(three_cost), (one_cost, three_cost)
     # The teams, their meetings from today on, their active metrics, the values
-    # at the listed meetings, the pulse answers, who still owes data, the
-    # funnel and the assigned items. The token needs no statement at all.
-    assert len(three_cost) == 8, three_cost
+    # at the listed meetings, the pulse answers, who still owes data, each
+    # team's problems and tasks, the metrics the viewer owns and which have
+    # values, and the assigned items. The token needs no statement at all.
+    assert len(three_cost) == 10, three_cost

@@ -2,9 +2,9 @@
 
 ## 1. Summary (backend)
 
-- [ ] 1.1 Per team `members` and `items` (`not_started`, `in_progress`, `overdue`, `closed`) in `app/services/dashboard.py` and the schema, replacing `funnel`; verified by `test_my_teams_on_the_dashboard.py` ("The problems and tasks are counted per team") and an overdue test held equal to `is_overdue`
-- [ ] 1.2 Per opened meeting `own_metrics` (`id`, `name`, `parent`, `value_domain`, `recorded`) from `active_placement()` and `has_value()`; verified by "The viewer's own metrics are returned per meeting"
-- [ ] 1.3 Declarations: goals as short forms with `year`, no `strategy`, no value `icon`; verified by the declarations and language-neutral tests
+- [x] 1.1 Per team `members` and `items` (`not_started`, `in_progress`, `overdue`, `closed`) in `app/services/dashboard.py` and the schema, replacing `funnel`; verified by `test_my_teams_on_the_dashboard.py` ("The problems and tasks are counted per team") and an overdue test held equal to `is_overdue`
+- [x] 1.2 Per opened meeting `own_metrics` (`id`, `name`, `parent`, `value_domain`, `recorded`) from `active_placement()` and `has_value()`; verified by "The viewer's own metrics are returned per meeting"
+- [x] 1.3 Declarations: goals as short forms with `year`, no `strategy`, no value `icon`; verified by the declarations and language-neutral tests
 - [ ] 1.4 Backend gates green: `uv run pytest`, ruff, ruff format, mypy; coverage not lower
 
 ## 2. Frame (frontend)

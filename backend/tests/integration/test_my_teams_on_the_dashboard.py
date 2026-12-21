@@ -1,15 +1,24 @@
-"""The API half of "The dashboard shows the viewer's teams" in specs/dashboard/spec.md.
+"""The API half of "My teams on the dashboard" in specs/dashboard/spec.md.
 
 One test per scenario. Today is pinned to Monday 12 October 2026 in the
 organization's zone, so the proposed dates are known.
 """
 
+import datetime
 from collections.abc import Callable
 
 import pytest
 from fastapi.testclient import TestClient
 
-from tests.integration.dashboard_api import VIEWER, dashboard_of, freeze_today, team_with
+from app.services.item_lifecycle import is_overdue
+from tests.integration.dashboard_api import (
+    MONDAY,
+    VIEWER,
+    dashboard_of,
+    freeze_today,
+    team_with,
+)
+from tests.integration.items_api import raise_problem, raise_task
 from tests.integration.meetings_api import open_meeting, set_schedule
 from tests.integration.teams_api import appoint, member_id, register
 
@@ -97,3 +106,38 @@ def test_a_viewer_on_no_team(client: TestClient, client_as: ClientAs) -> None:
 
     assert dashboard["teams"] == []
     assert dashboard["meetings"] == []
+
+
+def test_the_problems_and_tasks_are_counted_per_team(
+    client: TestClient, client_as: ClientAs
+) -> None:
+    """Scenario: The problems and tasks are counted per team (the API half: the figures)."""
+    team = team_with(client, "Platform", VIEWER)
+    other = team_with(client, "Data Plane")
+    raise_problem(client, team["id"], "Builds are flaky")
+    raise_task(client, team["id"], "Split the test database", stage="do")
+    raise_task(client, team["id"], "Retry the payment webhook", stage="do")
+    late = raise_task(client, team["id"], "Check the retry", stage="check", due_on="2026-10-09")
+    for summary in ("Logs are lost", "Alerts are noisy", "Deploys are slow"):
+        raise_problem(client, team["id"], summary, stage="act", due_on="2026-10-01")
+    raise_problem(client, other["id"], "Not the viewer's problem")
+    raise_task(client, other["id"], "Not the viewer's task", stage="plan", due_on="2026-10-01")
+
+    (listed,) = dashboard_of(client_as(VIEWER))["teams"]
+
+    assert listed["items"] == {"not_started": 1, "in_progress": 3, "overdue": 1, "closed": 3}
+    # Overdue is is_overdue's rule: a closed item past its due date is not overdue.
+    assert is_overdue(datetime.date.fromisoformat(late["due_on"]), None, MONDAY)
+    assert not is_overdue(datetime.date(2026, 10, 1), datetime.datetime.now(datetime.UTC), MONDAY)
+
+
+def test_a_teams_size_and_schedule_are_shown(client: TestClient, client_as: ClientAs) -> None:
+    """Scenario: A team's size and schedule are shown (the API half: members and schedule)."""
+    team = team_with(client, "Platform", VIEWER, "anna@example.com", "jan@example.com")
+    set_schedule(client, team["id"], weekday=1, time="09:30")
+
+    (listed,) = dashboard_of(client_as(VIEWER))["teams"]
+
+    assert listed["members"] == 4
+    assert listed["schedule"] == {"weekday": 1, "start_time": "09:30"}
+    assert listed["items"] == {"not_started": 0, "in_progress": 0, "overdue": 0, "closed": 0}

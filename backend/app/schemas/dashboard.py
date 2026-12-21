@@ -20,16 +20,11 @@ from typing import Literal
 from pydantic import BaseModel
 
 from app.core.item_enums import Stage
+from app.core.metric_enums import ValueDomain
 from app.schemas.meeting import WallClockTime
 
 #: What a team member may be on a team: its leader, one of its leader deputies, or neither.
 TeamRole = Literal["leader", "deputy", "member"]
-
-#: Which pictogram a company value is drawn with.
-ValueIcon = Literal["effectiveness", "passion", "innovation", "collaboration"]
-
-#: The stages a problem or task passes through.
-FunnelStageCode = Literal["open", "in_progress", "archived"]
 
 #: What an item assigned to someone is.
 ItemKind = Literal["problem", "task"]
@@ -53,37 +48,29 @@ class CurrentUser(BaseModel):
 
 
 class Value(BaseModel):
-    """One of the company's values, by name, with the pictogram it is drawn with."""
+    """One of the company's values, by name."""
 
     name: LocalizedText
-    icon: ValueIcon
-
-
-class Strategy(BaseModel):
-    """The strategic declaration: the horizon it looks to, and what it says."""
-
-    horizon: LocalizedText
-    statements: list[LocalizedText]
 
 
 class GoalGroup(BaseModel):
-    """The goals set for one horizon."""
+    """The goals set for one year."""
 
-    horizon: LocalizedText
+    #: The year the goals are set for; the interface words its headings around it.
+    year: int
     items: list[LocalizedText]
 
 
 class Declarations(BaseModel):
     """The company-wide declarations that appear on every board.
 
-    The headings above them are interface labels and live in the catalogues;
-    a horizon is part of what is declared, so it travels with the text.
+    The headings above them are interface labels and live in the catalogues,
+    as does the wording around a goal group's year.
     """
 
     mission: LocalizedText
     vision: LocalizedText
     values: list[Value]
-    strategy: Strategy
     goals: list[GoalGroup]
 
 
@@ -93,6 +80,20 @@ class DashboardSchedule(BaseModel):
     #: ISO weekday, Monday 1 through Sunday 7.
     weekday: int
     start_time: WallClockTime
+
+
+class TeamItems(BaseModel):
+    """A team's problems and tasks, counted together.
+
+    Active items are split into those not started and those in progress
+    (`plan`, `do`, `check`); overdue ones are active ones whose due date has
+    passed, so they are counted twice; closed ones are of all time.
+    """
+
+    not_started: int
+    in_progress: int
+    overdue: int
+    closed: int
 
 
 class DashboardTeam(BaseModel):
@@ -107,6 +108,22 @@ class DashboardTeam(BaseModel):
     #: The first opened meeting dated today or later, else the date the
     #: schedule proposes, else None.
     next_meeting_at: datetime.datetime | None
+    #: How many members the team has now.
+    members: int
+    items: TeamItems
+
+
+class OwnMetric(BaseModel):
+    """An active metric the viewer owns on a meeting's team's board."""
+
+    id: uuid.UUID
+    name: str
+    #: The project's code or the product's name the metric belongs to, if any:
+    #: the part the interface puts before the name.
+    parent: str | None
+    value_domain: ValueDomain
+    #: Whether it has a value at the meeting.
+    recorded: bool
 
 
 class DashboardMeeting(BaseModel):
@@ -141,26 +158,9 @@ class DashboardMeeting(BaseModel):
     #: How many people still owe data for it, as `owing_by_meeting` counts
     #: them - a count, never names. None for a proposed meeting.
     owing: int | None
-
-
-class FunnelStage(BaseModel):
-    """How many problems and tasks stand at one stage.
-
-    The stage total is the sum of the two and is left to the caller, so the
-    three numbers cannot arrive disagreeing with one another.
-    """
-
-    stage: FunnelStageCode
-    problems: int
-    tasks: int
-
-
-class Funnel(BaseModel):
-    """The problem and task funnel, and the scope its figures cover."""
-
-    #: How many teams the figures are counted across: the caller's.
-    scope_teams: int
-    stages: list[FunnelStage]
+    #: The active metrics the viewer owns on the team's board, in board order,
+    #: each with whether it has a value here. Empty for a proposed meeting.
+    own_metrics: list[OwnMetric]
 
 
 class AssignedMetric(BaseModel):
@@ -207,5 +207,4 @@ class DashboardSummary(BaseModel):
     teams: list[DashboardTeam]
     #: By start, soonest first.
     meetings: list[DashboardMeeting]
-    funnel: Funnel
     assigned_items: list[AssignedItem]

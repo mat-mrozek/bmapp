@@ -21,11 +21,12 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import ColumnElement, Select, and_, case, func, literal, null, select, union_all
+from sqlalchemy import Select, and_, case, func, literal, null, select, union_all
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Session, aliased
 
 from app.core.item_enums import Stage
+from app.core.metric_enums import ValueDomain
 from app.models import (
     BoardDefinition,
     Employee,
@@ -33,6 +34,8 @@ from app.models import (
     Metric,
     MetricValue,
     Problem,
+    Product,
+    Project,
     PulseAnswer,
     Task,
     Team,
@@ -50,13 +53,11 @@ from app.schemas.dashboard import (
     DashboardSummary,
     DashboardTeam,
     Declarations,
-    Funnel,
-    FunnelStage,
-    FunnelStageCode,
     GoalGroup,
     ItemKind,
     LocalizedText,
-    Strategy,
+    OwnMetric,
+    TeamItems,
     TeamRole,
     Value,
 )
@@ -99,8 +100,8 @@ def _text(en: str, pl: str) -> LocalizedText:
 
 
 #: The company's declarations. Polish is the agreed original; English is a
-#: translation. They are headlines only: the descriptions the legacy board
-#: carried were dropped so the band reads at a glance.
+#: translation. They are headlines only, short enough for the strip every page
+#: carries: the goals are the forms drawn in the BM-app Figma file.
 DECLARATIONS = Declarations(
     mission=_text(
         "We are here to change the energy sector for the better",
@@ -111,29 +112,18 @@ DECLARATIONS = Declarations(
         "Tworzymy rozwiązania dla energetyki przyszłości",
     ),
     values=[
-        Value(name=_text("Effectiveness", "Skuteczność"), icon="effectiveness"),
-        Value(name=_text("Innovation", "Innowacyjność"), icon="innovation"),
-        Value(name=_text("Passion", "Pasja"), icon="passion"),
-        Value(name=_text("Collaboration", "Współdziałanie"), icon="collaboration"),
+        Value(name=_text("Effectiveness", "Skuteczność")),
+        Value(name=_text("Innovation", "Innowacyjność")),
+        Value(name=_text("Passion", "Pasja")),
+        Value(name=_text("Collaboration", "Współdziałanie")),
     ],
-    strategy=Strategy(
-        horizon=_text("By 2030", "Do 2030 roku"),
-        statements=[
-            _text(
-                "PSE Innowacje will be able to implement new business solutions "
-                "in no more than three months.",
-                "PSE Innowacje uzyska zdolność do wdrażania nowych rozwiązań biznesowych "
-                "w nie więcej niż trzy miesiące.",
-            ),
-        ],
-    ),
     goals=[
         GoalGroup(
-            horizon=_text("By 2030", "Do 2030 roku"),
+            year=2030,
             items=[
-                _text("Time to market: TTM ≤ 3 months", "Time to market: TTM ≤ 3 miesiące"),
-                _text("Customer satisfaction: NPS 50+", "Satysfakcja klienta: NPS 50+"),
-                _text("Employee satisfaction: eNPS 35+", "Satysfakcja pracowników: eNPS 35+"),
+                _text("TTM ≤ 3 months", "TTM ≤ 3 miesiące"),
+                _text("NPS 50+", "NPS 50+"),
+                _text("eNPS 35+", "eNPS 35+"),
             ],
         ),
     ],
@@ -350,6 +340,96 @@ def _pulse(
     return {meeting_id: _Pulse(answers, by_viewer) for meeting_id, answers, by_viewer in rows}
 
 
+def _team_items(
+    session: Session, team_ids: Sequence[uuid.UUID], today: datetime.date
+) -> dict[uuid.UUID, TeamItems]:
+    """Each team's problems and tasks counted for its row. One statement over both tables.
+
+    Overdue is `is_overdue`'s rule written as SQL - due before today and not
+    closed - so the row and the board cannot disagree; a test holds the two equal.
+    """
+
+    def counted(model: type[Problem] | type[Task]) -> Select[Any]:
+        active = model.closed_at.is_(None)
+        return select(
+            model.team_id.label("team_id"),
+            case((and_(active, model.stage == Stage.NOT_STARTED), 1), else_=0).label("fresh"),
+            case((and_(active, model.stage != Stage.NOT_STARTED), 1), else_=0).label("going"),
+            case((and_(active, model.due_on < today), 1), else_=0).label("late"),
+            case((active, 0), else_=1).label("closed"),
+        ).where(model.team_id.in_(team_ids))
+
+    items = union_all(counted(Problem), counted(Task)).subquery()
+    rows = session.execute(
+        select(
+            items.c.team_id,
+            func.sum(items.c.fresh),
+            func.sum(items.c.going),
+            func.sum(items.c.late),
+            func.sum(items.c.closed),
+        ).group_by(items.c.team_id)
+    ).tuples()
+    return {
+        team_id: TeamItems(not_started=fresh, in_progress=going, overdue=late, closed=closed)
+        for team_id, fresh, going, late, closed in rows
+    }
+
+
+@dataclass(frozen=True, slots=True)
+class _Owned:
+    """An active metric the viewer owns on one team's board."""
+
+    team_id: uuid.UUID
+    id: uuid.UUID
+    name: str
+    parent: str | None
+    value_domain: ValueDomain
+
+
+def _owned(session: Session, email: str, team_ids: Sequence[uuid.UUID]) -> list[_Owned]:
+    """The active metrics `email` owns on those teams' boards, in board order. One statement.
+
+    Active as the board and `owing_by_meeting` count it: `active_placement()`.
+    The project and product are aliased: `active_placement()` reads them in a
+    subquery of its own, which would otherwise correlate to these joins.
+    """
+    project, product = aliased(Project), aliased(Product)
+    rows = session.execute(
+        select(
+            Placement.team_id,
+            Metric.id,
+            Metric.name,
+            func.coalesce(project.code, product.name).label("parent"),
+            Metric.value_domain,
+        )
+        .join(Metric, Metric.id == Placement.metric_id)
+        .join(Employee, Employee.id == Placement.owner_employee_id)
+        .outerjoin(project, project.id == Metric.project_id)
+        .outerjoin(product, product.id == Metric.product_id)
+        .where(Placement.team_id.in_(team_ids), Employee.email == email, active_placement())
+        .order_by(Placement.team_id, Placement.position, Metric.name)
+    )
+    return [_Owned(*row) for row in rows.tuples()]
+
+
+def _with_values(
+    session: Session, meeting_ids: Sequence[uuid.UUID], metric_ids: Sequence[uuid.UUID]
+) -> set[tuple[uuid.UUID, uuid.UUID]]:
+    """Which of these metrics have a value at which of these meetings. One statement.
+
+    Run even when either list is empty, so the summary's cost does not depend
+    on what the viewer owns.
+    """
+    rows = session.execute(
+        select(MetricValue.meeting_id, MetricValue.metric_id).where(
+            MetricValue.meeting_id.in_(meeting_ids),
+            MetricValue.metric_id.in_(metric_ids),
+            has_value(),
+        )
+    ).tuples()
+    return set(rows)
+
+
 @dataclass(frozen=True, slots=True)
 class Upcoming:
     """A team's listed meetings, and the instant of its next one."""
@@ -388,7 +468,7 @@ def _team_order(team: DashboardTeam) -> tuple[bool, datetime.datetime, str]:
 def _teams_and_meetings(
     session: Session, email: str, today: datetime.date
 ) -> tuple[_Viewer, list[DashboardTeam], list[DashboardMeeting]]:
-    """The viewer's stored name, their teams and their board meetings. Six statements."""
+    """The viewer's stored name, their teams and their board meetings. Nine statements."""
     viewer, teams = _teams(session, email)
     team_ids = [team.id for team in teams]
     opened = _opened(session, team_ids, today)
@@ -398,6 +478,12 @@ def _teams_and_meetings(
     recorded = _recorded(session, meeting_ids)
     pulse = _pulse(session, email, meeting_ids)
     owing = owing_by_meeting(session, meeting_ids)
+    items = _team_items(session, team_ids, today)
+    owned = _owned(session, email, team_ids)
+    valued = _with_values(session, meeting_ids, [metric.id for metric in owned])
+    owned_by_team: dict[uuid.UUID, list[_Owned]] = defaultdict(list)
+    for metric in owned:
+        owned_by_team[metric.team_id].append(metric)
 
     dashboard_teams: list[DashboardTeam] = []
     rows: list[DashboardMeeting] = []
@@ -416,6 +502,10 @@ def _teams_and_meetings(
                     else None
                 ),
                 next_meeting_at=plan.next_meeting_at,
+                members=team.members,
+                items=items.get(
+                    team.id, TeamItems(not_started=0, in_progress=0, overdue=0, closed=0)
+                ),
             )
         )
         for meeting in plan.opened:
@@ -438,6 +528,16 @@ def _teams_and_meetings(
                     pulse_answers=answers.answers,
                     members=team.members,
                     owing=owing[meeting.id],
+                    own_metrics=[
+                        OwnMetric(
+                            id=metric.id,
+                            name=metric.name,
+                            parent=metric.parent,
+                            value_domain=metric.value_domain,
+                            recorded=(meeting.id, metric.id) in valued,
+                        )
+                        for metric in owned_by_team[team.id]
+                    ],
                 )
             )
         if plan.proposed:
@@ -459,60 +559,12 @@ def _teams_and_meetings(
                     pulse_answers=None,
                     members=None,
                     owing=None,
+                    own_metrics=[],
                 )
             )
     dashboard_teams.sort(key=_team_order)
     rows.sort(key=lambda row: (row.starts_at, row.team))
     return viewer, dashboard_teams, rows
-
-
-#: The order the funnel's stages are shown in.
-_FUNNEL_STAGES: tuple[FunnelStageCode, ...] = ("open", "in_progress", "archived")
-
-
-def _bucket(model: type[Problem] | type[Task]) -> ColumnElement[str]:
-    """Which funnel stage an item stands at: archived once closed, open before plan."""
-    return case(
-        (model.closed_at.is_not(None), literal("archived")),
-        (model.stage == Stage.NOT_STARTED, literal("open")),
-        else_=literal("in_progress"),
-    )
-
-
-def _funnel(session: Session, email: str, scope: int) -> Funnel:
-    """The items of every team `email` is a member of, counted by kind and stage.
-
-    One grouped count over both tables, whatever the number of teams or items.
-    `scope` is the number of those teams, already known to the caller.
-    """
-    my_teams = (
-        select(TeamMember.team_id)
-        .join(Employee, Employee.id == TeamMember.employee_id)
-        .where(Employee.email == email)
-    )
-
-    def counted(model: type[Problem] | type[Task], kind: ItemKind) -> Select[tuple[ItemKind, str]]:
-        return select(literal(kind).label("kind"), _bucket(model).label("bucket")).where(
-            model.team_id.in_(my_teams)
-        )
-
-    items = union_all(counted(Problem, "problem"), counted(Task, "task")).subquery()
-    rows = session.execute(
-        select(items.c.kind, items.c.bucket, func.count()).group_by(items.c.kind, items.c.bucket)
-    ).all()
-    counts = {(kind, bucket): count for kind, bucket, count in rows}
-
-    return Funnel(
-        scope_teams=scope,
-        stages=[
-            FunnelStage(
-                stage=stage,
-                problems=counts.get(("problem", stage), 0),
-                tasks=counts.get(("task", stage), 0),
-            )
-            for stage in _FUNNEL_STAGES
-        ],
-    )
 
 
 def _assigned_items(session: Session, email: str, today: datetime.date) -> list[AssignedItem]:
@@ -590,10 +642,12 @@ def build_dashboard_summary(
 ) -> DashboardSummary:
     """Assemble the dashboard summary for the person signed in, as of `today` in Europe/Warsaw.
 
-    Eight statements, whatever the viewer's teams, meetings and items: the
+    Ten statements, whatever the viewer's teams, meetings and items: the
     teams with their member counts, their meetings from today on, their
     active metrics, the values at the listed meetings, the pulse answers at
-    them, who still owes data for them, the funnel, and the assigned items.
+    them, who still owes data for them, each team's problems and tasks, the
+    metrics the viewer owns and which of them have values, and the assigned
+    items.
     It writes nothing: a proposed meeting is returned, not opened. A caller
     with no employee record has no teams and no items, so gets empty lists
     and zeros without a special case.
@@ -611,6 +665,5 @@ def build_dashboard_summary(
         declarations=DECLARATIONS,
         teams=teams,
         meetings=meetings,
-        funnel=_funnel(session, email, len(teams)),
         assigned_items=_assigned_items(session, email, today),
     )

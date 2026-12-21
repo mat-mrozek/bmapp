@@ -10,7 +10,7 @@ import uuid
 import pytest
 
 from app.models import WeeklySchedule
-from app.services.dashboard import DECLARATIONS, OpenedMeeting, identify, team_initials, upcoming
+from app.services.dashboard import OpenedMeeting, identify, team_initials, upcoming
 from app.services.meetings import to_instant
 
 #: A Monday.
@@ -41,12 +41,6 @@ def test_initials_come_from_the_email(email: str, initials: str) -> None:
 )
 def test_a_teams_badge_comes_from_its_name(name: str, initials: str) -> None:
     assert team_initials(name) == initials
-
-
-def test_each_value_has_its_own_pictogram() -> None:
-    icons = [value.icon for value in DECLARATIONS.values]
-
-    assert icons == ["effectiveness", "innovation", "passion", "collaboration"]
 
 
 class TestUpcoming:
