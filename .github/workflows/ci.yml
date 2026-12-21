@@ -1,0 +1,74 @@
+# The gates CLAUDE.md asks for before a pull request is merged, run on every
+# pull request to main and on every push to main. Playwright e2e is not here:
+# it needs the whole stack and is run on the branch before review.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:18
+        env:
+          POSTGRES_USER: bmapp
+          POSTGRES_PASSWORD: bmapp
+          POSTGRES_DB: bmapp
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U bmapp -d bmapp"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      BMAPP_TEST_DATABASE_URL: postgresql+psycopg://bmapp:bmapp@localhost:5433/bmapp_test
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv python install
+      - run: uv sync --locked
+      - name: Tests
+        run: uv run pytest
+      - name: Ruff
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: mypy
+        run: uv run mypy app
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Tests
+        run: npm run test
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
