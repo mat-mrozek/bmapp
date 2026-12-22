@@ -70,8 +70,8 @@ The system SHALL present a language toggle on every page. It is a single control
 
 #### Scenario: The toggle works from the keyboard
 
-- **WHEN** the language toggle has keyboard focus and the user presses Enter or Space
-- **THEN** the language switches exactly as it does on a click
+- **WHEN** the account menu is open, the language toggle has keyboard focus and the user presses Enter or Space
+- **THEN** the language switches exactly as it does on a click, and the menu closes
 
 #### Scenario: The flag is not the only cue
 
@@ -82,6 +82,11 @@ The system SHALL present a language toggle on every page. It is a single control
 
 - **WHEN** the user has typed into a form field, or a list has been loaded, and the language is then changed
 - **THEN** the typed text and the loaded list are still present, and only the surrounding text has changed language
+
+#### Scenario: The toggle is in the account menu
+
+- **WHEN** a signed-in person opens the account menu on any page
+- **THEN** the language toggle is offered there, beside the choice to follow the system's theme, and the header shows no other language control
 
 ### Requirement: The chosen language is remembered
 

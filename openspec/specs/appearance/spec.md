@@ -184,7 +184,7 @@ The system SHALL show the chosen segment of a view switch, a pressed toggle butt
 
 ### Requirement: Navigation is a link
 
-The system SHALL present a control that only leads to another page as a link, in the link colour and without a button's border and background. A control that changes data before it leads anywhere, such as an action on a dashboard meeting row that may open the meeting first, remains a button.
+The system SHALL present a control that only leads to another page as a link, in the link colour and without a button's border and background. Two kinds remain drawn as buttons: a control that changes data before it leads anywhere, and the next step of a piece of work the design draws as a button, such as a task's action or Start meeting on a dashboard meeting row; to assistive technology these steps are still links.
 
 #### Scenario: The board's own links are links
 
@@ -199,12 +199,17 @@ The system SHALL present a control that only leads to another page as a link, in
 #### Scenario: No page draws a link as a button
 
 - **WHEN** any page of the application is displayed
-- **THEN** no control that only leads to another page carries a button's outline or the default marking
+- **THEN** no control that only leads to another page carries a button's outline or the default marking, other than the next step of a piece of work on a dashboard meeting row
 
 #### Scenario: The dashboard's list links are links
 
-- **WHEN** the dashboard's "My teams' problems and tasks" tile is displayed
-- **THEN** each team's problems, tasks and archive controls are links without a button's border
+- **WHEN** the dashboard's "My teams" and "Assigned to me" are displayed
+- **THEN** each team's name and closed figure, each item's summary and "All my items" are links without a button's border
+
+#### Scenario: A step of work is a link drawn as a button
+
+- **WHEN** a dashboard meeting row offers "Record value", "Start meeting" or "Check readiness"
+- **THEN** each is announced as a link and drawn as the button the design shows
 
 ### Requirement: The page behind an open dialog stays still
 
@@ -224,3 +229,12 @@ The system SHALL keep the page behind an open modal dialog from scrolling, wheth
 
 - **WHEN** a dialog opened from a page scrolled halfway down is closed
 - **THEN** the page is still scrolled halfway down and its scrollbar was shown throughout
+
+### Requirement: An open dialog dims the page
+
+The system SHALL dim the page behind an open modal dialog in both themes: the backdrop SHALL be darker than the page it covers, so that the dialog stands out from the page in the dark theme as it does in the light one.
+
+#### Scenario: The page is dimmed in either theme
+
+- **WHEN** a dialog is open in the light theme or in the dark theme
+- **THEN** the page behind it, seen through the backdrop, is darker than the page itself
