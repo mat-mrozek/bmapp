@@ -21,6 +21,8 @@ W kodzie od etapu 3 (zmiana `redesign-dashboard`, 22.12.2026): `DeclarationsStri
 
 Od etapu 4 (zmiana `board-tiles-and-presentation`): `PresentationBar.tsx`, `MetricCardContent.tsx` z `StatusChip.tsx` i `Sparkline.tsx`; do tego wspólne `Disclosure.tsx` (sekcja zwijana), `DataTable.tsx` (tabela do czytania) i `tabCaption.tsx` (etykieta zakładki z ikoną).
 
+Od kroku K3 (zmiana `redesign-recording-view`): `CellField.tsx` (pole w tabeli) i `StatusMenuChip.tsx` (chip z menu); sam wiersz `recordingRow` jest w `frontend/src/features/board/recording/`, bo zawiera logikę zapisu.
+
 Liczby wzorców są w [normie interfejsu](../interfejs.md), w sekcji „Wzorce”.
 
 ## Wzorce, które nie są komponentami

@@ -120,11 +120,9 @@ test('opening a proposed meeting keeps the dashboard and lists the tasks', async
   );
 
   await tasks.getByRole('link', { name: en.tasks.recordOne }).click();
-  await expect(page).toHaveURL(
-    new RegExp(`/teams/${team.id}\\?meeting=[0-9a-f-]{36}&mode=record$`),
-  );
+  await expect(page).toHaveURL(new RegExp(`/teams/${team.id}/recording\\?meeting=[0-9a-f-]{36}$`));
   await expect(
-    page.getByRole('heading', { name: en.recording.heading.split('{{')[0] }),
+    page.getByRole('heading', { name: en.recording.headingComing.split('{{')[0] }),
   ).toBeVisible();
 });
 

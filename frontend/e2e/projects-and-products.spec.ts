@@ -82,13 +82,13 @@ test('a leader follows a project on the board until it is made inactive', async 
   // A member records its value at the coming meeting.
   await signInAs(page, member);
   await page.goto(`/teams/${team.id}`);
-  await page.getByRole('button', { name: en.board.record }).click();
+  await page.getByRole('link', { name: en.board.record }).click();
   await page.getByRole('textbox', { name: `Value: ${label}` }).fill('4.5');
   await page.getByRole('textbox', { name: `Comment: ${label}` }).click();
   await expect(page.getByText(en.recording.saved).first()).toBeVisible();
 
   // The tile names the project before the metric.
-  await page.getByRole('button', { name: en.board.showTiles }).click();
+  await page.getByRole('button', { name: en.recording.done }).click();
   const tile = metricTile(page, label);
   await expect(tile).toContainText('4.5%');
 

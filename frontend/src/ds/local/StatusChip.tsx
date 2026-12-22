@@ -14,7 +14,8 @@ import WarningRoundedIcon from '@mui/icons-material/WarningRounded';
 import type { Status } from '../../api/metrics';
 import { STATUS_ROLE } from './statusLook';
 
-const ICON = {
+/** Each status's icon, wherever it is drawn. */
+export const STATUS_ICON = {
   green: CheckCircleRoundedIcon,
   amber: WarningRoundedIcon,
   red: ErrorRoundedIcon,
@@ -36,7 +37,7 @@ export function StatusChip({
   label?: string;
 }) {
   const { t } = useTranslation();
-  const Icon = ICON[status];
+  const Icon = STATUS_ICON[status];
   const word = t(`status.${status}`);
   return (
     <Chip

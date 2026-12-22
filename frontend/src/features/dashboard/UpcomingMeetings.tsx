@@ -30,6 +30,7 @@ import type { DashboardMeeting, OwnMetric } from '../../api/dashboard';
 import { useHere, type OriginState } from '../../components/origin';
 import { describeFailure } from '../../i18n/apiErrors';
 import { Section } from '../../ds/local/SectionHeader';
+import { recordingPath } from '../board/recording/recordingLinks';
 import { useOpenMeeting } from '../meetings/useMeetings';
 import { daysBetween, useShortDates } from '../../i18n/shortDates';
 import {
@@ -42,14 +43,17 @@ import {
 } from './plan';
 import { DASHBOARD_QUERY_KEY } from './useDashboardSummary';
 
-/** Where each step lands on the board. */
+/** Where each step lands: on the board or in the recording view. */
 const board = (meeting: DashboardMeeting) =>
   `/teams/${encodeURIComponent(meeting.team_id)}?meeting=${encodeURIComponent(meeting.meeting_id ?? '')}`;
 const ADDRESS = {
-  record: (meeting: DashboardMeeting) => `${board(meeting)}&mode=record`,
+  record: (meeting: DashboardMeeting) =>
+    recordingPath(meeting.team_id, meeting.meeting_id ?? undefined),
   pulse: (meeting: DashboardMeeting) => `${board(meeting)}&view=pulse&mode=answer`,
   board,
-  readiness: (meeting: DashboardMeeting) => `${board(meeting)}#readiness`,
+  // The recording view says who still owes data.
+  readiness: (meeting: DashboardMeeting) =>
+    recordingPath(meeting.team_id, meeting.meeting_id ?? undefined),
 };
 
 /** "PC-2026-07 · Status projektu": the label `metricLabel()` writes. */

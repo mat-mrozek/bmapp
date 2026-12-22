@@ -7,6 +7,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type InitialEntry, Link, Route, Routes } from 'react-router';
 import { BoardPage } from './BoardPage';
+import { RecordingPage } from './recording/RecordingPage';
 import { defaultMeeting } from './meetingShown';
 import { renderWithLanguage } from '../../test/render';
 import { AddressProbe } from '../../test/AddressProbe';
@@ -73,6 +74,7 @@ async function renderBoard(
     <>
       <Routes>
         <Route path="/teams/:teamId" element={<BoardPage />} />
+        <Route path="/teams/:teamId/recording" element={<RecordingPage />} />
         <Route path="*" element={null} />
       </Routes>
       <AddressProbe />
@@ -163,7 +165,7 @@ describe('the board page', () => {
       'href',
       `/teams/${TEAM_ID}/metrics`,
     );
-    expect(screen.queryByRole('button', { name: en.board.record })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: en.board.record })).not.toBeInTheDocument();
   });
 
   it('does not offer the settings link in that message to a member', async () => {
@@ -269,7 +271,7 @@ describe('the board page', () => {
       `/teams/${TEAM_ID}/meetings`,
     );
     expect(await screen.findByText('Builds are flaky')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: en.board.record })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: en.board.record })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: en.teamHeader.present })).not.toBeInTheDocument();
   });
 
@@ -377,34 +379,6 @@ describe("the board's meeting navigator", () => {
       expect(screen.getByTestId('meeting-state')).toHaveTextContent(/^Held, read-only · /),
     );
   });
-
-  it('follows a recorded value without a reload', async () => {
-    const counted = (recorded: number, entry: BoardMetric) =>
-      board('2026-10-14', {
-        metrics: [entry],
-        completeness: { recorded, total: 14, missing: [], owing: 0 },
-      });
-    fixtures.boards[COMING] = counted(12, ragTile({ rag: null, comment: null }));
-    fixtures.write = () => {
-      fixtures.boards[COMING] = counted(13, ragTile({ rag: 'green', comment: null }));
-      return jsonResponse({});
-    };
-    const user = userEvent.setup();
-    await renderBoard('en', { email: MEMBER }, `/teams/${TEAM_ID}?mode=record`);
-    await waitFor(() =>
-      expect(screen.getByTestId('meeting-state')).toHaveTextContent('12 of 14 values in'),
-    );
-
-    await user.selectOptions(
-      await screen.findByRole('combobox', { name: 'RAG status: Health' }),
-      'Green',
-    );
-    await user.tab();
-
-    await waitFor(() =>
-      expect(screen.getByTestId('meeting-state')).toHaveTextContent('13 of 14 values in'),
-    );
-  });
 });
 
 describe("the team's header and tabs", () => {
@@ -420,27 +394,26 @@ describe("the team's header and tabs", () => {
     const user = userEvent.setup();
     await renderBoard();
 
-    const record = await screen.findByRole('button', { name: en.board.record });
+    const record = await screen.findByRole('link', { name: en.board.record });
     // One filled button on the page, and it is this one.
     expect([...document.querySelectorAll('.MuiButton-contained')]).toEqual([record]);
     await user.click(record);
 
     expect(
-      await screen.findByRole('region', { name: /Values at the meeting on/ }),
+      await screen.findByRole('heading', { level: 1, name: /^Values for the meeting on/ }),
     ).toBeInTheDocument();
-    expect(address().get('mode')).toBe('record');
     expect(address().get('meeting')).toBe(COMING);
   });
 
   it('A frozen meeting offers a list', async () => {
     const frozen = `/teams/${TEAM_ID}?meeting=m-2026-09-30`;
     await renderBoard('en', { email: MEMBER }, frozen);
-    expect(await screen.findByRole('button', { name: en.board.list })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: en.board.list })).toBeInTheDocument();
     expect(document.querySelector('.MuiButton-contained')).toBeNull();
     cleanup();
 
     await renderBoard('en', { email: ADMIN, isAdmin: true }, frozen);
-    expect(await screen.findByRole('button', { name: en.board.correct })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: en.board.correct })).toBeInTheDocument();
     expect(document.querySelector('.MuiButton-contained')).toBeNull();
   });
 
@@ -783,48 +756,7 @@ describe("a tile opens the metric's detail", () => {
   });
 });
 
-describe('the recording view has its own address', () => {
-  const view = () => screen.findByRole('region', { name: /Values at the meeting on/ });
-  const queryView = () => screen.queryByRole('region', { name: /Values at the meeting on/ });
-
-  it('The recording view survives a reload', async () => {
-    const user = userEvent.setup();
-    await renderBoard('en', { email: MEMBER }, `/teams/${TEAM_ID}?meeting=m-2026-10-07`);
-    await user.click(await screen.findByRole('button', { name: en.board.record }));
-    const reloaded = `/teams/${TEAM_ID}?${address().toString()}`;
-    cleanup();
-
-    await renderBoard('en', { email: MEMBER }, reloaded);
-
-    expect(await view()).toBeInTheDocument();
-    expect(meetingShown()).toBe('m-2026-10-07');
-    expect(screen.getByRole('button', { name: en.board.showTiles })).toBeInTheDocument();
-  });
-
-  it('Closing the recording view updates the address', async () => {
-    const user = userEvent.setup();
-    await renderBoard('en', { email: MEMBER }, `/teams/${TEAM_ID}?meeting=${COMING}&mode=record`);
-    await view();
-
-    await user.click(screen.getByRole('button', { name: en.board.showTiles }));
-
-    await waitFor(() => expect(address().get('mode')).toBeNull());
-    expect(address().get('meeting')).toBe(COMING);
-    expect(queryView()).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: en.board.record })).toBeInTheDocument();
-  });
-
-  it('keeps the recording view open when moving between meetings', async () => {
-    const user = userEvent.setup();
-    await renderBoard('en', { email: MEMBER }, `/teams/${TEAM_ID}?meeting=${COMING}&mode=record`);
-    await view();
-
-    await user.click(screen.getByRole('button', { name: en.board.previousMeeting }));
-
-    expect(address().get('meeting')).toBe('m-2026-10-07');
-    expect(address().get('mode')).toBe('record');
-  });
-
+describe("the board's earlier recording addresses", () => {
   it('ignores a recording mode asked of another view', async () => {
     await renderBoard('en', { email: MEMBER }, `/teams/${TEAM_ID}?view=archived&mode=record`);
 
@@ -832,18 +764,6 @@ describe('the recording view has its own address', () => {
       'aria-selected',
       'true',
     );
-    expect(queryView()).not.toBeInTheDocument();
-  });
-
-  it('leaves the problems and tasks out while the values are listed', async () => {
-    const user = userEvent.setup();
-    await renderBoard();
-    expect(await screen.findByRole('complementary', { name: en.items.listsLabel })).toBeVisible();
-
-    await user.click(await screen.findByRole('button', { name: en.board.record }));
-
-    await view();
-    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
   });
 });
 
@@ -929,15 +849,19 @@ describe('names can be hidden across the board', () => {
     await user.click(hideNames());
     expect(namesShown()).toEqual([]);
 
-    // To the metrics: the readiness panel, the tile without a value, the recording list, the problem.
+    // To the metrics: the tile without a value and the problem.
     await user.click(tab(/^Board$/));
-    await user.click(await screen.findByRole('button', { name: /^5 people have not/ }));
     await screen.findByText('Builds are flaky');
     expect(hideNames()).toBeChecked();
     expect(namesShown()).toEqual([]);
-    await user.click(screen.getByRole('button', { name: en.board.record }));
-    await screen.findByText(new RegExp(en.recording.missing));
+    await user.click(screen.getByRole('link', { name: en.board.record }));
+    // The recording view: the readiness panel and the metrics' owners; and back.
+    await screen.findByRole('heading', { name: '5 people still owe data' });
+    expect(hideNames()).toBeChecked();
     expect(namesShown()).toEqual([]);
+    await user.click(screen.getByRole('link', { name: 'Platform' }));
+    await screen.findByText('Builds are flaky');
+    expect(hideNames()).toBeChecked();
 
     // The archive, and back to the pulse check.
     await user.click(tab(/^Archive/));
@@ -956,19 +880,13 @@ describe('names can be hidden across the board', () => {
   });
 
   it('The readiness panel and the item lists name no one', async () => {
+    // The panel's half is in recording/ReadinessStrip.test.tsx.
     const user = userEvent.setup();
     await renderBoard();
-    await user.click(await screen.findByRole('button', { name: /^5 people have not/ }));
-    await screen.findByText('Hania');
-    expect(screen.getByRole('button', { name: en.readiness.copy })).toBeInTheDocument();
+    await screen.findByText('Builds are flaky');
 
     await user.click(hideNames());
 
-    expect(
-      screen.getByRole('button', { name: '5 people have not handed in their data yet' }),
-    ).toBeInTheDocument();
-    expect(screen.getByText('4 members have not answered')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: en.readiness.copy })).toBeNull();
     expect(screen.getByText('Builds are flaky')).toBeInTheDocument();
     expect(namesShown()).toEqual([]);
   });

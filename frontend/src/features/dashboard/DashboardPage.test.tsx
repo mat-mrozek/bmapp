@@ -273,7 +273,7 @@ describe("the viewer's tasks", () => {
     expect(value).toHaveTextContent('Wpisz status RAG');
     expect(value).toHaveTextContent('PC-2026-07 · Status projektu · jesteś właścicielem');
     await userEvent.click(within(value!).getByRole('link', { name: 'Wpisz wynik' }));
-    expect(address()).toHaveTextContent('/teams/zpc?meeting=meeting-21&mode=record');
+    expect(address()).toHaveTextContent('/teams/zpc/recording?meeting=meeting-21');
     expect(navigatedState()).toMatchObject(FROM_DASHBOARD);
   });
 
@@ -309,7 +309,7 @@ describe("the viewer's tasks", () => {
     );
     expect(within(values!).getByRole('link', { name: 'Wpisz wyniki' })).toHaveAttribute(
       'href',
-      '/teams/zpc?meeting=meeting-21&mode=record',
+      '/teams/zpc/recording?meeting=meeting-21',
     );
   });
 
@@ -365,7 +365,7 @@ describe('the nearest meeting', () => {
 
     await userEvent.click(within(rows()[0]!).getByRole('link', { name: en.upcoming.readiness }));
 
-    expect(address()).toHaveTextContent('/teams/zpc?meeting=meeting-21#readiness');
+    expect(address()).toHaveTextContent('/teams/zpc/recording?meeting=meeting-21');
   });
 
   it('Every member is offered it', async () => {

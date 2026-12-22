@@ -239,7 +239,7 @@ describe("a project's page", () => {
     // A member records on the board; no configuration control.
     expect(
       screen.getByRole('link', { name: en.projectsAndProducts.detail.recordValues }),
-    ).toHaveAttribute('href', `/teams/${TEAM_ID}?mode=record`);
+    ).toHaveAttribute('href', `/teams/${TEAM_ID}/recording`);
     expect(
       screen.queryByRole('button', { name: en.projectsAndProducts.detail.addMetric }),
     ).not.toBeInTheDocument();

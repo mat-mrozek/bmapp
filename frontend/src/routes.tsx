@@ -5,6 +5,7 @@ import { AuthCallbackPage } from './features/auth/AuthCallbackPage';
 import { SignedOutPanel } from './features/auth/SignedOutPanel';
 import { BoardPage } from './features/board/BoardPage';
 import { PresentationPage } from './features/board/PresentationPage';
+import { RecordingPage } from './features/board/recording/RecordingPage';
 import { CALLBACK_PATH } from './features/auth/config';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { TeamMeetingsPage } from './features/meetings/TeamMeetingsPage';
@@ -64,6 +65,7 @@ export function AppRoutes({ completeSignIn }: { completeSignIn: () => Promise<bo
           <Route path="teams" element={<TeamsPage />} />
           {/* A team's own address is its board. */}
           <Route path="teams/:teamId" element={<BoardPage />} />
+          <Route path="teams/:teamId/recording" element={<RecordingPage />} />
           <Route path="teams/:teamId/members" element={<TeamMembersPage />} />
           <Route path="teams/:teamId/meetings" element={<TeamMeetingsPage />} />
           <Route path="teams/:teamId/metrics" element={<MetricSettingsPage />} />
