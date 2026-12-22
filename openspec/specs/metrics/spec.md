@@ -651,12 +651,12 @@ The last step SHALL ask for the name, the group, the owner and hiding, and, when
 
 ### Requirement: A metric shows its source
 
-The board SHALL show, in the bottom-right corner of each metric's tile, and the settings page in the bottom-right corner of each metric's frame, an icon for the metric's source: a project, a product, a derivation (Σ) or a custom metric. The icon SHALL name the source in words to assistive technology and in a tooltip, with the project's code or the product's name when it has one.
+The settings page SHALL show, in the bottom-right corner of each metric's frame, an icon for the metric's source: a project, a product, a derivation (Σ) or a custom metric. The icon SHALL name the source in words to assistive technology and in a tooltip, with the project's code or the product's name when it has one. On the board, a project's or product's metric SHALL be named after its project's code or its product's name.
 
 #### Scenario: A project's metric on the board
 
 - **WHEN** the board shows the shown metric "Budget consumed" of the project "PRJ-042"
-- **THEN** its tile carries the project icon in its bottom-right corner, named "Project PRJ-042"
+- **THEN** its tile is named "PRJ-042 · Budget consumed", with the code in the code typeface
 
 #### Scenario: A derived metric on the settings page
 
@@ -666,7 +666,7 @@ The board SHALL show, in the bottom-right corner of each metric's tile, and the 
 #### Scenario: A custom metric
 
 - **WHEN** a board's metric belongs to no project or product and has no derivation
-- **THEN** its tile and its settings frame carry the custom icon, named "Custom"
+- **THEN** its settings frame carries the custom icon, named "Custom"
 
 #### Scenario: The icon follows a derivation set later
 

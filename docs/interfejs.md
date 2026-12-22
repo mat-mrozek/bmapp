@@ -128,6 +128,67 @@ Cały wiersz prowadzi do tablicy zespołu. Z lewej ikona `groups`, nazwa `ui/lab
 
 Ładowanie: paski od razu, w treści szkielety kart (`skeleton`) w układzie strony. Błąd: `alert` error z „Spróbuj ponownie”. Pusto: zdanie `body/compact` `text/secondary` w karcie sekcji („Brak nadchodzących spotkań”, „Nic nie jest do Ciebie przypisane”); użytkownik bez zespołu: karta z linkiem do listy zespołów.
 
+## Wzorce (Tablica, etap 4)
+
+Przyjęte 22.12.2026 ([PR #8](https://github.com/mat-mrozek/bmapp/pull/8)). Liczby zmierzone w aplikacji przy 1440 × 900. Kod: `frontend/src/features/board/` i komponenty lokalne w `frontend/src/ds/local/` (odstępstwa O-01, O-02, O-10). Ramki: Tablica Light 23:606, Dark 34:1457.
+
+Wzorców trybu prezentacji tu nie ma: tryb będzie przeprojektowany (runda F2 w Figmie, krok K5 w kodzie). Do tego czasu obowiązują jego ramki, a nie norma.
+
+### Układ Tablicy
+
+| Co | Wartość |
+| --- | --- |
+| Nagłówek zespołu | nazwa `headings/h1`, pod nią „Lider: … · 4 osoby · spotkania w …” `body/medium` `text/secondary`; po prawej „Tryb prezentacji” (outlined), „Wpisz wyniki” (filled), „Więcej” |
+| Nagłówek → zakładki → pasek spotkania | odstęp 16 (`spacing/4`) |
+| Kolumny | wskaźniki 912 (reszta szerokości) + problemy i zadania 440, odstęp 24 |
+| Grupa wskaźników | tytuł `headings/h4`, 8 do kafli, 24 do następnej grupy |
+
+### Pasek spotkania
+
+| Element | Wartość |
+| --- | --- |
+| Wybór spotkania | poprzednie ‹ i następne › (`button` dark outlined, bez etykiety, 40), między nimi przycisk dark outlined 40 „Spotkanie niedz. 20.12.2026, 09:30” z `expand_more`, który otwiera listę spotkań od najnowszego; odstęp 8 |
+| Stan spotkania | jedno zdanie `ui/caption` `text/secondary`: „Zakończone · wpisano 6 z 7 wyników · Pulse Check 4 z 4” |
+| Z prawej | przełącznik „Ukryj nazwiska”; ukrywa też lidera w nagłówku i nie jest zapamiętywany |
+
+### Podsumowanie statusów z filtrem
+
+| Element | Wartość |
+| --- | --- |
+| Liczniki | `chip` soft medium 32, ikona i słowa („2 Żółte”), kolejność od najgorszego: czerwone, żółte, zielone, bez wyniku, bez progu; status bez wskaźników nie ma chipa; odstęp 8 |
+| Filtr | `toggleButtonGroup` medium 40, `tone=onPage`: „Wszystkie · 7” i „Wymaga uwagi · 2” (czerwone i żółte); po wejściu zawsze „Wszystkie” |
+| Położenie | jeden rząd 40, liczniki z lewej, filtr z prawej, 24 od sąsiednich bloków |
+
+Liczniki nie są klikalne. Liczą zawsze wszystkie kafle, także przy włączonym filtrze.
+
+### Kafel wskaźnika (`metricCardContent`)
+
+| Element | Wartość |
+| --- | --- |
+| Karta | `card` z obrysem, promień `radius/card` 12, padding 16, cała klikalna, otwiera szczegóły wskaźnika |
+| Rozmiar | co najmniej 280 szerokości, kafle dzielą rząd po równo (3 × 293 przy 1440), odstęp 16; kafle w rzędzie mają równą wysokość |
+| Nazwa i status | nazwa `body/mediumStrong` 16 `text/primary`, zawija się; po prawej chip statusu small 24 z ikoną i słowem; status nadany ręcznie ma dopisek w chipie |
+| Wartość | `headings/display` 32, obok jednostka `body/large` `text/secondary`, odstęp 4; przy wskaźniku RAG słowo zamiast liczby; bez wyniku „—” |
+| Cel | `ui/caption` 12 `text/secondary`: „Cel ≥ 99,50 % · „komentarz””; bez progu „Brak progu” |
+| Zmiana | jedna, od poprzedniego spotkania: ikona 16 i `ui/caption`; strzałka bez koloru, bo status niesie chip; dla wskaźnika w % różnica w „pp”; bez wyniku „Wpisuje: imię i nazwisko” |
+| Miniwykres | 40 wysokości, na dole kafla; punkt w kolorze statusu tylko przy ostatniej wartości |
+| Odstępy | między elementami kafla 12, między celem a zmianą 4 |
+
+### Wiersz problemu i zadania
+
+| Element | Wartość |
+| --- | --- |
+| Lista | `listItem` small w `paper` z paddingiem pionowym 16; nagłówek sekcji z licznikiem „3 aktywne”, chipem „Tylko moje” i „Dodaj” (ghost small) |
+| Wysokość | 56 przy nazwie w jednej linii, 64 przy dwóch, 88 gdy chip nie mieści się obok nazwy i schodzi pod nią; padding poziomy 16; separator wcięty 16 |
+| Nazwa | `body/compact` 14 `text/primary`, zawija się; obok chipy small „Nowy” (info, zgłoszone na tym spotkaniu) i „Po terminie” (error) |
+| Opis | jedna linia `text/secondary`, ucinana: osoba · termin · problem źródłowy · wskaźnik |
+| Z prawej | chip etapu `pdcaStage` small (tylko do odczytu) i „Więcej” 32 |
+| Zachowanie | klik w wiersz otwiera edycję; etap zmienia się z menu „Więcej”; „Act” pyta o potwierdzenie, bo zamyka pozycję na stałe; bez „Cofnij” |
+
+### Linia gotowości (zwijana)
+
+Na Tablicy do kroku K3; potem przechodzi do „Wpisz wyniki” (`redesign-recording-view`). Karta `paper` pod paskiem spotkania, tylko przy spotkaniu, które jeszcze przyjmuje wyniki. Zwinięta: 48 wysokości, padding poziomy 16, ikona `pending_actions` 20, `body/compactStrong` „4 osoby jeszcze nie przekazały danych”, `expand_more` na końcu. Rozwinięta: dwie kolumny z nagłówkami `ui/labelMedium` (brakujące wyniki z właścicielem, brakujące odpowiedzi Pulse Check) i „Kopiuj adresy” outlined small. Gdy wszystko jest: jedna linia z ikoną `check_circle`, bez karty i bez rozwijania.
+
 ## Zasady
 
 - Jedna akcja filled na ekranie. Reszta outlined albo ghost; rzadkie akcje w menu „Więcej”.

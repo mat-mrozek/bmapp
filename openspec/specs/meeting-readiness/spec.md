@@ -49,12 +49,12 @@ The system SHALL return, with a meeting's board and to every viewer who may read
 
 ### Requirement: The readiness panel
 
-The system SHALL show, on a team's board, a readiness panel for the meeting shown when that meeting still takes values and is dated today or later. It SHALL be shown collapsed, its heading alone, unless the board was opened from the panel's own address; the viewer SHALL be able to expand and collapse it. Expanded, it SHALL list the metrics still without a recorded value, each with its owner's display name or "no owner", and the members who have not answered the pulse check by display name, and state how many people owe data. Its text SHALL be in the active language.
+The system SHALL show, on a team's board, a readiness panel for the meeting shown when that meeting still takes values and is dated today or later. It SHALL be shown collapsed, as one line saying how many people still owe data or that nothing is missing, unless the board was opened from the panel's own address; the viewer SHALL be able to expand and collapse it. Expanded, it SHALL list the metrics still without a recorded value, each with its owner's display name or "no owner", and the members who have not answered the pulse check by display name. Its text SHALL be in the active language.
 
 #### Scenario: The panel is collapsed by default
 
-- **WHEN** a member opens the board of the coming meeting from an address that does not name the readiness panel
-- **THEN** the readiness panel shows only its heading, and expanding it shows what is missing
+- **WHEN** a member opens the board of the coming meeting, for which four people owe data, from an address that does not name the readiness panel
+- **THEN** the readiness panel shows only that four people have not handed in their data, and expanding it shows what is missing
 
 #### Scenario: The panel lists what is missing
 
@@ -63,7 +63,7 @@ The system SHALL show, on a team's board, a readiness panel for the meeting show
 
 #### Scenario: A complete meeting says so
 
-- **WHEN** the panel is expanded on the board of a coming meeting at which nothing is missing
+- **WHEN** the board of a coming meeting at which nothing is missing is displayed
 - **THEN** the panel says that every metric is recorded and everyone has answered, and offers no addresses to copy
 
 #### Scenario: A past meeting has no panel
