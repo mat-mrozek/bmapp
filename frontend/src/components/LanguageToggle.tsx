@@ -10,6 +10,7 @@ import {
   type Language,
 } from '../i18n/languages';
 import { PolishFlag, UnionFlag } from './flags';
+import { MENU_ICON_SLOT } from './menuIconSlot';
 
 const FLAG = { en: UnionFlag, pl: PolishFlag } as const;
 const SWITCH_TO = { en: 'language.switchToEn', pl: 'language.switchToPl' } as const;
@@ -42,7 +43,7 @@ export function LanguageToggle({ onSwitched }: { onSwitched?: () => void }) {
       aria-label={t(SWITCH_TO[next])}
       title={t(CURRENT[active])}
     >
-      <ListItemIcon>
+      <ListItemIcon sx={MENU_ICON_SLOT}>
         <Flag data-flag={next} />
       </ListItemIcon>
       {/* Marked with its own language, so a reader that does voice the caption
