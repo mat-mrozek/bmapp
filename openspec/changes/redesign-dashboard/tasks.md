@@ -3,7 +3,7 @@
 ## 1. Summary (backend)
 
 - [x] 1.1 Per team `members` and `items` (`not_started`, `in_progress`, `overdue`, `closed`) in `app/services/dashboard.py` and the schema, replacing `funnel`; verified by `test_my_teams_on_the_dashboard.py` ("The problems and tasks are counted per team") and an overdue test held equal to `is_overdue`
-- [x] 1.2 Per opened meeting `own_metrics` (`id`, `name`, `parent`, `value_domain`, `recorded`) from `active_placement()` and `has_value()`; verified by "The viewer's own metrics are returned per meeting"
+- [x] 1.2 Per opened meeting `own_metrics` (`id`, `name`, `project_code`, `product_name`, `value_domain`, `recorded`) from `active_placement()` and `has_value()`; verified by "The viewer's own metrics are returned per meeting"
 - [x] 1.3 Declarations: goals as short forms with `year`, no `strategy`, no value `icon`; verified by the declarations and language-neutral tests
 - [x] 1.4 Backend gates green: `uv run pytest`, ruff, ruff format, mypy; coverage not lower
 
@@ -29,6 +29,9 @@
 - [x] 4.2 Seed: project PC-2026-07 with its RAG metric owned by the leader, a product metric, seven metrics, two values in
 - [x] 4.3 `npm run screenshots`: dashboard basic, everything done, meeting day, several meetings, declarations window, Teams menu, loading, failure, no team, no meeting; every other page; light and dark
 - [x] 4.4 Compare the screenshots with `docs/ui/figma/` and the numbers of `docs/interfejs.md`; write the differences and their reasons in the PR
+
+- [x] 4.5 Project codes in the code typeface (`project_code`, `product_name` in the summary); unit test "A project code is set in the code typeface"
+- [x] 4.6 Scrim that dims in Dark (O-09): `--bmapp-scrim`, `MuiBackdrop` override; e2e "The page is dimmed in either theme"
 
 ## 5. Gates
 

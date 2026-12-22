@@ -30,3 +30,14 @@ The system SHALL present a control that only leads to another page as a link, in
 
 - **WHEN** a dashboard meeting row offers "Record value", "Start meeting" or "Check readiness"
 - **THEN** each is announced as a link and drawn as the button the design shows
+
+## ADDED Requirements
+
+### Requirement: An open dialog dims the page
+
+The system SHALL dim the page behind an open modal dialog in both themes: the backdrop SHALL be darker than the page it covers, so that the dialog stands out from the page in the dark theme as it does in the light one.
+
+#### Scenario: The page is dimmed in either theme
+
+- **WHEN** a dialog is open in the light theme or in the dark theme
+- **THEN** the page behind it, seen through the backdrop, is darker than the page itself

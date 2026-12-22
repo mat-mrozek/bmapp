@@ -37,7 +37,7 @@ See proposal.md for why. What shapes the approach:
 
 `GET /dashboard` gains, per team, `members` and `items` (`not_started`, `in_progress`, `overdue`,
 `closed`), and per opened meeting `own_metrics`: the active metrics the viewer owns there, each with
-`id`, `name`, `parent` (project code or product name, the part `metricLabel()` puts in front),
+`id`, `name`, `project_code`, `product_name` (the part `metricLabel()` puts in front),
 `value_domain` and `recorded`. A proposed meeting has none. `funnel`, `strategy` and the value `icon`
 are removed, and a goal group carries its `year` instead of a horizon text.
 
@@ -168,14 +168,28 @@ stage, or that the item was closed. Choosing "Act" first asks for confirmation i
 board's own words: closing archives the item for good. No undo: the board's undo belongs to its own
 list, and the confirmation stands in for it.
 
+### 13. Identifiers in the code typeface; a scrim that dims in Dark (22.12.2026)
+
+- A project's code (`PC-2026-07`) is an identifier and is set in JetBrains Mono, as the appearance
+  requirement on typefaces asks and as `docs/interfejs.md` says; the Figma frames had it in Plus
+  Jakarta Sans and the owner chose the requirement. The summary therefore sends the project's code
+  and the product's name apart (`project_code`, `product_name`) instead of one `parent` string: a
+  product's name is a name, not code. The response is unreleased, so the field is replaced, not
+  renamed.
+- The design system's scrim is `dark/opacity/36`, and its dark theme turns the `dark` role light,
+  so in Dark the backdrop lit the page. The owner asked for dimming in both themes, in the app and
+  in the design system. Until the package carries it, `--bmapp-scrim` (deviation O-09) keeps the
+  light value and dims with `navy/900` at `opacity/56` in Dark; a new requirement, "An open dialog
+  dims the page", and its e2e test hold it, and fail on 0.14.0's scrim.
+
 ## Risks / Trade-offs
 
 - **[Every page requests the summary]** → One indexed request of fixed statement count; shared with
   the dashboard and cached by TanStack Query. Revisit if the summary grows.
 - **[CssBaseline restyles pages not yet moved]** → Their screenshots are taken in this change and
   compared before merging; a difference is fixed in that page's CSS Module or recorded.
-- **[Dark frames in Figma DS: scrim and shadows glow]** → The declarations window has a scrim in
-  Dark. It is shown on a screenshot and raised with the owner; the code follows the package.
+- **[Dark frames in Figma DS: scrim and shadows glow]** → The scrim is overridden (decision 13);
+  the shadows still follow the package until the owner decides.
 - **[Derived screenshot states could drift from the server]** → Derived summaries are typed; the
   behaviour of each state is also asserted against the real server in e2e.
 
