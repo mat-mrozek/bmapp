@@ -19,18 +19,3 @@
 [data-ds-theme='dark'] {
   --bmapp-declarations-label: #e8b04a;
 }
-
-/* ds-odstepstwa: O-09 - the scrim under a dialog or menu. The light theme
-   keeps the design system's dark/opacity/36; the dark one dims with the
-   darkest navy, as the design system's "dark" role is light there. */
-:root {
-  --bmapp-scrim: var(--ds-dark-opacity-36);
-}
-
-[data-ds-theme='dark'] {
-  --bmapp-scrim: color-mix(
-    in srgb,
-    var(--ds-primitive-navy-900) calc(var(--ds-opacity-56) * 100%),
-    transparent
-  );
-}

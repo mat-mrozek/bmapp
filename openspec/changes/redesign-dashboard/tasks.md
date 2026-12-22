@@ -31,7 +31,7 @@
 - [x] 4.4 Compare the screenshots with `docs/ui/figma/` and the numbers of `docs/interfejs.md`; write the differences and their reasons in the PR
 
 - [x] 4.5 Project codes in the code typeface (`project_code`, `product_name` in the summary); unit test "A project code is set in the code typeface"
-- [x] 4.6 Scrim that dims in Dark (O-09): `--bmapp-scrim`, `MuiBackdrop` override; e2e "The page is dimmed in either theme"
+- [x] 4.6 Scrim that dims in Dark: psei-ds 0.14.1 in `frontend/vendor/psei-ds/` (O-09 closed); e2e "The page is dimmed in either theme"
 
 ## 5. Gates
 

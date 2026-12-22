@@ -176,11 +176,12 @@ list, and the confirmation stands in for it.
   and the product's name apart (`project_code`, `product_name`) instead of one `parent` string: a
   product's name is a name, not code. The response is unreleased, so the field is replaced, not
   renamed.
-- The design system's scrim is `dark/opacity/36`, and its dark theme turns the `dark` role light,
-  so in Dark the backdrop lit the page. The owner asked for dimming in both themes, in the app and
-  in the design system. Until the package carries it, `--bmapp-scrim` (deviation O-09) keeps the
-  light value and dims with `navy/900` at `opacity/56` in Dark; a new requirement, "An open dialog
-  dims the page", and its e2e test hold it, and fail on 0.14.0's scrim.
+- The design system's scrim was `dark/opacity/36`, and its dark theme turns the `dark` role light,
+  so in Dark the backdrop lit the page and shadows glowed. The owner asked for dimming in both
+  themes and dark shadows, in the design system. psei-ds 0.14.1 brings `--ds-scrim` and
+  `--ds-shadow-*` (Light unchanged), and this change takes it; a local override (O-09) stood in for
+  the scrim until the package arrived and is closed. A new requirement, "An open dialog dims the
+  page", and its e2e test hold it, and fail on 0.14.0.
 
 ## Risks / Trade-offs
 
@@ -188,8 +189,7 @@ list, and the confirmation stands in for it.
   the dashboard and cached by TanStack Query. Revisit if the summary grows.
 - **[CssBaseline restyles pages not yet moved]** → Their screenshots are taken in this change and
   compared before merging; a difference is fixed in that page's CSS Module or recorded.
-- **[Dark frames in Figma DS: scrim and shadows glow]** → The scrim is overridden (decision 13);
-  the shadows still follow the package until the owner decides.
+- **[Dark frames in Figma DS: scrim and shadows glow]** → Fixed in psei-ds 0.14.1 (decision 13).
 - **[Derived screenshot states could drift from the server]** → Derived summaries are typed; the
   behaviour of each state is also asserted against the real server in e2e.
 

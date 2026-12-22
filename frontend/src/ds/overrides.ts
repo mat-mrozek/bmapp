@@ -33,13 +33,4 @@ export const dsOverrides: Components<Omit<Theme, 'components'>> = {
       },
     },
   },
-  MuiBackdrop: {
-    styleOverrides: {
-      // ds-odstepstwa: O-09 - the design system dims with dark/opacity/36, and
-      // its dark theme turns the "dark" role light, so in Dark the scrim lit the
-      // page instead of dimming it. --bmapp-scrim keeps the light theme's value
-      // and dims in Dark too.
-      root: { '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'var(--bmapp-scrim)' } },
-    },
-  },
 };
