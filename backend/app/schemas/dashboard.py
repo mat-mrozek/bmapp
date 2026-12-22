@@ -118,9 +118,11 @@ class OwnMetric(BaseModel):
 
     id: uuid.UUID
     name: str
-    #: The project's code or the product's name the metric belongs to, if any:
-    #: the part the interface puts before the name.
-    parent: str | None
+    #: The code of the project the metric belongs to, if any: an identifier,
+    #: which the interface sets in the code typeface before the name.
+    project_code: str | None
+    #: The name of the product the metric belongs to, if any.
+    product_name: str | None
     value_domain: ValueDomain
     #: Whether it has a value at the meeting.
     recorded: bool

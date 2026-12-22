@@ -110,7 +110,8 @@ const STATES: Record<string, (summary: DashboardSummary) => DashboardSummary> = 
         (name, index) => ({
           id: `metric-zdr-${index}`,
           name,
-          parent: null,
+          project_code: null,
+          product_name: null,
           value_domain: 'number' as const,
           recorded: false,
         }),

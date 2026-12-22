@@ -277,6 +277,18 @@ describe("the viewer's tasks", () => {
     expect(navigatedState()).toMatchObject(FROM_DASHBOARD);
   });
 
+  // Requirement "Text is set in the design system's typefaces" (appearance):
+  // a project's code is an identifier; a product's name is not.
+  it('A project code is set in the code typeface', async () => {
+    await renderDashboard('pl');
+
+    const [value] = within(tasks(pl)).getAllByRole('listitem');
+    const code = within(value!).getByText('PC-2026-07');
+    expect(code).toHaveAttribute('data-identifier');
+    expect(code).toHaveStyle({ fontFamily: 'var(--ds-fontFamilyCode)' });
+    expect(within(value!).getByText(/Status projektu/)).not.toHaveAttribute('data-identifier');
+  });
+
   it('Several missing values are one task', async () => {
     const owned = ['Czas generowania raportów', 'Kompletność danych', 'Liczba incydentów'].map(
       (name, index) => ({

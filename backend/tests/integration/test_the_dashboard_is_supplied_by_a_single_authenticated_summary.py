@@ -89,10 +89,11 @@ def test_the_viewers_own_metrics_are_returned_per_meeting(
     opened, proposed = meetings
     assert opened["meeting_id"] == meeting["id"]
     assert sorted(
-        (m["name"], m["parent"], m["value_domain"], m["recorded"]) for m in opened["own_metrics"]
+        (m["name"], m["project_code"], m["product_name"], m["value_domain"], m["recorded"])
+        for m in opened["own_metrics"]
     ) == [
-        ("Lead time", None, "number", True),
-        ("Status projektu", "PC-2026-07", "rag", False),
+        ("Lead time", None, None, "number", True),
+        ("Status projektu", "PC-2026-07", None, "rag", False),
     ]
     assert {m["id"] for m in opened["own_metrics"]} == {lead_time["id"], status["id"]}
     assert proposed["meeting_id"] is None

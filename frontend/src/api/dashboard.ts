@@ -86,8 +86,10 @@ export interface DashboardTeam {
 export interface OwnMetric {
   id: string;
   name: string;
-  /** The project's code or the product's name, which `metricLabel()` puts first. */
-  parent: string | null;
+  /** The code of the project it belongs to: an identifier, set in the code typeface. */
+  project_code: string | null;
+  /** The name of the product it belongs to. */
+  product_name: string | null;
   value_domain: ValueDomain;
   /** Whether it has a value at the meeting. */
   recorded: boolean;

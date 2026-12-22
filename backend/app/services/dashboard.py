@@ -382,7 +382,8 @@ class _Owned:
     team_id: uuid.UUID
     id: uuid.UUID
     name: str
-    parent: str | None
+    project_code: str | None
+    product_name: str | None
     value_domain: ValueDomain
 
 
@@ -399,7 +400,8 @@ def _owned(session: Session, email: str, team_ids: Sequence[uuid.UUID]) -> list[
             Placement.team_id,
             Metric.id,
             Metric.name,
-            func.coalesce(project.code, product.name).label("parent"),
+            project.code.label("project_code"),
+            product.name.label("product_name"),
             Metric.value_domain,
         )
         .join(Metric, Metric.id == Placement.metric_id)
@@ -540,7 +542,8 @@ def _teams_and_meetings(
                         OwnMetric(
                             id=metric.id,
                             name=metric.name,
-                            parent=metric.parent,
+                            project_code=metric.project_code,
+                            product_name=metric.product_name,
                             value_domain=metric.value_domain,
                             recorded=(meeting.id, metric.id) in valued,
                         )

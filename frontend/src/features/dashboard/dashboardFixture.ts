@@ -28,7 +28,8 @@ export const VIEWER = 'adam.walek@example.com';
 export const AVAILABILITY: OwnMetric = {
   id: 'metric-availability',
   name: 'Dostępność systemu',
-  parent: null,
+  project_code: null,
+  product_name: null,
   value_domain: 'number',
   recorded: true,
 };
@@ -36,7 +37,8 @@ export const AVAILABILITY: OwnMetric = {
 export const PROJECT_STATUS: OwnMetric = {
   id: 'metric-project-status',
   name: 'Status projektu',
-  parent: 'PC-2026-07',
+  project_code: 'PC-2026-07',
+  product_name: null,
   value_domain: 'rag',
   recorded: false,
 };

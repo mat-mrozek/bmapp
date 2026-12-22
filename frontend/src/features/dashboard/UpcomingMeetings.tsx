@@ -53,12 +53,30 @@ const ADDRESS = {
   readiness: (meeting: DashboardMeeting) => `${board(meeting)}#readiness`,
 };
 
+/** "PC-2026-07 · Status projektu": the label `metricLabel()` writes. */
+const label = (metric: OwnMetric) => {
+  const parent = metric.project_code ?? metric.product_name;
+  return parent ? `${parent} · ${metric.name}` : metric.name;
+};
+
 /**
- * "PC-2026-07 · Status projektu": the label `metricLabel()` writes, from the
- * parent the summary already reduced to a string (project code or product name).
+ * `text` with the project code in it set in the code typeface: an identifier,
+ * as the appearance requirement asks. A product's name is a name, not code.
  */
-const label = (metric: OwnMetric) =>
-  metric.parent ? `${metric.parent} · ${metric.name}` : metric.name;
+function withCode(text: string, code: string | null): ReactNode {
+  if (!code) return text;
+  const at = text.indexOf(code);
+  if (at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <Box component="span" data-identifier sx={{ fontFamily: 'var(--ds-fontFamilyCode)' }}>
+        {code}
+      </Box>
+      {text.slice(at + code.length)}
+    </>
+  );
+}
 
 export function UpcomingMeetings({
   meetings,
@@ -277,7 +295,7 @@ function TasksBlock({ row, here }: { row: PlannedMeeting; here: OriginState }) {
       return {
         icon: <EditRoundedIcon />,
         title: task.metric.value_domain === 'rag' ? t('tasks.recordRag') : t('tasks.recordValue'),
-        meta: `${label(task.metric)} · ${t('tasks.owner')}`,
+        meta: withCode(`${label(task.metric)} · ${t('tasks.owner')}`, task.metric.project_code),
         action: t('tasks.recordOne'),
         to: ADDRESS.record(meeting),
       };
@@ -367,7 +385,7 @@ function Done({ meeting }: { meeting: DashboardMeeting }) {
   if (done.metrics.length === 1 && only) {
     parts.push(
       only.value_domain === 'rag'
-        ? t('tasks.doneRag', { name: only.parent ?? only.name })
+        ? t('tasks.doneRag', { name: only.project_code ?? only.product_name ?? only.name })
         : t('tasks.doneValue', { name: label(only) }),
     );
   }
@@ -377,7 +395,7 @@ function Done({ meeting }: { meeting: DashboardMeeting }) {
   return (
     <Alert severity="success">
       <AlertTitle>{t('tasks.doneTitle')}</AlertTitle>
-      {parts.length > 0 && `${parts.join(', ')}.`}
+      {parts.length > 0 && withCode(`${parts.join(', ')}.`, only?.project_code ?? null)}
     </Alert>
   );
 }
