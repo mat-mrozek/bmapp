@@ -41,7 +41,8 @@ Krój Plus Jakarta Sans, wartości identyfikatorów (np. kod projektu `PC-2026-0
 | --- | --- | --- | --- | --- |
 | Wartość na kaflu wskaźnika | `headings/display` | 32 / 140 % | SemiBold | `text/primary` |
 | Tytuł ekranu | `headings/h1` | 24 / 140 % | SemiBold | `text/primary` |
-| Tytuł sekcji nad kartą („Nadchodzące spotkania”, „Problemy”) | `headings/h4` | 16 / 140 % | SemiBold | `text/primary` |
+| Tytuł sekcji nad kartą („Nadchodzące spotkania”, „Problemy”) i nagłówek grupy wskaźników na Tablicy i w trybie prezentacji („Niezawodność”) | `headings/h4` | 16 / 140 % | SemiBold | `text/primary` |
+| Nagłówek grupy wskaźników jako wiersz w tabeli „Wpisz wyniki” | `headings/h5` | 14 / 140 % | SemiBold | `text/primary` |
 | Licznik przy tytule sekcji („2 pozycje”, „3 aktywne”) | `ui/caption` | 12 / 160 % | Regular | `text/secondary` |
 | Podtytuł ekranu, data dzisiejsza | `body/medium` | 16 / 140 % | Regular | `text/secondary` |
 | Nazwa zespołu w wierszu spotkania | `body/mediumStrong` | 16 / 140 % | SemiBold | `text/primary` |
@@ -137,7 +138,3 @@ Cały wiersz prowadzi do tablicy zespołu. Z lewej ikona `groups`, nazwa `ui/lab
 - Link bez podkreślenia; podkreślenie tylko w hover.
 - Ikony: Material Icons Rounded (domyślnie), Outlined (uzupełnienie).
 - Na tle strony kontrolki z osią `tone` mają `tone=onPage`.
-
-## Do ujednolicenia
-
-- **Nagłówki grup wskaźników** mają trzy style: na Tablicy `ui/labelLargeStrong` 14 `text/secondary`, w „Wpisz wyniki” `headings/h5` 14 `text/primary`, w trybie prezentacji `headings/h3` 18. Decyzja przed etapem 4 (Tablica).
