@@ -29,7 +29,7 @@
 
 - [x] 5.1 Backend: pytest, ruff, ruff format, mypy
 - [x] 5.2 Frontend: test, lint, typecheck
-- [ ] 5.3 PR to `main` of the fork, CI green
+- [x] 5.3 PR to `main` of the fork, CI green
 
 ## Workflow follow-up
 
