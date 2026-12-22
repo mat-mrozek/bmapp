@@ -194,7 +194,12 @@ a {
   text-decoration: none;
 }
 
-a:hover {
+/*
+ * Only the links of the pages not moved yet. A MUI button, tab or menu item
+ * that leads somewhere is an <a> too, and this rule outweighed the design
+ * system's one-class colour: a hovered filled button turned black on blue.
+ */
+a:where(:not([class*='Mui'])):hover {
   color: var(--ink);
 }
 

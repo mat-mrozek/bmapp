@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { THEME_ATTRIBUTE } from '../src/theme/themes';
 import { ADMIN_EMAIL, signInAs } from './auth';
-import { apiAs, uniqueSuffix } from './api';
+import { addDays, apiAs, uniqueSuffix } from './api';
 
 const resolved = JSON.parse(
   readFileSync(resolve(process.cwd(), 'vendor/psei-ds/resolved/tokens.desktop.json'), 'utf8'),
@@ -109,3 +109,46 @@ for (const theme of ['light', 'dark'] as const) {
     expect(seen).toBeLessThan(behind);
   });
 }
+
+/*
+ * A MUI button that leads somewhere is an <a>, which the older pages' global
+ * link rule used to recolour under the pointer.
+ */
+test('A button that is a link keeps its colour when hovered', async ({ page, request }) => {
+  const admin = await apiAs(request, ADMIN_EMAIL);
+  const leader = `e2e.hover.${uniqueSuffix()}@example.com`;
+  const team = await admin.registerTeam(`E2E Hover ${uniqueSuffix()}`, leader);
+  await admin.openMeeting(team.id, addDays(new Date().toISOString().slice(0, 10), 2));
+  await signInAs(page, leader);
+  await page.goto('/');
+
+  const links = page.locator('main a.MuiButton-root');
+  await expect(links.first()).toBeVisible();
+  for (const link of await links.all()) {
+    const colour = () => link.evaluate((element) => getComputedStyle(element).color);
+    await page.mouse.move(0, 0);
+    const atRest = await colour();
+    await link.hover();
+    // Past the longest transition, so a colour on its way is not read as kept.
+    await page.waitForTimeout(400);
+    expect(await colour()).toBe(atRest);
+  }
+});
+
+test("The account menu's captions stand clear of their icons", async ({ page }) => {
+  await signInAs(page);
+  await page.goto('/');
+  await page.locator('[aria-controls="account-menu"]').click();
+  await expect(page.getByRole('menu')).toBeVisible();
+
+  const rows = await page.locator('#account-menu .MuiMenuItem-root').evaluateAll((items) =>
+    items.map((item) => ({
+      iconEnd: item.querySelector('svg, img')!.getBoundingClientRect().right,
+      textStart: item.querySelector('.MuiListItemText-root')!.getBoundingClientRect().left,
+    })),
+  );
+  expect(rows.length).toBeGreaterThan(2);
+  for (const row of rows) expect(row.textStart).toBeGreaterThanOrEqual(row.iconEnd);
+  // One line for every caption, whatever stands before it.
+  expect(new Set(rows.map((row) => Math.round(row.textStart))).size).toBe(1);
+});
