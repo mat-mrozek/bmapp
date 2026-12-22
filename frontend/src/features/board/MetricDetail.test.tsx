@@ -27,9 +27,11 @@ import {
   jsonResponse,
   LEADER_NAME,
   ragDefinition,
+  ragTile,
   serveBoard,
   TEAM_ID,
   threshold,
+  tile,
   TREND,
   writesOf,
   type Fixtures,
@@ -198,23 +200,64 @@ describe('the metric detail', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('opens as a modal dialog, above the header in the top layer', async () => {
+  it('opens as a modal dialog', async () => {
     // Scenario: The header does not cover the detail (the layout half is the e2e flow's).
-    const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal');
     const dialog = await renderDetail();
 
-    expect(dialog.tagName).toBe('DIALOG');
-    expect(showModal).toHaveBeenCalledOnce();
-    showModal.mockRestore();
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
   });
 
   it('closes on Escape', async () => {
     const onClose = vi.fn();
-    const dialog = await renderDetail(onClose);
+    await renderDetail(onClose);
 
-    dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    await userEvent.keyboard('{Escape}');
 
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('The detail says what the status is judged by', async () => {
+    const ten = threshold({
+      target_value: '10',
+      green_pct: '5',
+      amber_pct: '10',
+      green_lo: '9.5',
+      amber_lo: '9',
+    });
+    await renderWithLanguage(
+      <MetricDetail
+        teamId={TEAM_ID}
+        metric={definition()}
+        onClose={() => {}}
+        meeting={{ id: 'm-2026-10-14', date: '2026-10-14' }}
+        entry={tile({ status: 'red', threshold: ten })}
+      />,
+      'en',
+    );
+
+    const standing = screen.getByTestId('detail-standing');
+    expect(standing).toHaveTextContent(
+      'At the meeting on Wed, 14 Oct 2026 · Target value 10.0 % · green −5% · amber −10%',
+    );
+    expect(standing.previousElementSibling).toHaveTextContent('Red');
+  });
+
+  it('The detail says what a RAG colour means', async () => {
+    const entry = ragTile({ rag: 'red', status: 'red' });
+    await renderWithLanguage(
+      <MetricDetail
+        teamId={TEAM_ID}
+        metric={entry.metric}
+        onClose={() => {}}
+        meeting={{ id: 'm-2026-10-14', date: '2026-10-14' }}
+        entry={entry}
+      />,
+      'en',
+    );
+
+    const standing = screen.getByTestId('detail-standing');
+    expect(standing).toHaveTextContent('The deadline or budget will be missed');
+    expect(standing.previousElementSibling).toHaveTextContent('Red');
   });
 
   it('lists the threshold history and the corrections', async () => {
@@ -328,7 +371,7 @@ describe('the metric detail lists a derived value’s sources', () => {
         metric={metric}
         onClose={() => {}}
         meeting={SHOWN}
-        recorded={recorded}
+        entry={tile({ metric, value: recorded })}
       />,
       language,
     );
@@ -367,10 +410,10 @@ describe('the metric detail lists a derived value’s sources', () => {
       `/api/teams/${TEAM_ID}/meetings/${SHOWN.id}/metrics/metric-otif/derivation`,
     ]);
     expect(sourceRows(dialog)).toEqual([
-      ['Team', 'Metric', 'Meeting', 'Number'],
+      ['Metric', 'Team', 'Meeting', 'Number'],
       ...UNITS.map((unit, index) => [
-        'Platform',
         `OTIF E: ${unit}`,
+        'Platform',
         'Wed, 4 Nov 2026',
         NUMBERS[index]!,
       ]),
@@ -426,8 +469,8 @@ describe('the metric detail lists a derived value’s sources', () => {
     await within(dialog).findByText(/^Derived:/);
 
     expect(sourceRows(dialog)).toEqual([
-      ['Team', 'Metric', 'Meeting', 'Number', 'Previous'],
-      ['Platform', 'OTIF E: BPW', 'Wed, 4 Nov 2026', '94', '90 on Wed, 28 Oct 2026'],
+      ['Metric', 'Team', 'Meeting', 'Number', 'Previous'],
+      ['OTIF E: BPW', 'Platform', 'Wed, 4 Nov 2026', '94', '90 on Wed, 28 Oct 2026'],
     ]);
   });
 
@@ -462,8 +505,8 @@ describe('the metric detail lists a derived value’s sources', () => {
 
     expect(text(await within(dialog).findByText(/^Derived:/))).toBe('Derived: 94.333333 %');
     expect(sourceRows(dialog).at(-1)).toEqual([
-      'Platform',
       'OTIF E: CKI-S',
+      'Platform',
       'Wed, 4 Nov 2026',
       '104',
     ]);
@@ -575,9 +618,9 @@ describe("a RAG metric's detail", () => {
     expect(names.map(({ name }) => name)).toEqual(['Red', 'Amber', 'Green']);
     const [red, amber, green] = names.map(({ y }) => y);
     expect(dots(chart)).toEqual([
-      { fill: 'var(--status-green)', y: green },
-      { fill: 'var(--status-red)', y: red },
-      { fill: 'var(--status-amber)', y: amber },
+      { fill: 'var(--bmapp-chart-green)', y: green },
+      { fill: 'var(--bmapp-chart-red)', y: red },
+      { fill: 'var(--bmapp-chart-amber)', y: amber },
     ]);
     expect(red! - amber!).toBeCloseTo(amber! - green!);
     expect(green!).toBeLessThan(red!);

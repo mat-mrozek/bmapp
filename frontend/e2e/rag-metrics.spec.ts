@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { en } from '../src/i18n/en';
 import { organizationToday } from '../src/features/board/organizationDate';
 import { ADMIN_EMAIL, signInAs } from './auth';
+import { meetingState, metricTile } from './board';
 import { addDays, apiAs, uniqueSuffix } from './api';
 
 /*
@@ -63,7 +64,7 @@ test("a project's RAG status is added, recorded with its reason and shown on the
   await comment.click();
   const waiting = page.getByText(en.rag.commentNeeded.replace('{{status}}', en.status.red));
   await expect(waiting).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Metrics 0/1' })).toBeVisible();
+  await expect(meetingState(page)).toContainText('0 of 1');
   await comment.fill(reason);
   await comment.blur();
   await expect(page.getByText(en.recording.saved).first()).toBeVisible();
@@ -71,11 +72,9 @@ test("a project's RAG status is added, recorded with its reason and shown on the
 
   // The tile says red and why, and the metric counts as recorded.
   await page.getByRole('button', { name: en.board.showTiles }).click();
-  const tile = page
-    .getByRole('listitem')
-    .filter({ has: page.getByRole('heading', { name: label }) });
+  const tile = metricTile(page, label);
   await expect(tile).toHaveAttribute('data-status', 'red');
   await expect(tile).toContainText(en.status.red);
   await expect(tile).toContainText(reason);
-  await expect(page.getByRole('button', { name: 'Metrics 1/1' })).toBeVisible();
+  await expect(meetingState(page)).toContainText('1 of 1');
 });

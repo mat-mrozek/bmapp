@@ -4,13 +4,14 @@ import { LANGUAGE_STORAGE_KEY } from '../src/i18n/languages';
 import { formatDate, formatMeetingDate } from '../src/i18n/format';
 import { organizationToday } from '../src/features/board/organizationDate';
 import { ADMIN_EMAIL, displayName, signInAs } from './auth';
+import { chooseStage } from './board';
 import { addDays, apiAs, uniqueSuffix } from './api';
 
 /*
  * Problems and tasks at the board, in Polish: a member raises a problem with
  * its reason, raises a task from it for themselves that is already overdue,
- * steps the task through the PDCA stages, takes a step back with Undo, and
- * closes it, which archives it and leaves focus on the emptied list's heading.
+ * moves the task through the PDCA stages from its menu, back once, and closes
+ * it, which archives it and leaves focus on the emptied list's heading.
  * The Archived view lists it with its meetings, the dashboard stops listing it
  * as assigned and counts it as archived, and a stranger reads the lists with
  * nothing to operate.
@@ -18,9 +19,6 @@ import { addDays, apiAs, uniqueSuffix } from './api';
  * The meetings are placed around today, since an item is raised and closed at
  * the team's first meeting from today on: last week and in three days (next).
  */
-
-const stageLabel = (stage: keyof typeof pl.pdca, next: keyof typeof pl.pdca) =>
-  pl.items.moveStageLabel.replace('{{stage}}', pl.pdca[stage]).replace('{{next}}', pl.pdca[next]);
 
 function lists(page: Page) {
   return page.getByRole('complementary', { name: pl.items.listsLabel });
@@ -75,9 +73,7 @@ test('a member keeps a problem and its task to the archive in Polish', async ({
   await expect(problemEntry).toContainText(pl.items.noResponsible);
 
   // From the problem's dialog, a task for themselves, due two days ago.
-  await problems
-    .getByRole('button', { name: pl.items.editLabel.replace('{{summary}}', problemSummary) })
-    .click();
+  await problems.getByRole('button', { name: problemSummary, exact: true }).click();
   const editProblem = page.getByRole('dialog', { name: pl.items.editProblemHeading });
   await expect(editProblem.getByLabel(pl.items.reasonLabel)).toHaveValue('Wspólna baza testowa');
   await editProblem.getByRole('button', { name: pl.items.taskFromProblem }).click();
@@ -94,12 +90,13 @@ test('a member keeps a problem and its task to the archive in Polish', async ({
   // Overdue in words, new at the meeting shown, and naming its problem.
   const taskEntry = tasks.getByRole('listitem').filter({ hasText: taskSummary });
   await expect(taskEntry).toContainText(displayName(member));
+  await expect(taskEntry.getByText(pl.items.overdue, { exact: true })).toBeVisible();
   await expect(taskEntry).toContainText(
-    pl.items.overdueSince.replace('{{date}}', formatDate(due, 'pl', '')),
+    pl.items.dueShort.replace('{{date}}', due.split('-').reverse().slice(0, 2).join('.')),
   );
   await expect(taskEntry.getByText(pl.items.new, { exact: true })).toBeVisible();
   await expect(taskEntry).toContainText(
-    pl.items.fromProblem.replace('{{summary}}', problemSummary),
+    pl.items.fromProblemShort.replace('{{summary}}', problemSummary),
   );
 
   // The dashboard lists it as assigned to the member.
@@ -108,30 +105,19 @@ test('a member keeps a problem and its task to the archive in Polish', async ({
   await expect(assigned.getByRole('link', { name: taskSummary })).toBeVisible();
   await expect(assigned).toContainText(pl.assigned.overdue);
 
-  // Back at the board, the ball steps the task on to `check`.
+  // Back at the board, the entry's menu moves the task on to `check`, and back
+  // after a mis-click: any stage is one choice away, and focus stays on the menu.
   await page.goto(`/teams/${team.id}`);
-  await taskEntry.getByRole('button', { name: stageLabel('not_started', 'plan') }).click();
-  await taskEntry.getByRole('button', { name: stageLabel('plan', 'do') }).click();
-  await taskEntry.getByRole('button', { name: stageLabel('do', 'check') }).click();
-  await expect(taskEntry.getByRole('button', { name: stageLabel('check', 'act') })).toBeVisible();
-
-  // A mis-click is taken back from the list; focus stays on the ball.
-  const undo = taskEntry.getByRole('button', {
-    name: pl.items.undoLabel.replace('{{summary}}', taskSummary).replace('{{stage}}', pl.pdca.do),
-  });
-  await expect(undo).toHaveText(pl.items.undo);
-  await undo.click();
-  const backAtDo = taskEntry.getByRole('button', { name: stageLabel('do', 'check') });
-  await expect(backAtDo).toBeVisible();
-  await expect(backAtDo).toBeFocused();
-  await expect(undo).toBeHidden();
-  await expect(taskEntry).toContainText(pl.pdca.do);
-  await backAtDo.click();
-  await expect(taskEntry.getByRole('button', { name: stageLabel('check', 'act') })).toBeVisible();
+  await chooseStage(page, pl, taskSummary, 'check');
   await expect(taskEntry).toContainText(pl.pdca.check);
+  await chooseStage(page, pl, taskSummary, 'do');
+  await expect(taskEntry).toContainText(pl.pdca.do);
+  await expect(
+    taskEntry.getByRole('button', { name: pl.items.menu.replace('{{summary}}', taskSummary) }),
+  ).toBeFocused();
 
-  // One more step closes it, so the board asks first.
-  await taskEntry.getByRole('button', { name: stageLabel('check', 'act') }).click();
+  // The last stage closes it, so the board asks first.
+  await chooseStage(page, pl, taskSummary, 'act');
   const confirm = page.getByRole('dialog', { name: pl.items.confirmCloseHeading });
   await expect(confirm).toContainText(taskSummary);
   await confirm.getByRole('button', { name: pl.items.confirmClose }).click();
@@ -147,10 +133,7 @@ test('a member keeps a problem and its task to the archive in Polish', async ({
   ).toBeVisible();
 
   // The Archived view lists it, raised and closed at the coming meeting.
-  await page
-    .getByRole('group', { name: pl.pulse.viewSwitchLabel })
-    .getByRole('button', { name: pl.archive.view })
-    .click();
+  await page.getByRole('tab', { name: 'Archiwum · 1', exact: true }).click();
   await expect(page).toHaveURL(/[?&]view=archived/);
   const archivedTasks = page.getByRole('region', { name: pl.archive.tasksHeading });
   const row = archivedTasks.getByRole('row').filter({ hasText: taskSummary });
@@ -190,9 +173,10 @@ test('a member keeps a problem and its task to the archive in Polish', async ({
   await page.goto(`/teams/${team.id}?meeting=${next.id}`);
   await expect(problemEntry).toContainText(problemSummary);
   await expect(problemEntry).toContainText(pl.pdca.not_started);
-  // Only "Assigned to me", which changes what is shown, not an item.
-  await expect(lists(page).getByRole('button')).toHaveCount(1);
-  await expect(lists(page).getByRole('button')).toHaveAccessibleName(pl.items.mineToggle);
+  // Only "Only mine", which changes what is shown, not an item.
+  for (const button of await lists(page).getByRole('button').all()) {
+    await expect(button).toHaveAttribute('aria-pressed', 'false');
+  }
   await page.goto(`/teams/${team.id}?meeting=${next.id}&view=archived`);
   await expect(row).toBeVisible();
   await expect(archivedTasks.getByRole('button')).toHaveCount(0);

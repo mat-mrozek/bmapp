@@ -4,6 +4,7 @@ import { useAuth } from './features/auth/AuthProvider';
 import { AuthCallbackPage } from './features/auth/AuthCallbackPage';
 import { SignedOutPanel } from './features/auth/SignedOutPanel';
 import { BoardPage } from './features/board/BoardPage';
+import { PresentationPage } from './features/board/PresentationPage';
 import { CALLBACK_PATH } from './features/auth/config';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { TeamMeetingsPage } from './features/meetings/TeamMeetingsPage';
@@ -23,7 +24,8 @@ import { TeamsPage } from './features/teams/TeamsPage';
  * The route table.
  *
  * The header - the declarations strip and the top bar - is on the layout
- * route, so every page has it by construction.
+ * route, so every page has it by construction; only the presentation mode,
+ * which is for a room, stands outside it.
  * An address nobody recognises lands on the dashboard rather than on an error: the
  * dashboard is the way in to everything else, which is what someone who
  * mistyped a URL needs.
@@ -36,6 +38,10 @@ import { TeamsPage } from './features/teams/TeamsPage';
 export function AppRoutes({ completeSignIn }: { completeSignIn: () => Promise<boolean> }) {
   return (
     <Routes>
+      {/* Beside the layout: the presentation mode has a bar of its own. */}
+      <Route element={<SessionGate />}>
+        <Route path="teams/:teamId/presentation" element={<PresentationPage />} />
+      </Route>
       <Route
         element={
           <>

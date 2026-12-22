@@ -28,9 +28,7 @@ const enCaption = (rating: 1 | 2 | 3 | 4 | 5) =>
     .replace('{{word}}', en.pulse[`rating${rating}`]);
 
 function pulseSwitch(page: Page) {
-  return page
-    .getByRole('group', { name: pl.pulse.viewSwitchLabel })
-    .getByRole('button', { name: /^Pulse check/ });
+  return page.getByRole('tab', { name: /^Pulse Check/ });
 }
 
 test('members answer the pulse check in Polish and the team reads the results', async ({
@@ -66,8 +64,8 @@ test('members answer the pulse check in Polish and the team reads the results', 
   await signInAs(page, second);
   await page.goto(`/teams/${team.id}`);
 
-  // The board opens on the coming meeting; its switch says how many answered.
-  await expect(pulseSwitch(page)).toHaveText('Pulse check 1/3');
+  // The board opens on the coming meeting; its tab says how many answered.
+  await expect(pulseSwitch(page)).toHaveText('Pulse Check · 1/3');
   await pulseSwitch(page).click();
   await expect(page).toHaveURL(new RegExp(`[?&]view=pulse`));
 
@@ -76,7 +74,7 @@ test('members answer the pulse check in Polish and the team reads the results', 
   await page.getByRole('radio', { name: caption(5) }).check();
   await page.getByLabel(pl.pulse.questionPositive).fill('Udane wdrożenie');
   await page.getByRole('button', { name: pl.pulse.save, exact: true }).click();
-  await expect(pulseSwitch(page)).toHaveText('Pulse check 2/3');
+  await expect(pulseSwitch(page)).toHaveText('Pulse Check · 2/3');
 
   // ...and changes it, the form showing what they gave before.
   await page.getByRole('button', { name: pl.pulse.yourAnswer }).click();
@@ -117,8 +115,8 @@ test('members answer the pulse check in Polish and the team reads the results', 
   await expect(rows.nth(2)).toContainText('Udane wdrożenie');
 
   // Hiding names, for sharing the screen, leaves people numbered in that order.
-  // The switch is the board's, on its toolbar, not the pulse view's.
-  await page.getByLabel(pl.pulse.hideNames).check();
+  // The switch is the board's, on its meeting bar, not the pulse view's.
+  await page.getByRole('switch', { name: pl.meetingBar.hideNames }).check();
   await expect(rows.nth(1).getByRole('rowheader')).toHaveText(
     pl.pulse.person.replace('{{n}}', '1'),
   );

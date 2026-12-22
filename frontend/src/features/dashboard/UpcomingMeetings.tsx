@@ -31,10 +31,9 @@ import { useHere, type OriginState } from '../../components/origin';
 import { describeFailure } from '../../i18n/apiErrors';
 import { Section } from '../../ds/local/SectionHeader';
 import { useOpenMeeting } from '../meetings/useMeetings';
-import { useDashboardDates } from './dates';
+import { daysBetween, useShortDates } from '../../i18n/shortDates';
 import {
   MEETING_LIMIT,
-  daysBetween,
   doneFor,
   planMeetings,
   progressOf,
@@ -168,7 +167,7 @@ function OpenedRow({
   here: OriginState;
 }) {
   const { t } = useTranslation();
-  const dates = useDashboardDates();
+  const dates = useShortDates();
   const { meeting } = row;
   const days = daysBetween(today, meeting.date);
   const relative =
@@ -403,7 +402,7 @@ function Done({ meeting }: { meeting: DashboardMeeting }) {
 /** A date the schedule proposes, with the one action that opens it. */
 function ProposedRow({ meeting }: { meeting: DashboardMeeting }) {
   const { t } = useTranslation();
-  const dates = useDashboardDates();
+  const dates = useShortDates();
   const queryClient = useQueryClient();
   const open = useOpenMeeting(meeting.team_id);
   const time = dates.time(meeting.start_time);

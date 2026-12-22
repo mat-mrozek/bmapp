@@ -76,7 +76,7 @@ async function openBoard(auth: { email: string; isAdmin?: boolean }, meetingId: 
     'en',
     { route: `/teams/${TEAM_ID}?meeting=${meetingId}`, auth },
   );
-  await screen.findByRole('heading', { name: 'Revenue' });
+  await screen.findByRole('button', { name: /^Revenue/ });
 }
 
 function recordingControls() {
@@ -94,7 +94,7 @@ describe('the board offers only what its viewer may do', () => {
     await openBoard({ email: MEMBER }, 'm-2026-10-14');
 
     expect(recordingControls().record).toBeInTheDocument();
-    await user.click(screen.getByRole('link', { name: en.board.settingsLink }));
+    await user.click(screen.getByRole('tab', { name: en.teamHeader.settings }));
 
     await screen.findByRole('heading', { name: 'Metrics of Platform' });
     expect(screen.getByRole('listitem')).toHaveTextContent('Green from 95.0 %, amber from 85.0 %');
@@ -182,7 +182,7 @@ describe('the pulse check view offers only what its viewer may do', () => {
     expect(screen.queryByText(/@example\.com/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: en.pulse.yourAnswer })).not.toBeInTheDocument();
     // The switch belongs to the board now, and the item lists name people to anyone.
-    expect(screen.getByRole('checkbox', { name: en.pulse.hideNames })).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: en.meetingBar.hideNames })).toBeInTheDocument();
   });
 
   it('An administrator sees the answers and no form', async () => {
@@ -213,10 +213,14 @@ describe('the problems and tasks offer only what their viewer may do', () => {
     return [
       screen.queryByRole('button', { name: en.items.addProblem }),
       screen.queryByRole('button', { name: en.items.addTask }),
-      screen.queryByRole('button', { name: 'Change: Builds are flaky' }),
-      screen.queryByRole('button', { name: 'Change: Update the agenda' }),
-      screen.queryByRole('button', { name: `${en.pdca.plan}: move on to ${en.pdca.do}` }),
-      screen.queryByRole('button', { name: `${en.pdca.do}: move on to ${en.pdca.check}` }),
+      screen.queryByRole('button', { name: 'Builds are flaky' }),
+      screen.queryByRole('button', { name: 'Update the agenda' }),
+      screen.queryByRole('button', {
+        name: en.items.menu.replace('{{summary}}', 'Builds are flaky'),
+      }),
+      screen.queryByRole('button', {
+        name: en.items.menu.replace('{{summary}}', 'Update the agenda'),
+      }),
     ];
   }
 
@@ -240,7 +244,7 @@ describe('the problems and tasks offer only what their viewer may do', () => {
     const user = userEvent.setup();
     await openBoard({ email: ADMIN, isAdmin: true }, 'm-2026-10-14');
 
-    await user.click(screen.getByRole('button', { name: en.archive.view }));
+    await user.click(screen.getByRole('tab', { name: /^Archive/ }));
 
     const archived = await screen.findByRole('region', { name: en.archive.tasksHeading });
     expect(within(archived).getByRole('rowheader', { name: 'Book the room' })).toBeInTheDocument();

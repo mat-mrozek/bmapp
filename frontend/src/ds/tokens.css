@@ -19,3 +19,18 @@
 [data-ds-theme='dark'] {
   --bmapp-declarations-label: #e8b04a;
 }
+
+/* ds-odstepstwa: O-02 - the charts' colours. The design system has no chart
+   tokens yet (charts/1-12 have no dark values), so the lines, the grid and the
+   threshold zones take the token of the role each plays; both themes follow. */
+:root {
+  --bmapp-chart-line: var(--ds-neutral-main);
+  --bmapp-chart-grid: var(--ds-border-subtle);
+  --bmapp-chart-axis: var(--ds-text-secondary);
+  --bmapp-chart-target: var(--ds-primary-main);
+  --bmapp-chart-green: var(--ds-success-main);
+  --bmapp-chart-amber: var(--ds-warning-main);
+  --bmapp-chart-red: var(--ds-error-main);
+  --bmapp-chart-zone: var(--ds-success-opacity-12);
+  --bmapp-chart-bar: var(--ds-neutral-opacity-36);
+}

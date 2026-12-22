@@ -5,7 +5,7 @@
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { Route, Routes } from 'react-router';
 import { BoardPage } from '../BoardPage';
 import { renderWithLanguage } from '../../../test/render';
@@ -105,8 +105,15 @@ async function renderBoard(language: Language = 'en') {
   );
   // The first render of a file loads the whole board; under a busy machine that
   // alone can pass the default second, so the first wait is given longer.
-  await screen.findByRole('heading', { name: 'Revenue' }, { timeout: 5000 });
+  await screen.findByRole('button', { name: /^Revenue/ }, { timeout: 5000 });
   return userEvent.setup();
+}
+
+/** Chooses a stage for an item from its menu on the list. */
+async function choose(user: UserEvent, summary: string, stage: Stage) {
+  const name = en.items.menu.replace('{{summary}}', summary);
+  await user.click(await screen.findByRole('button', { name }));
+  await user.click(await screen.findByRole('menuitem', { name: en.pdca[stage] }));
 }
 
 function listOf(heading: string) {
@@ -146,36 +153,21 @@ describe('problems and tasks are added and changed in a dialog', () => {
     ]);
   });
 
-  it('A stage is moved on from the list', async () => {
-    fixtures.items!.tasks.active = [task({ stage: 'do' })];
-    const user = await renderBoard();
-
-    await user.click(
-      await screen.findByRole('button', { name: `${en.pdca.do}: move on to ${en.pdca.check}` }),
-    );
-
-    expect(
-      await screen.findByRole('button', { name: `${en.pdca.check}: move on to ${en.pdca.act}` }),
-    ).toBeInTheDocument();
-    expect(sent('PATCH', `${ITEMS}/tasks/task-1`)).toEqual([{ stage: 'check' }]);
-  });
-
   it('Closing is confirmed', async () => {
     fixtures.items!.tasks.active = [task({ stage: 'check', summary: 'Book the room' })];
     fixtures.items!.problems.active = [problem({ stage: 'do', summary: 'Builds are flaky' })];
     const user = await renderBoard();
 
-    // From the list: the ball's last step asks first, and backing out sends nothing.
-    const ball = `${en.pdca.check}: move on to ${en.pdca.act}`;
-    await user.click(await screen.findByRole('button', { name: ball }));
-    let confirm = screen.getByRole('dialog', { name: en.items.confirmCloseHeading });
+    // From the list: the menu's last stage asks first, and backing out sends nothing.
+    await choose(user, 'Book the room', 'act');
+    let confirm = await screen.findByRole('dialog', { name: en.items.confirmCloseHeading });
     expect(confirm).toHaveTextContent('“Book the room” will be closed');
     await user.click(within(confirm).getByRole('button', { name: en.items.confirmBack }));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(writesOf(fetchMock)).toHaveLength(0);
 
-    await user.click(screen.getByRole('button', { name: ball }));
-    confirm = screen.getByRole('dialog', { name: en.items.confirmCloseHeading });
+    await choose(user, 'Book the room', 'act');
+    confirm = await screen.findByRole('dialog', { name: en.items.confirmCloseHeading });
     await user.click(within(confirm).getByRole('button', { name: en.items.confirmClose }));
 
     expect(
@@ -183,8 +175,10 @@ describe('problems and tasks are added and changed in a dialog', () => {
     ).toBeInTheDocument();
     expect(sent('PATCH', `${ITEMS}/tasks/task-1`)).toEqual([{ stage: 'act' }]);
 
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
     // In the dialog: choosing the last stage asks before saving.
-    await user.click(screen.getByRole('button', { name: 'Change: Builds are flaky' }));
+    await user.click(screen.getByRole('button', { name: 'Builds are flaky' }));
     const dialog = screen.getByRole('dialog', { name: en.items.editProblemHeading });
     await user.selectOptions(within(dialog).getByLabelText(en.items.stageLabel), 'act');
     await user.click(within(dialog).getByRole('button', { name: en.items.save }));
@@ -202,7 +196,7 @@ describe('problems and tasks are added and changed in a dialog', () => {
     fixtures.items!.problems.active = [problem({ summary: 'Builds are flaky' })];
     const user = await renderBoard();
 
-    await user.click(await screen.findByRole('button', { name: 'Change: Builds are flaky' }));
+    await user.click(await screen.findByRole('button', { name: 'Builds are flaky' }));
     await user.click(screen.getByRole('button', { name: en.items.taskFromProblem }));
     const dialog = screen.getByRole('dialog', { name: en.items.newTaskHeading });
     expect(within(dialog).getByLabelText(en.items.problemLabel)).toHaveValue('problem-1');
@@ -211,7 +205,7 @@ describe('problems and tasks are added and changed in a dialog', () => {
 
     const [entry] = await within(listOf(en.items.tasksHeading)).findAllByRole('listitem');
     expect(entry).toHaveTextContent('Split the database');
-    expect(entry).toHaveTextContent('From problem: Builds are flaky');
+    expect(entry).toHaveTextContent('from problem: Builds are flaky');
     expect(sent('POST', `${ITEMS}/tasks`)).toEqual([
       expect.objectContaining({ summary: 'Split the database', problem_id: 'problem-1' }),
     ]);
@@ -221,7 +215,7 @@ describe('problems and tasks are added and changed in a dialog', () => {
     fixtures.items!.problems.active = [problem({ summary: 'Builds are flaky' })];
     const user = await renderBoard('pl');
 
-    await user.click(await screen.findByRole('button', { name: 'Zmień: Builds are flaky' }));
+    await user.click(await screen.findByRole('button', { name: 'Builds are flaky' }));
     const dialog = screen.getByRole('dialog', { name: pl.items.editProblemHeading });
     const reason = within(dialog).getByLabelText(pl.items.reasonLabel);
     await user.clear(reason);
@@ -245,7 +239,7 @@ describe('problems and tasks are added and changed in a dialog', () => {
     fixtures.items!.problems.active = [problem({ summary: 'Builds are flaky' })];
     const user = await renderBoard();
 
-    await user.click(await screen.findByRole('button', { name: 'Change: Builds are flaky' }));
+    await user.click(await screen.findByRole('button', { name: 'Builds are flaky' }));
     const problemDialog = screen.getByRole('dialog', { name: en.items.editProblemHeading });
     const raise = within(problemDialog).getByRole('button', { name: en.items.taskFromProblem });
     expect(raise).not.toHaveAttribute('aria-disabled');
@@ -263,7 +257,7 @@ describe('problems and tasks are added and changed in a dialog', () => {
       errorResponse(409, 'responsible_employee_id', 'item_responsible.not_member');
     const user = await renderBoard('pl');
 
-    await user.click(await screen.findByRole('button', { name: 'Zmień: Update the agenda' }));
+    await user.click(await screen.findByRole('button', { name: 'Update the agenda' }));
     const dialog = screen.getByRole('dialog', { name: pl.items.editTaskHeading });
     await user.selectOptions(
       within(dialog).getByLabelText(pl.items.responsibleLabel),
@@ -316,25 +310,21 @@ describe('the dialog and the confirmation, beyond the scenarios', () => {
       url.endsWith('/task-a') ? errorResponse(409, null, 'task.archived') : write(url, init);
     const user = await renderBoard();
 
-    await user.click(
-      await screen.findByRole('button', { name: `${en.pdca.plan}: move on to ${en.pdca.do}` }),
-    );
+    await choose(user, 'Book the room', 'do');
     expect(await screen.findByText(en.errors['task.archived'])).toBeInTheDocument();
 
-    await user.click(
-      screen.getByRole('button', { name: `${en.pdca.check}: move on to ${en.pdca.act}` }),
-    );
-    const confirm = screen.getByRole('dialog', { name: en.items.confirmCloseHeading });
+    await choose(user, 'Send the minutes', 'act');
+    const confirm = await screen.findByRole('dialog', { name: en.items.confirmCloseHeading });
     expect(within(confirm).queryByText(en.errors['task.archived'])).not.toBeInTheDocument();
   });
 });
 
 describe('a stage set or a close made in the dialog', () => {
-  it('A stage set in the dialog offers no undo', async () => {
+  it('sends only the stage set in the dialog', async () => {
     fixtures.items!.problems.active = [problem({ summary: 'Builds are flaky', stage: 'check' })];
     const user = await renderBoard();
 
-    await user.click(await screen.findByRole('button', { name: 'Change: Builds are flaky' }));
+    await user.click(await screen.findByRole('button', { name: 'Builds are flaky' }));
     const dialog = screen.getByRole('dialog', { name: en.items.editProblemHeading });
     await user.selectOptions(within(dialog).getByLabelText(en.items.stageLabel), 'plan');
     await user.click(within(dialog).getByRole('button', { name: en.items.save }));
@@ -342,8 +332,6 @@ describe('a stage set or a close made in the dialog', () => {
     const [entry] = await within(listOf(en.items.problemsHeading)).findAllByRole('listitem');
     await waitFor(() => expect(entry).toHaveTextContent(en.pdca.plan));
     expect(sent('PATCH', `${ITEMS}/problems/problem-1`)).toEqual([{ stage: 'plan' }]);
-    expect(within(entry!).queryByRole('button', { name: /^Undo/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Undo/ })).not.toBeInTheDocument();
   });
 
   it('Focus moves to the entry before', async () => {
@@ -354,7 +342,7 @@ describe('a stage set or a close made in the dialog', () => {
     ];
     const user = await renderBoard();
 
-    await user.click(await screen.findByRole('button', { name: 'Change: Send the minutes' }));
+    await user.click(await screen.findByRole('button', { name: 'Send the minutes' }));
     const dialog = screen.getByRole('dialog', { name: en.items.editTaskHeading });
     await user.selectOptions(within(dialog).getByLabelText(en.items.stageLabel), 'act');
     await user.click(within(dialog).getByRole('button', { name: en.items.save }));
@@ -366,7 +354,7 @@ describe('a stage set or a close made in the dialog', () => {
     );
     await waitFor(() => expect((document.activeElement as HTMLElement).dataset.itemId).toBe('t-2'));
     expect(document.activeElement).toHaveAccessibleName(
-      `${en.pdca.do}: move on to ${en.pdca.check}`,
+      en.items.menu.replace('{{summary}}', 'Book the room'),
     );
   });
 });

@@ -28,10 +28,6 @@ const LEGACY: Readonly<Record<string, number>> = {
   // The language toggle's flags: pictures of flags, not interface colours.
   'components/flags.tsx': 7,
   'features/auth/DevLoginDialog.module.css': 2,
-  'features/board/MetricDetail.tsx': 2,
-  'features/board/board.module.css': 3,
-  'features/board/items/items.module.css': 6,
-  'features/board/pulse/PulseTrend.tsx': 3,
   'features/board/pulse/pulse.module.css': 2,
   'features/meetings/meetings.module.css': 1,
   'features/metrics/CreateMetricDialog.module.css': 1,

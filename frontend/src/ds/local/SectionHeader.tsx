@@ -14,21 +14,31 @@ export function Section({
   id,
   title,
   count,
+  actions,
   children,
   width,
+  focusable = false,
+  anchor,
 }: {
   /** The heading's id; the section is labelled by it. */
   id: string;
   title: string;
   /** A short figure beside the title, such as "2 pozycje". */
   count?: ReactNode;
+  /** Controls on the right. The count then stands beside the title. */
+  actions?: ReactNode;
   children: ReactNode;
+  /** The heading takes focus from code, when what was focused in the section is gone. */
+  focusable?: boolean;
+  /** The section's own id, for an address that names it. */
+  anchor?: string;
   /** A fixed width, for a side column; otherwise the section fills its row. */
   width?: number;
 }) {
   return (
     <Box
       component="section"
+      id={anchor}
       aria-labelledby={id}
       sx={{
         display: 'flex',
@@ -36,14 +46,23 @@ export function Section({
         gap: 'var(--ds-spacing-2)',
         minWidth: 0,
         ...(width ? { width, flexShrink: 0 } : { flex: 1 }),
+        // An address that names the section scrolls it clear of the sticky bars.
+        ...(anchor && { scrollMarginTop: 'calc(var(--ds-spacing-16) * 2)' }),
       }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 'var(--ds-spacing-2)' }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: actions ? 'center' : 'baseline',
+          gap: 'var(--ds-spacing-2)',
+        }}
+      >
         <Typography
           id={id}
           variant="h4"
           component="h2"
-          sx={{ flex: 1, color: 'var(--ds-text-primary)' }}
+          tabIndex={focusable ? -1 : undefined}
+          sx={{ flex: actions ? undefined : 1, color: 'var(--ds-text-primary)' }}
         >
           {title}
         </Typography>
@@ -51,6 +70,12 @@ export function Section({
           <Typography variant="caption" sx={{ color: 'var(--ds-text-secondary)' }}>
             {count}
           </Typography>
+        )}
+        {actions && (
+          <>
+            <Box sx={{ flex: 1 }} />
+            {actions}
+          </>
         )}
       </Box>
       {children}

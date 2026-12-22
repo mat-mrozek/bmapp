@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { en } from '../src/i18n/en';
 import { organizationToday } from '../src/features/board/organizationDate';
 import { ADMIN_EMAIL, signInAs } from './auth';
+import { meetingState, metricTile } from './board';
 import { addDays, apiAs, uniqueSuffix } from './api';
 
 /*
@@ -88,10 +89,8 @@ test('a leader follows a project on the board until it is made inactive', async 
 
   // The tile names the project before the metric.
   await page.getByRole('button', { name: en.board.showTiles }).click();
-  const tile = page
-    .getByRole('listitem')
-    .filter({ has: page.getByRole('heading', { name: label }) });
-  await expect(tile).toContainText('4.5 %');
+  const tile = metricTile(page, label);
+  await expect(tile).toContainText('4.5%');
 
   // Making the project inactive retires its metric: the tile goes.
   await signInAs(page, leader);
@@ -100,8 +99,8 @@ test('a leader follows a project on the board until it is made inactive', async 
   await expect(projects).toContainText(en.projectsAndProducts.common.inactive);
   await page.goto(`/teams/${team.id}`);
   // Nothing is owed or counted for it any more, though its value stays recorded.
-  await expect(page.getByRole('button', { name: 'Metrics 0/0' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: label })).toHaveCount(0);
+  await expect(meetingState(page)).toContainText('0 of 0 values');
+  await expect(metricTile(page, label)).toHaveCount(0);
 });
 
 test("a leader adds a project's metric from a metric type", async ({ page, request }) => {

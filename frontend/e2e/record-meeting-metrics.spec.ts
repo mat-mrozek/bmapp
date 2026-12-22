@@ -4,21 +4,19 @@ import { pl } from '../src/i18n/pl';
 import { LANGUAGE_STORAGE_KEY } from '../src/i18n/languages';
 import { organizationToday } from '../src/features/board/organizationDate';
 import { ADMIN_EMAIL, signInAs } from './auth';
+import { meetingState, metricTile } from './board';
 import { addDays, apiAs, uniqueSuffix } from './api';
 
 /*
  * Recording at a meeting, in Polish: a member types values in the Polish
- * format, sees each one's badge with its target and its two changes - since
- * the previous meeting and since four meetings earlier - and sets a status by
- * hand with a comment. A metric hidden on the board is
+ * format, sees each one's status with its target and its change since the
+ * previous meeting, and sets a status by hand with a comment. A metric hidden on the board is
  * recorded and counted like any other, but has no tile. An older meeting is
  * read-only. Along
- * the way, the board's layout: the navigator on one line, the wider problems
- * and tasks column, and the metric detail clear of the sticky header.
+ * the way, the metric detail stands clear of the sticky header.
  *
- * The meetings are placed around today, since the editing window is: four,
- * three and two weeks ago (frozen), last week (the latest held) and in three
- * days (next), so the next meeting has four meetings before it.
+ * The meetings are placed around today, since the editing window is: three and
+ * two weeks ago (frozen), last week (the latest held) and in three days (next).
  */
 
 test('a member records values in Polish and sees them judged', async ({ page, request }) => {
@@ -30,7 +28,6 @@ test('a member records values in Polish and sees them judged', async ({ page, re
   const admin = await apiAs(request, ADMIN_EMAIL);
   const team = await admin.registerTeam(`E2E Recording ${suffix}`, leader);
   await admin.addMember(team.id, member);
-  const fourBack = await admin.openMeeting(team.id, addDays(today, -28));
   await admin.openMeeting(team.id, addDays(today, -21));
   const older = await admin.openMeeting(team.id, addDays(today, -14));
   const held = await admin.openMeeting(team.id, addDays(today, -7));
@@ -76,7 +73,6 @@ test('a member records values in Polish and sees them judged', async ({ page, re
   });
   await admin.recordValue(team.id, held.id, revenue.id, '85');
   await admin.recordValue(team.id, older.id, revenue.id, '80', 'History from the old tool');
-  await admin.recordValue(team.id, fourBack.id, revenue.id, '97', 'History from the old tool');
 
   await page.addInitScript(
     ([key, value]) => window.localStorage.setItem(key!, value!),
@@ -127,72 +123,26 @@ test('a member records values in Polish and sees them judged', async ({ page, re
   expect(overflow).toBeLessThanOrEqual(0);
   await page.setViewportSize({ width: 1280, height: 900 });
 
-  // Back on the board: the badges, the two changes, and the colour set by hand.
+  // Back on the board: the statuses, the target, the change and the colour set by hand.
   await page.getByRole('button', { name: pl.board.showTiles }).click();
-  const tile = (name: string) =>
-    page.getByRole('listitem').filter({ has: page.getByRole('heading', { name }) });
-  const badge = (name: string) => tile(name).getByRole('button', { name: /\. Cel: / });
-  await expect(tile('Przychód')).toContainText('95,3 %');
-  await expect(badge('Przychód')).toHaveText('Cel: 100,0 %');
-  await expect(badge('Przychód')).toHaveAccessibleName(`${pl.status.green}. Cel: 100,0 %`);
-  // Since last week's 85: up 10,3, better. Since 97 four meetings back: down 1,7, worse.
-  await expect(
-    tile('Przychód').getByRole('img', {
-      name: 'Od poprzedniego spotkania: +10,3 %, lepiej',
-    }),
-  ).toBeVisible();
-  await expect(
-    tile('Przychód').getByRole('img', {
-      name: 'Od czwartego spotkania wstecz: −1,7 %, gorzej',
-    }),
-  ).toBeVisible();
-  // The threshold itself is shown over the badge, on hover.
-  await badge('Przychód').hover();
-  await expect(tile('Przychód').getByRole('tooltip')).toContainText('Wartość docelowa 100,0');
-  await expect(badge('Otwarte błędy')).toHaveAccessibleName(
-    `${pl.status.red}. Kolor ustawiony ręcznie. Cel: ≤\u00a05\u00a0szt.`,
-  );
-  await expect(tile('Otwarte błędy')).toContainText('Krytyczny błąd');
+  const tile = (name: string) => metricTile(page, name);
+  await expect(tile('Przychód')).toContainText('95,3%');
+  await expect(tile('Przychód')).toContainText(pl.status.green);
+  await expect(tile('Przychód')).toContainText('Cel ≥ 100,0 %');
+  // Since last week's 85: up 10,3, better.
+  await expect(tile('Przychód')).toContainText('+10,3 pp od poprzedniego, lepiej');
+  await expect(tile('Otwarte błędy')).toContainText('Czerwony · ręcznie');
+  await expect(tile('Otwarte błędy')).toContainText('Cel ≤ 5 szt. · „Krytyczny błąd”');
 
-  // The hidden metric has no tile, yet it was recorded.
-  await expect(page.getByRole('heading', { name: 'Przychód' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Zatrudnienie' })).toHaveCount(0);
-
-  // The metrics switch counts what has a number, as the pulse check counts
-  // answers - the hidden metric included.
-  await expect(page.getByRole('button', { name: 'Wskaźniki 3/3' })).toBeVisible();
-
-  // The navigator stays on one line, its chooser only as wide as it needs.
-  await page.setViewportSize({ width: 1280, height: 900 });
-  const navigator = page.getByRole('group', { name: pl.board.navigatorLabel });
-  const middles = await navigator.locator(':scope > button, :scope > select').evaluateAll((nodes) =>
-    nodes.map((node) => {
-      const box = node.getBoundingClientRect();
-      return box.top + box.height / 2;
-    }),
-  );
-  expect(middles).toHaveLength(3);
-  // On one line: every control centred on the same row, whatever its height.
-  expect(Math.max(...middles) - Math.min(...middles)).toBeLessThan(2);
-
-  // A wide window gives the problems and tasks their wider column.
-  await page.setViewportSize({ width: 1920, height: 1000 });
-  const side = await page
-    .locator('[class*="_layout_"]')
-    .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').at(-1));
-  // 31.2rem, give or take the browser's sub-pixel rounding.
-  expect(parseFloat(side ?? '0')).toBeCloseTo(31.2 * 16, 0);
-  // The board stays within the shared page width, centred, not stretched.
-  const boardWidth = await page
-    .locator('[class*="_layout_"]')
-    .evaluate((grid) => grid.getBoundingClientRect().width);
-  expect(boardWidth).toBeLessThanOrEqual(1420);
+  // The hidden metric has no tile, yet it was recorded and is counted.
+  await expect(tile('Zatrudnienie')).toHaveCount(0);
+  await expect(meetingState(page)).toContainText('wpisano 3 z 3 wyników');
 
   // The detail opens above the sticky header, even scrolled down, and lists
   // the values as a grid dated in ISO.
   await page.setViewportSize({ width: 1280, height: 600 });
   await page.mouse.wheel(0, 400);
-  await page.getByRole('button', { name: 'Szczegóły: Przychód' }).click();
+  await tile('Przychód').getByRole('button').click();
   const detail = page.getByRole('dialog', { name: 'Przychód' });
   const heading = detail.getByRole('heading', { name: 'Przychód', level: 2 });
   await expect(heading).toBeVisible();
@@ -208,8 +158,14 @@ test('a member records values in Polish and sees them judged', async ({ page, re
   await expect(detail).toBeHidden();
 
   // An older meeting is frozen: listed, not recorded.
-  await page.getByLabel(pl.board.meetingSelectLabel, { exact: true }).selectOption(older.id);
-  await expect(page.getByText(pl.board.frozen)).toBeVisible();
+  await page
+    .getByRole('group', { name: pl.board.navigatorLabel })
+    .locator('[aria-controls="board-meetings"]')
+    .click();
+  const [, month, day] = addDays(today, -14).split('-');
+  await page.getByRole('menuitemradio', { name: `${day}.${month}.` }).click();
+  await expect(page).toHaveURL(new RegExp(`meeting=${older.id}$`));
+  await expect(meetingState(page)).toContainText(pl.meetingBar.heldReadOnly);
   await expect(page.getByRole('button', { name: pl.board.record })).toBeHidden();
   await page.getByRole('button', { name: pl.board.list }).click();
   await expect(page.getByText(pl.recording.readOnly)).toBeVisible();
@@ -285,13 +241,9 @@ test('a member derives a mean from two recorded values', async ({ page, request 
 
   // On the board, the derived number is a value like any other, judged by its threshold.
   await page.getByRole('button', { name: pl.board.showTiles }).click();
-  const tile = page
-    .getByRole('listitem')
-    .filter({ has: page.getByRole('heading', { name: 'OTIF E', exact: true }) });
-  await expect(tile).toContainText('93,5 %');
-  await expect(tile.getByRole('button', { name: /\. Cel: / })).toHaveAccessibleName(
-    new RegExp(`^${pl.status.amber}\\. `),
-  );
+  const tile = metricTile(page, 'OTIF E');
+  await expect(tile).toContainText('93,5%');
+  await expect(tile).toHaveAttribute('data-status', 'amber');
 });
 
 /*
@@ -364,7 +316,6 @@ test('a member derives a weighted mean in the full-width recording view', async 
   ]);
   // No problems and tasks column: the table takes the board's width.
   await expect(page.getByRole('complementary', { name: pl.items.listsLabel })).toHaveCount(0);
-  await expect(page.locator('[class*="_layout_"]')).toHaveCount(0);
 
   const field = (name: string) =>
     page.getByRole('textbox', { name: `Wartość: ${name}`, exact: true });
@@ -405,7 +356,7 @@ test('a member derives a weighted mean in the full-width recording view', async 
 
   // The detail lists the sources the value came from, with their weights.
   await page.getByRole('button', { name: pl.board.showTiles }).click();
-  await page.getByRole('button', { name: 'Szczegóły: OTIF E', exact: true }).click();
+  await metricTile(page, 'OTIF E').getByRole('button').click();
   const detail = page.getByRole('dialog', { name: 'OTIF E' });
   await detail.getByText(pl.detail.sourcesHeading, { exact: true }).click();
   const sources = detail.getByRole('table', { name: 'Źródła wskaźnika OTIF E' });
@@ -418,193 +369,78 @@ test('a member derives a weighted mean in the full-width recording view', async 
 });
 
 /*
- * The threshold definition over a tile's badge: a toggletip the browser opens
- * on hover, on keyboard focus and on a press or a tap (`interestfor` and
- * `popoverTarget` on a `popover="hint"`), and closes on Escape, on a click
- * elsewhere and when another opens. Hover and focus open it after the
- * browser's interest delay, so every wait is an assertion that polls.
- *
- * Four metrics with the target value 10, green −5 %, amber −10 %: two tiles
- * to a row at 1280 wide.
+ * The board's layout, measured in a real browser: the navigator on one line,
+ * three tiles beside the 440-pixel column of problems and tasks, and the
+ * recording view across the whole page.
  */
-const DEFINITION = /Target value 10\.0\s% · green −5% · amber −10%/;
-
-async function boardWithFourTiles(page: Page, request: Parameters<typeof apiAs>[0]) {
-  const suffix = uniqueSuffix();
-  const leader = `e2e.lead.${suffix}@example.com`;
-  const member = `e2e.member.${suffix}@example.com`;
-  const admin = await apiAs(request, ADMIN_EMAIL);
-  const team = await admin.registerTeam(`E2E Badge ${suffix}`, leader);
-  await admin.addMember(team.id, member);
-  const next = await admin.openMeeting(team.id, addDays(organizationToday(), 3));
-  for (const [name, value] of [
-    ['Uptime', '10'],
-    ['Coverage', '9.2'],
-    ['Velocity', '5'],
-    ['Lead time', '9.8'],
-  ] as const) {
-    const metric = await admin.addMetric(team.id, {
-      name,
-      unit: '%',
-      decimals: 1,
-      direction: 'higher_is_better',
-    });
-    await admin.addThreshold(team.id, metric.id, {
-      effective_from: '2026-01-01',
-      reason: 'Plan',
-      target_value: '10',
-      green_pct: '5',
-      amber_pct: '10',
-    });
-    await admin.recordValue(team.id, next.id, metric.id, value);
+test.describe("the board's layout", () => {
+  async function openBoard(page: Page, request: Parameters<typeof apiAs>[0]) {
+    const suffix = uniqueSuffix();
+    const leader = `e2e.layout.${suffix}@example.com`;
+    const admin = await apiAs(request, ADMIN_EMAIL);
+    const team = await admin.registerTeam(`E2E Layout ${suffix}`, leader);
+    const names = ['Uptime', 'Coverage', 'Velocity', 'Lead time'];
+    for (const name of names) {
+      await admin.addMetric(team.id, { name, direction: 'higher_is_better' });
+    }
+    await admin.openMeeting(team.id, addDays(organizationToday(), -7));
+    await admin.openMeeting(team.id, addDays(organizationToday(), 3));
+    await signInAs(page, leader);
+    await page.goto(`/teams/${team.id}`);
+    await expect(metricTile(page, 'Uptime')).toBeVisible();
+    return names;
   }
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await signInAs(page, member);
-  await page.goto(`/teams/${team.id}`);
-  const tile = (name: string) =>
-    page.getByRole('listitem').filter({ has: page.getByRole('heading', { name, exact: true }) });
-  const badge = (name: string) => tile(name).getByRole('button', { name: /\. Target: / });
-  const tooltip = (name: string) => tile(name).getByRole('tooltip');
-  await expect(badge('Lead time')).toBeVisible();
-  return { tile, badge, tooltip };
-}
 
-test.describe('the threshold definition over the badge', () => {
-  test('Hovering the badge shows the threshold', async ({ page, request }) => {
-    const { badge, tooltip } = await boardWithFourTiles(page, request);
-    await expect(tooltip('Coverage')).toBeHidden();
+  test('The navigator stays on one line', async ({ page, request }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openBoard(page, request);
 
-    await badge('Coverage').hover();
-
-    await expect(tooltip('Coverage')).toBeVisible();
-    await expect(tooltip('Coverage')).toContainText(en.status.amber);
-    await expect(tooltip('Coverage')).toContainText(DEFINITION);
-    // The pointer leaving both closes it again.
-    await page.mouse.move(5, 5);
-    await expect(tooltip('Coverage')).toBeHidden();
+    const buttons = page
+      .getByRole('group', { name: en.board.navigatorLabel })
+      .locator(':scope > button');
+    const boxes = await buttons.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const { top, height, width } = node.getBoundingClientRect();
+        return { middle: top + height / 2, width };
+      }),
+    );
+    expect(boxes).toHaveLength(3);
+    const middles = boxes.map(({ middle }) => middle);
+    expect(Math.max(...middles) - Math.min(...middles)).toBeLessThan(2);
+    const column = (await page.locator('section', { hasText: 'Uptime' }).last().boundingBox())!;
+    expect(boxes[1]!.width).toBeLessThan(column.width);
   });
 
-  test('Keyboard focus shows the threshold', async ({ page, request }) => {
-    const { badge, tooltip } = await boardWithFourTiles(page, request);
-    await expect(badge('Coverage')).toHaveAttribute('aria-expanded', 'false');
+  test('The lists stand beside the tiles', async ({ page, request }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const names = await openBoard(page, request);
 
-    // Tab until the badge has the focus, as a keyboard user would reach it.
-    for (let presses = 0; presses < 60; presses++) {
-      if (await badge('Coverage').evaluate((node) => node === document.activeElement)) break;
-      await page.keyboard.press('Tab');
-    }
-    await expect(badge('Coverage')).toBeFocused();
-
-    await expect(tooltip('Coverage')).toBeVisible();
-    await expect(tooltip('Coverage')).toContainText(DEFINITION);
-    await expect(badge('Coverage')).toHaveAccessibleName(`${en.status.amber}. Target: 10.0\u00a0%`);
-    await expect(badge('Coverage')).toHaveAttribute('aria-expanded', 'true');
+    const tiles = await Promise.all(
+      names.map(async (name) => (await metricTile(page, name).boundingBox())!),
+    );
+    const firstRow = tiles.filter(({ y }) => Math.abs(y - tiles[0]!.y) < 1);
+    expect(firstRow).toHaveLength(3);
+    const lists = (await page
+      .getByRole('complementary', { name: en.items.listsLabel })
+      .boundingBox())!;
+    expect(lists.width).toBeCloseTo(440, 0);
+    expect(lists.x).toBeGreaterThan(Math.max(...tiles.map(({ x, width }) => x + width)));
   });
 
-  test.describe('on a touch screen', () => {
-    test.use({ hasTouch: true });
+  test('The recording view takes the full width', async ({ page, request }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await openBoard(page, request);
 
-    test('Tapping the badge shows the threshold', async ({ page, request }) => {
-      const { badge, tooltip } = await boardWithFourTiles(page, request);
+    await page.getByRole('button', { name: en.board.record }).click();
 
-      await badge('Coverage').tap();
-
-      await expect(tooltip('Coverage')).toBeVisible();
-      await expect(tooltip('Coverage')).toContainText(DEFINITION);
-      await expect(badge('Coverage')).toHaveAttribute('aria-expanded', 'true');
-      // A second tap leaves it open: the badge shows, it does not toggle.
-      await badge('Coverage').tap();
-      await expect(tooltip('Coverage')).toBeVisible();
-      await expect(badge('Coverage')).toHaveAttribute('aria-expanded', 'true');
-    });
-  });
-
-  test('The tooltip can be hovered', async ({ page, request }) => {
-    const { badge, tooltip } = await boardWithFourTiles(page, request);
-    await badge('Coverage').hover();
-    await expect(tooltip('Coverage')).toBeVisible();
-
-    await tooltip('Coverage').hover();
-    // Longer than the browser's delay before interest is lost (0.25 s by
-    // default); the control below shows the same wait closes it elsewhere.
-    await page.waitForTimeout(1000);
-
-    await expect(tooltip('Coverage')).toBeVisible();
-    await page.mouse.move(5, 5);
-    await page.waitForTimeout(1000);
-    await expect(tooltip('Coverage')).toBeHidden();
-  });
-
-  test('Escape closes the tooltip', async ({ page, request }) => {
-    const { badge, tooltip } = await boardWithFourTiles(page, request);
-    await badge('Coverage').click();
-    await expect(tooltip('Coverage')).toBeVisible();
-
-    await page.keyboard.press('Escape');
-
-    await expect(tooltip('Coverage')).toBeHidden();
-    await expect(badge('Coverage')).toBeFocused();
-    await expect(badge('Coverage')).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  test('The tooltip is not clipped', async ({ page, request }) => {
-    const { badge, tooltip } = await boardWithFourTiles(page, request);
-    for (const width of [1280, 375]) {
-      await page.setViewportSize({ width, height: 900 });
-      // The last tile of the first row: the one furthest right on the top line.
-      const last = await page.evaluate(() => {
-        const tiles = [...document.querySelectorAll('li')].filter((item) =>
-          item.querySelector('button[popovertarget]'),
-        );
-        const top = Math.min(...tiles.map((item) => item.getBoundingClientRect().top));
-        const row = tiles.filter((item) => Math.abs(item.getBoundingClientRect().top - top) < 2);
-        const rightmost = row.reduce((a, b) =>
-          a.getBoundingClientRect().right >= b.getBoundingClientRect().right ? a : b,
-        );
-        return rightmost.querySelector('h3, h2, h4')!.textContent!;
-      });
-      await badge(last).click();
-      await expect(tooltip(last)).toBeVisible();
-
-      const box = (await tooltip(last).boundingBox())!;
-      const viewport = page.viewportSize()!;
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.y).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
-      expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
-      // Nothing is drawn over it - probed inside its rounded corners - and
-      // none of its text is cut off inside it.
-      const shown = await tooltip(last).evaluate((node) => {
-        const r = node.getBoundingClientRect();
-        const inset = 10;
-        const points = [
-          [r.left + inset, r.top + inset],
-          [r.right - inset, r.top + inset],
-          [r.left + inset, r.bottom - inset],
-          [r.right - inset, r.bottom - inset],
-          [r.left + r.width / 2, r.top + r.height / 2],
-        ];
-        return {
-          covered: points.filter(([x, y]) => !node.contains(document.elementFromPoint(x!, y!)))
-            .length,
-          overflowing: node.scrollHeight > node.clientHeight || node.scrollWidth > node.clientWidth,
-        };
-      });
-      expect(shown).toEqual({ covered: 0, overflowing: false });
-      await page.keyboard.press('Escape');
-      await expect(tooltip(last)).toBeHidden();
-    }
-  });
-
-  test('One tooltip at a time', async ({ page, request }) => {
-    const { badge, tooltip } = await boardWithFourTiles(page, request);
-    await badge('Coverage').hover();
-    await expect(tooltip('Coverage')).toBeVisible();
-
-    await badge('Velocity').hover();
-
-    await expect(tooltip('Velocity')).toBeVisible();
-    await expect(tooltip('Coverage')).toBeHidden();
-    await expect(page.getByRole('tooltip')).toHaveCount(1);
+    const table = page.getByRole('table');
+    await expect(table).toBeVisible();
+    await expect(page.getByRole('complementary', { name: en.items.listsLabel })).toHaveCount(0);
+    const [tableBox, tabsBox] = [
+      (await table.boundingBox())!,
+      (await page.getByRole('navigation', { name: en.teamHeader.tabsLabel }).boundingBox())!,
+    ];
+    // As wide as the board, the region's own padding aside.
+    expect(tableBox.width).toBeGreaterThan(tabsBox.width - 64);
   });
 });

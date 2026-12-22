@@ -11,6 +11,7 @@ import { LANGUAGE_STORAGE_KEY } from '../src/i18n/languages';
 import { THEME_ATTRIBUTE, THEME_STORAGE_KEY } from '../src/theme/themes';
 import { organizationToday } from '../src/features/board/organizationDate';
 import { ADMIN_EMAIL, signInAs } from './auth';
+import { boardHeading } from './board';
 import { addDays, apiAs, isoWeekday, uniqueSuffix } from './api';
 
 /**
@@ -203,14 +204,14 @@ test('All my items opens the board with Assigned to me on', async ({ page, reque
   await expect(assigned(page)).toContainText('6 items');
   await assigned(page).getByRole('link', { name: en.assigned.all }).click();
 
-  const mine = page.getByRole('button', { name: en.items.mineToggle });
+  const mine = page.getByRole('button', { name: en.items.mineToggle_task });
   await expect(mine).toHaveAttribute('aria-pressed', 'true');
   const tasks = page.getByRole('region', { name: en.items.tasksHeading, exact: true });
   await expect(tasks.getByText(`Theirs ${suffix}`)).toHaveCount(0);
 
   // A reload drops it: the filter is never remembered.
   await page.reload();
-  await expect(page.getByRole('button', { name: en.items.mineToggle })).toHaveAttribute(
+  await expect(page.getByRole('button', { name: en.items.mineToggle_task })).toHaveAttribute(
     'aria-pressed',
     'false',
   );
@@ -252,9 +253,7 @@ test("today's meeting is started from the dashboard", async ({ page, request }) 
   await start.click();
 
   await expect(page).toHaveURL(new RegExp(`/teams/${team.id}\\?meeting=${meeting.id}$`));
-  await expect(
-    page.getByRole('heading', { name: en.board.heading.replace('{{name}}', teamName) }),
-  ).toBeVisible();
+  await expect(boardHeading(page, teamName)).toBeVisible();
 });
 
 test('a team row leads to its board, and its closed figure to the archive', async ({
@@ -270,7 +269,7 @@ test('a team row leads to its board, and its closed figure to the archive', asyn
   // A click anywhere on the row, not only on the name.
   await myTeams.getByTestId('team-summary-row').click();
   await expect(page).toHaveURL(new RegExp(`/teams/${team.id}$`));
-  await expect(page.getByRole('link', { name: en.back.dashboard })).toBeVisible();
+  await expect(page.getByRole('tab', { name: en.teamHeader.board, exact: true })).toBeVisible();
 
   await page.goBack();
   await myTeams
@@ -365,7 +364,7 @@ test('The header stays while the page scrolls', async ({ page, request }) => {
   await signInAs(page, viewer);
   await page.setViewportSize({ width: 1440, height: 500 });
   await page.goto(`/teams/${team.id}`);
-  await expect(page.getByRole('heading', { name: /^Board of/ })).toBeVisible();
+  await expect(page.getByRole('tab', { name: en.teamHeader.board, exact: true })).toBeVisible();
 
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
 

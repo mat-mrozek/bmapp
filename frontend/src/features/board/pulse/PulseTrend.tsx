@@ -11,7 +11,8 @@ import {
 } from 'recharts';
 import type { PulseTrendPoint } from '../../../api/pulse';
 import { useFormat } from '../../../i18n/format';
-import { StatusDot } from '../Sparkline';
+import { CHART_AXIS, CHART_GRID, CHART_TOOLTIP } from '../../../ds/local/chart';
+import { StatusDot } from '../../../ds/local/Sparkline';
 import styles from './pulse.module.css';
 
 /**
@@ -46,28 +47,22 @@ export function PulseTrend({ points }: { points: PulseTrendPoint[] }) {
           data={rows}
           margin={{ top: 8, right: 8, bottom: 8, left: 0 }}
         >
-          <CartesianGrid stroke="var(--line)" vertical={false} />
+          <CartesianGrid {...CHART_GRID} />
           <ReferenceArea
             yAxisId="average"
             y1={4}
             y2={5}
-            fill="var(--status-green)"
-            fillOpacity={0.12}
+            fill="var(--bmapp-chart-zone)"
+            fillOpacity={1}
             ifOverflow="hidden"
           />
-          <XAxis
-            dataKey="date"
-            tickFormatter={format.date}
-            stroke="var(--ink-3)"
-            tick={{ fill: 'var(--ink-2)', fontSize: 11 }}
-          />
+          <XAxis dataKey="date" tickFormatter={format.date} {...CHART_AXIS} />
           <YAxis
             yAxisId="average"
             domain={[1, 5]}
             ticks={[1, 2, 3, 4, 5]}
             tickFormatter={format.number}
-            stroke="var(--ink-3)"
-            tick={{ fill: 'var(--ink-2)', fontSize: 11 }}
+            {...CHART_AXIS}
             width={32}
           />
           <YAxis
@@ -75,8 +70,7 @@ export function PulseTrend({ points }: { points: PulseTrendPoint[] }) {
             orientation="right"
             allowDecimals={false}
             tickFormatter={format.number}
-            stroke="var(--ink-3)"
-            tick={{ fill: 'var(--ink-2)', fontSize: 11 }}
+            {...CHART_AXIS}
             width={32}
           />
           <Tooltip
@@ -87,15 +81,13 @@ export function PulseTrend({ points }: { points: PulseTrendPoint[] }) {
                 ? format.metricValue((item.payload as { exact: string }).exact, 2, '')
                 : format.number(Number(value))
             }
-            contentStyle={{ background: 'var(--panel)', border: '1px solid var(--line-control)' }}
-            labelStyle={{ color: 'var(--ink)' }}
-            itemStyle={{ color: 'var(--ink)' }}
+            {...CHART_TOOLTIP}
           />
           <Bar
             yAxisId="answered"
             dataKey="answered"
             name={t('pulse.trendAnswered')}
-            fill="var(--line-2)"
+            fill="var(--bmapp-chart-bar)"
             barSize={14}
             isAnimationActive={false}
           />
@@ -104,7 +96,7 @@ export function PulseTrend({ points }: { points: PulseTrendPoint[] }) {
             type="linear"
             dataKey="average"
             name={t('pulse.trendAverage')}
-            stroke="var(--accent)"
+            stroke="var(--bmapp-chart-line)"
             strokeWidth={2}
             dot={StatusDot}
             isAnimationActive={false}

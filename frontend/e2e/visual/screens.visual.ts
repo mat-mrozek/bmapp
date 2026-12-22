@@ -1,5 +1,5 @@
 /**
- * Screenshots of every page, for the review against the Figma frames in
+ * Screenshots of every page but the board (board.visual.ts), for the review against the Figma frames in
  * docs/ui/figma/. Not a test of behaviour and not a pixel-diff gate: it saves
  * what each page looks like at 1440 × 900 in both themes, and a person compares.
  *
@@ -13,13 +13,12 @@
  * Run with `npm run screenshots` against the running stack. The pictures land in
  * test-results/visual/<theme>/, which git ignores.
  */
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test, type Route } from '@playwright/test';
 import type { DashboardMeeting, DashboardSummary } from '../../src/api/dashboard';
 import { signInAs } from '../auth';
 import { addDays } from '../api';
 import { LEADER, seedSampleTeam } from './seed';
-
-const THEMES = ['light', 'dark'] as const;
+import { settle, shoot, THEMES } from './shoot';
 
 let teamId = '';
 
@@ -33,7 +32,6 @@ function pages(): [string, string][] {
     ['moje-spotkania', '/my-meetings'],
     ['moj-pulse-check', '/my-pulse'],
     ['zespoly', '/teams'],
-    ['tablica', `/teams/${teamId}`],
     ['czlonkowie', `/teams/${teamId}/members`],
     ['spotkania', `/teams/${teamId}/meetings`],
     ['ustawienia-wskaznikow', `/teams/${teamId}/metrics`],
@@ -154,25 +152,6 @@ const STATES: Record<string, (summary: DashboardSummary) => DashboardSummary> = 
   'pulpit-bez-spotkan': (summary) => ({ ...summary, meetings: [] }),
   'pulpit-nic-przypisanego': (summary) => ({ ...summary, assigned_items: [] }),
 };
-
-async function settle(page: Page, network = true) {
-  // An assertion, not a wait: the sign-in handler answers the login window
-  // only before an action or an assertion, never before a screenshot.
-  await expect(page.locator('button[aria-controls="account-menu"]')).toBeVisible();
-  if (network) await page.waitForLoadState('networkidle');
-  await page.evaluate(() => document.fonts.ready);
-}
-
-async function shoot(page: Page, theme: string, name: string, fullPage = true) {
-  // No row left hovered by an earlier click: the pointer rests in an empty corner.
-  await page.mouse.move(1439, 899);
-  // Overlays are taken at rest, not halfway through their fade.
-  await page.screenshot({
-    path: `test-results/visual/${theme}/${name}.png`,
-    fullPage,
-    animations: 'disabled',
-  });
-}
 
 for (const theme of THEMES) {
   test(`every page in the ${theme} theme`, async ({ page }) => {

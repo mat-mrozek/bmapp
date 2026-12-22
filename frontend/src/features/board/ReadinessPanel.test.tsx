@@ -18,12 +18,14 @@ import type { MissingMetric } from '../../api/metrics';
 import {
   board,
   definition,
+  findTile,
   derivedName,
   jsonResponse,
   LEADER,
   LEADER_NAME,
   MEETINGS,
   MEMBER,
+  meetingShown,
   MONDAY,
   pulseResults,
   serveBoard,
@@ -117,26 +119,26 @@ async function renderBoard(
     language,
     { route: `/teams/${TEAM_ID}${query}`, auth },
   );
-  const catalogue = language === 'en' ? en : pl;
-  await screen.findByRole('heading', {
-    name: catalogue.board.heading.replace('{{name}}', 'Platform'),
-  });
+  await screen.findByRole('heading', { level: 1, name: 'Platform' });
 }
 
-/** The panel, once the board has loaded; a `<details>` is a group. */
-function findPanel(heading: string = en.readiness.heading) {
-  return screen.findByRole('group', { name: heading }, { timeout: 5000 });
+/** The panel's line, once the board has loaded: a disclosure saying who owes. */
+const HEADINGS = /have not handed in|has not handed in|nie przekaza/;
+
+async function findPanel(): Promise<HTMLElement> {
+  await screen.findByRole('button', { name: HEADINGS }, { timeout: 5000 });
+  return document.getElementById('readiness')!;
 }
 
-/**
- * The panel expanded as a viewer does it, by its heading. jsdom keeps a closed
- * panel's contents in the DOM, so reading them without this would prove
- * nothing about what a viewer sees (design decision 3).
- */
-async function expandedPanel(user: UserEvent, heading: string = en.readiness.heading) {
-  const panel = await findPanel(heading);
-  await user.click(within(panel).getByRole('heading', { name: heading }));
-  await waitFor(() => expect(panel).toHaveAttribute('open'));
+const summaryOf = (panel: HTMLElement) => within(panel).getByRole('button', { name: HEADINGS });
+
+const queryPanel = () => screen.queryByRole('button', { name: HEADINGS });
+
+/** The panel expanded as a viewer does it, by its line. */
+async function expandedPanel(user: UserEvent) {
+  const panel = await findPanel();
+  await user.click(summaryOf(panel));
+  await waitFor(() => expect(summaryOf(panel)).toHaveAttribute('aria-expanded', 'true'));
   return panel;
 }
 
@@ -157,10 +159,11 @@ describe('the readiness panel', () => {
     await renderBoard();
     const panel = await findPanel();
 
-    expect(panel).not.toHaveAttribute('open');
-    await user.click(within(panel).getByRole('heading', { name: en.readiness.heading }));
+    expect(summaryOf(panel)).toHaveTextContent('3 people have not handed in their data yet');
+    expect(summaryOf(panel)).toHaveAttribute('aria-expanded', 'false');
+    expect(within(panel).queryByRole('listitem')).toBeNull();
+    await user.click(summaryOf(panel));
 
-    await waitFor(() => expect(panel).toHaveAttribute('open'));
     const metrics = within(section(panel, en.readiness.metricsHeading)).getAllByRole('listitem');
     expect(metrics.map((item) => item.textContent)).toEqual([
       `NPS – ${LEADER_NAME}`,
@@ -173,7 +176,6 @@ describe('the readiness panel', () => {
     await renderBoard();
     const panel = await loadedPanel(user);
 
-    expect(panel).toHaveAttribute('open');
     const metrics = within(section(panel, en.readiness.metricsHeading)).getAllByRole('listitem');
     expect(metrics.map((item) => item.textContent)).toEqual([
       `NPS – ${LEADER_NAME}`,
@@ -183,10 +185,10 @@ describe('the readiness panel', () => {
     expect(members.map((item) => item.textContent)).toEqual([JAN_NAME, KASIA_NAME]);
     // Named, not addressed: the addresses are only what the copy button copies.
     expect(panel).not.toHaveTextContent('@');
-    expect(panel).toHaveTextContent('3 people still owe data');
+    expect(panel).toHaveTextContent('3 people have not handed in their data yet');
     // Above the tiles, in the metrics view.
     expect(
-      panel.compareDocumentPosition(screen.getByRole('heading', { name: 'Revenue' })) &
+      panel.compareDocumentPosition(screen.getByRole('button', { name: /^Revenue/ })) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
@@ -225,25 +227,24 @@ describe('the readiness panel', () => {
       missing: [],
       missing_count: 0,
     });
-    const user = userEvent.setup();
     await renderBoard();
-    const panel = await expandedPanel(user);
 
-    expect(await within(panel).findByText(en.readiness.complete)).toBeInTheDocument();
-    expect(within(panel).queryByRole('button', { name: en.readiness.copy })).toBeNull();
+    expect(await screen.findByText(en.readiness.complete)).toBeInTheDocument();
+    expect(queryPanel()).toBeNull();
+    expect(screen.queryByRole('button', { name: en.readiness.copy })).toBeNull();
   });
 
   it('A past meeting has no panel', async () => {
     // The 7th still takes values, but it has been held.
     await renderBoard('?meeting=m-2026-10-07');
-    await screen.findByRole('heading', { name: 'Revenue' });
-    expect(screen.queryByRole('group', { name: en.readiness.heading })).toBeNull();
+    await findTile('Revenue');
+    expect(queryPanel()).toBeNull();
 
     // The 21st is to come, but no longer takes values.
     cleanup();
     await renderBoard('?meeting=m-2026-10-21');
-    await screen.findByRole('heading', { name: 'Revenue' });
-    expect(screen.queryByRole('group', { name: en.readiness.heading })).toBeNull();
+    await findTile('Revenue');
+    expect(queryPanel()).toBeNull();
   });
 
   it('The panel stays current', async () => {
@@ -272,15 +273,15 @@ describe('the readiness panel', () => {
     await user.tab();
 
     await waitFor(() => expect(within(panel).queryByText(/^NPS/)).toBeNull());
-    expect(panel).toHaveTextContent('2 people still owe data');
+    expect(panel).toHaveTextContent('2 people have not handed in their data yet');
   });
 
   it('reads in Polish, with Polish plural forms', async () => {
     const user = userEvent.setup();
     await renderBoard('', { email: MEMBER }, 'pl');
-    const panel = await expandedPanel(user, pl.readiness.heading);
+    const panel = await expandedPanel(user);
 
-    expect(panel).toHaveTextContent('3 osoby muszą jeszcze uzupełnić dane');
+    expect(panel).toHaveTextContent('3 osoby jeszcze nie przekazały danych');
     expect(panel).toHaveTextContent(`OTIF – ${pl.readiness.noOwner}`);
   });
 });
@@ -304,10 +305,8 @@ describe('the readiness panel has its own address', () => {
     await renderBoard('?meeting=m-2026-10-14#readiness');
     const panel = await findPanel();
 
-    expect((screen.getByLabelText(en.board.meetingSelectLabel) as HTMLSelectElement).value).toBe(
-      'm-2026-10-14',
-    );
-    expect(panel).toHaveAttribute('open');
+    expect(meetingShown()).toBe('m-2026-10-14');
+    expect(summaryOf(panel)).toHaveAttribute('aria-expanded', 'true');
     await waitFor(() => expect(scrolled).toEqual([panel]));
   });
 
@@ -323,35 +322,35 @@ describe('the readiness panel has its own address', () => {
       },
     });
     const user = userEvent.setup();
-    const views = () => within(screen.getByRole('group', { name: en.pulse.viewSwitchLabel }));
+    const expanded = () => summaryOf(document.getElementById('readiness')!);
     await renderBoard('?meeting=m-2026-10-14#readiness');
-    expect(await findPanel()).toHaveAttribute('open');
+    await findPanel();
+    expect(expanded()).toHaveAttribute('aria-expanded', 'true');
 
-    // To the pulse check and back: the switch drops the fragment.
-    await user.click(views().getAllByRole('button')[1]!);
+    // To the pulse check and back: the tab drops the fragment.
+    await user.click(screen.getByRole('tab', { name: /^Pulse Check/ }));
     await screen.findByRole('region', { name: en.pulse.answersHeading });
-    expect(screen.queryByRole('group', { name: en.readiness.heading })).toBeNull();
-    await user.click(views().getAllByRole('button')[0]!);
-    expect(await findPanel()).not.toHaveAttribute('open');
+    expect(queryPanel()).toBeNull();
+    await user.click(screen.getByRole('tab', { name: en.teamHeader.board }));
+    await findPanel();
+    expect(expanded()).toHaveAttribute('aria-expanded', 'false');
 
     // From the address again, then on to the next coming meeting.
     cleanup();
     await renderBoard('?meeting=m-2026-10-14#readiness');
-    expect(await findPanel()).toHaveAttribute('open');
-    const panel = () => screen.getByRole('group', { name: en.readiness.heading });
-    const meetings = screen.getByLabelText(en.board.meetingSelectLabel);
-    await user.selectOptions(meetings, 'm-2026-10-21');
-
-    await waitFor(() => expect(panel()).toHaveTextContent('Lead time'));
-    expect(panel()).not.toHaveAttribute('open');
+    await findPanel();
+    expect(expanded()).toHaveAttribute('aria-expanded', 'true');
+    await user.click(screen.getByRole('button', { name: en.board.nextMeeting }));
+    await waitFor(() => expect(expanded()).toHaveTextContent('2 people'));
+    expect(expanded()).toHaveAttribute('aria-expanded', 'false');
 
     // Back to the 14th, whose board is cached, so nothing unmounts the panel while
     // loading: only its key keeps the hand-expanded 21st from carrying over.
-    await user.click(within(panel()).getByRole('heading', { name: en.readiness.heading }));
-    await waitFor(() => expect(panel()).toHaveAttribute('open'));
-    await user.selectOptions(meetings, 'm-2026-10-14');
-    await waitFor(() => expect(panel()).toHaveTextContent('NPS'));
-    expect(panel()).not.toHaveAttribute('open');
+    await user.click(expanded());
+    await waitFor(() => expect(expanded()).toHaveAttribute('aria-expanded', 'true'));
+    await user.click(screen.getByRole('button', { name: en.board.previousMeeting }));
+    await waitFor(() => expect(expanded()).toHaveTextContent('3 people'));
+    expect(expanded()).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('is not scrolled to without the fragment', async () => {
@@ -401,7 +400,7 @@ describe('the addresses of those who owe data are copied', () => {
     await user.click(within(panel).getByRole('button', { name: en.readiness.copy }));
 
     expect(await within(panel).findByRole('status')).toHaveTextContent(en.readiness.copyFailed);
-    const field = within(panel).getByRole<HTMLTextAreaElement>('textbox', {
+    const field = within(panel).getByRole<HTMLInputElement>('textbox', {
       name: en.readiness.addressesLabel,
     });
     const list = `${LEADER}; ${JAN}; ${KASIA}`;
@@ -435,7 +434,7 @@ describe('the addresses of those who owe data are copied', () => {
     const pulse = section(panel, en.readiness.pulseHeading);
     expect(pulse).toHaveTextContent('2 members have not answered');
     expect(within(pulse).queryByRole('listitem')).toBeNull();
-    expect(panel).toHaveTextContent('3 people still owe data');
+    expect(panel).toHaveTextContent('3 people have not handed in their data yet');
     expect(panel).toHaveTextContent(en.readiness.ownersOnly);
 
     await user.click(within(panel).getByRole('button', { name: en.readiness.copy }));

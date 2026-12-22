@@ -22,7 +22,7 @@ import { useCurrentUser } from '../auth/useCurrentUser';
 import { AssignedItems } from './AssignedItems';
 import { MyTeams } from './MyTeams';
 import { UpcomingMeetings } from './UpcomingMeetings';
-import { useDashboardDates } from './dates';
+import { useShortDates } from '../../i18n/shortDates';
 import { todayInWarsaw } from './plan';
 import { useDashboardSummary } from './useDashboardSummary';
 
@@ -30,7 +30,7 @@ export function DashboardPage() {
   const { t } = useTranslation();
   const summary = useDashboardSummary();
   const user = useCurrentUser().data;
-  const dates = useDashboardDates();
+  const dates = useShortDates();
   const today = todayInWarsaw();
   const name = summary.data?.current_user.display_name ?? user?.display_name;
   const data = summary.data;

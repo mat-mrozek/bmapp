@@ -1,30 +1,32 @@
 /**
- * The board page. One test per scenario of "The board page" in
- * specs/metric-values/spec.md, then what each tile and the navigator show.
+ * The board page. One test per scenario of the board's requirements in
+ * specs/metric-values/spec.md, then the scenarios other capabilities hold it to.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { type InitialEntry, Link, Route, Routes, useLocation } from 'react-router';
-import { BoardPage, defaultMeeting } from './BoardPage';
+import { type InitialEntry, Link, Route, Routes } from 'react-router';
+import { BoardPage } from './BoardPage';
+import { defaultMeeting } from './meetingShown';
 import { renderWithLanguage } from '../../test/render';
-import { isPopoverOpen } from '../../test/popoverStub';
 import { AddressProbe } from '../../test/AddressProbe';
 import { en } from '../../i18n/en';
 import { pl } from '../../i18n/pl';
 import type { Language } from '../../i18n/languages';
-import controls from '../../styles/controls.module.css';
-import styles from './board.module.css';
-import type { BoardMetric, Colour, SparklinePoint } from '../../api/metrics';
+import type { BoardMetric } from '../../api/metrics';
 import {
+  ADMIN,
   board,
   definition,
+  errorResponse,
+  findTile,
   FOUR_MISSING,
   LEADER,
   LEADER_NAME,
   MEETINGS,
   MEMBER,
   MEMBER_NAME,
+  meetingShown,
   MONDAY,
   noItems,
   problem,
@@ -68,20 +70,21 @@ async function renderBoard(
   route: InitialEntry = `/teams/${TEAM_ID}`,
 ) {
   await renderWithLanguage(
-    <Routes>
-      <Route path="/teams/:teamId" element={<BoardPage />} />
-    </Routes>,
+    <>
+      <Routes>
+        <Route path="/teams/:teamId" element={<BoardPage />} />
+        <Route path="*" element={null} />
+      </Routes>
+      <AddressProbe />
+    </>,
     language,
     { route, auth },
   );
-  const catalogue = language === 'en' ? en : pl;
-  await screen.findByRole('heading', {
-    name: catalogue.board.heading.replace('{{name}}', 'Platform'),
-  });
+  await screen.findByRole('heading', { level: 1, name: 'Platform' });
 }
 
-function meetingShown(): string {
-  return (screen.getByLabelText(en.board.meetingSelectLabel) as HTMLSelectElement).value;
+function address(): URLSearchParams {
+  return new URL(screen.getByTestId('address').textContent ?? '', 'http://app').searchParams;
 }
 
 function boardRequests(): string[] {
@@ -90,28 +93,45 @@ function boardRequests(): string[] {
     .filter((url) => url.endsWith('/board'));
 }
 
+/** Answers one kind of read differently from the fixtures. */
+function serveInstead(matches: (url: string) => boolean, answer: () => Response) {
+  const served = fetchMock.getMockImplementation()!;
+  fetchMock.mockImplementation((url: string, init?: RequestInit) =>
+    matches(url) ? Promise.resolve(answer()) : served(url, init),
+  );
+}
+
+const noMeetings = () =>
+  serveInstead(
+    (url) => url.endsWith('/meetings'),
+    () => jsonResponse({ ...MEETINGS, meetings: [] }),
+  );
+
+/** The tiles' names in the order shown, group by group. */
+const tilesIn = (region: HTMLElement) =>
+  within(region)
+    .getAllByRole('listitem')
+    .map((item) => item.textContent);
+
+const COMING = 'm-2026-10-14';
+
 describe('the board page', () => {
-  it('opens on the coming meeting', async () => {
-    // Scenario: The board opens on the coming meeting.
+  it('The board opens on the coming meeting', async () => {
     await renderBoard();
 
-    expect(meetingShown()).toBe('m-2026-10-14');
-    expect(await screen.findByRole('heading', { name: 'Revenue' })).toBeInTheDocument();
-    expect(boardRequests()).toEqual([`/api/teams/${TEAM_ID}/meetings/m-2026-10-14/board`]);
+    expect(meetingShown()).toBe(COMING);
+    expect(await findTile('Revenue')).toBeInTheDocument();
+    expect(boardRequests()).toEqual([`/api/teams/${TEAM_ID}/meetings/${COMING}/board`]);
   });
 
-  it('opens on a meeting held today', () => {
+  it('opens on a meeting held today, and on the latest when none is to come', () => {
     expect(defaultMeeting(MEETINGS.meetings, '2026-10-14')?.date).toBe('2026-10-14');
-  });
-
-  it('opens on the latest meeting when none is still to come', () => {
     expect(defaultMeeting(MEETINGS.meetings, '2026-11-02')?.date).toBe('2026-10-21');
     expect(defaultMeeting([], '2026-11-02')).toBeUndefined();
   });
 
-  it('gives the status and the colour set by hand in words, never colour alone', async () => {
-    // Scenario: Colour is never the only signal.
-    fixtures.boards['m-2026-10-14'] = board('2026-10-14', {
+  it('Colour is never the only signal', async () => {
+    fixtures.boards[COMING] = board('2026-10-14', {
       metrics: [
         tile(),
         tile({
@@ -121,32 +141,18 @@ describe('the board page', () => {
           manual_status: 'red',
           comment: 'Release slipped',
         }),
-        tile({
-          metric: definition({ id: 'metric-nps', name: 'NPS' }),
-          status: 'green',
-          value: '96',
-        }),
+        tile({ metric: definition({ id: 'metric-nps', name: 'NPS' }), status: 'green' }),
       ],
     });
     await renderBoard();
 
-    const tiles = within(await screen.findByRole('region', { name: 'Finance' })).getAllByRole(
-      'listitem',
-    );
-    const badge = (item: HTMLElement) =>
-      within(item).getByRole('button', { name: /^(Green|Amber|Red)\./ });
-    expect(badge(tiles[0]!)).toHaveAccessibleName(/^Amber\. Target: /);
-    expect(badge(tiles[1]!)).toHaveAccessibleName(/^Red\. Colour set by hand\. Target: /);
-    expect(within(tiles[1]!).getByRole('tooltip', { hidden: true })).toHaveTextContent(
-      new RegExp(`^${en.status.red} · ${en.status.setByHand}`),
-    );
-    expect(tiles[1]).toHaveTextContent('Release slipped');
-    expect(badge(tiles[2]!)).toHaveAccessibleName(/^Green\. Target: /);
+    expect(await findTile('Revenue')).toHaveTextContent('Amber');
+    expect(await findTile('Open bugs')).toHaveTextContent('Red · by hand');
+    expect(await findTile('NPS')).toHaveTextContent('Green');
   });
 
-  it('says a board without metrics has none, and links a leader to the settings', async () => {
-    // Scenario: A board without metrics.
-    fixtures.boards['m-2026-10-14'] = board('2026-10-14', {
+  it('A board without metrics', async () => {
+    fixtures.boards[COMING] = board('2026-10-14', {
       metrics: [],
       completeness: { recorded: 0, total: 0, missing: [], owing: 0 },
     });
@@ -157,68 +163,15 @@ describe('the board page', () => {
       'href',
       `/teams/${TEAM_ID}/metrics`,
     );
+    expect(screen.queryByRole('button', { name: en.board.record })).not.toBeInTheDocument();
   });
 
   it('does not offer the settings link in that message to a member', async () => {
-    fixtures.boards['m-2026-10-14'] = board('2026-10-14', { metrics: [] });
+    fixtures.boards[COMING] = board('2026-10-14', { metrics: [] });
     await renderBoard('en', { email: MEMBER });
 
     expect(await screen.findByText(en.board.noMetrics)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: en.board.configureLink })).not.toBeInTheDocument();
-  });
-
-  it('shows each tile’s value, badge, two changes and sparkline', async () => {
-    await renderBoard();
-
-    const tileItem = (await screen.findByRole('heading', { name: 'Revenue' })).closest('li')!;
-    expect(tileItem).toHaveTextContent('90.0 %');
-    expect(tileItem).toHaveTextContent('Target: ≥ 95.0 %');
-    expect(
-      within(tileItem).getByRole('img', {
-        name: 'Since the previous meeting: +5.0\u00a0%, better',
-      }),
-    ).toBeInTheDocument();
-    expect(
-      within(tileItem).getByRole('img', {
-        name: 'Since four meetings earlier: +10.0\u00a0%, better',
-      }),
-    ).toBeInTheDocument();
-    expect(
-      within(tileItem).getByRole('img', { name: 'Revenue over the last meetings: 2' }),
-    ).toBeInTheDocument();
-  });
-
-  it('marks a decline as worse, and a band’s change as neither', async () => {
-    fixtures.boards['m-2026-10-14'] = board('2026-10-14', {
-      metrics: [
-        tile({ change: '-2', improvement: false }),
-        tile({
-          metric: definition({ id: 'metric-band', name: 'Band', direction: 'within_band' }),
-          change: '0.5',
-          improvement: null,
-        }),
-        tile({
-          metric: definition({ id: 'metric-new', name: 'New' }),
-          previous: null,
-          change: null,
-          improvement: null,
-        }),
-      ],
-    });
-    await renderBoard();
-
-    const tiles = within(await screen.findByRole('region', { name: 'Finance' })).getAllByRole(
-      'listitem',
-    );
-    const sincePrevious = (item: HTMLElement) =>
-      within(item).getByRole('img', { name: /^Since the previous meeting/ });
-    expect(sincePrevious(tiles[0]!)).toHaveAccessibleName(
-      'Since the previous meeting: −2.0\u00a0%, worse',
-    );
-    expect(sincePrevious(tiles[1]!)).toHaveAccessibleName(
-      'Since the previous meeting: +0.5\u00a0%, neither better nor worse',
-    );
-    expect(sincePrevious(tiles[2]!)).toHaveAccessibleName(en.tile.previousNone);
   });
 
   it("Tiles follow the board's layout", async () => {
@@ -227,7 +180,7 @@ describe('the board page', () => {
     // "Delivery" (position 2) holds no metric, so nothing on the board names it.
     const at = (name: string, group: typeof finance | null, position: number) =>
       tile({ metric: definition({ id: `metric-${name}`, name, group, position }) });
-    fixtures.boards['m-2026-10-14'] = board('2026-10-14', {
+    fixtures.boards[COMING] = board('2026-10-14', {
       metrics: [
         at('Morale', null, 0),
         at('Bugs', quality, 1),
@@ -237,142 +190,77 @@ describe('the board page', () => {
     });
     await renderBoard();
 
-    await screen.findByRole('region', { name: 'Finance' });
-    const sections = screen
-      .getAllByRole('region')
-      .filter((region) =>
-        ['Finance', 'Quality', en.board.noGroup].includes(region.ariaLabel ?? ''),
-      );
-    expect(sections.map((region) => region.getAttribute('aria-label'))).toEqual([
+    await findTile('Revenue');
+    const headings = within(screen.getByTestId('board-metrics')).getAllByRole('heading');
+    expect(headings.map((heading) => heading.textContent)).toEqual([
       'Finance',
       'Quality',
       en.board.noGroup,
     ]);
-    const names = (region: HTMLElement) =>
-      within(region)
-        .getAllByRole('heading', { level: 3 })
-        .map((heading) => heading.textContent);
-    expect(names(sections[1]!)).toEqual(['Defects', 'Bugs']);
-    expect(names(sections[2]!)).toEqual(['Morale']);
-    expect(screen.queryByRole('region', { name: 'Delivery' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Delivery' })).not.toBeInTheDocument();
+    expect(tilesIn(screen.getByRole('region', { name: 'Quality' }))).toEqual([
+      expect.stringMatching(/^Defects/),
+      expect.stringMatching(/^Bugs/),
+    ]);
+    expect(tilesIn(screen.getByRole('region', { name: en.board.noGroup }))).toEqual([
+      expect.stringMatching(/^Morale/),
+    ]);
   });
 
-  it('a hidden metric has no tile', async () => {
-    // Scenario: A hidden metric has no tile.
+  it('A hidden metric has no tile', async () => {
     const headcount = { id: 'g-headcount', name: 'Headcount', position: 0 };
-    fixtures.boards['m-2026-10-14'] = board('2026-10-14', {
-      // The switch's count is the server's, and counts the hidden metric too.
+    const metric = (name: string, position: number, hidden: boolean) =>
+      definition({ id: `metric-${position}`, name, group: headcount, position, hidden });
+    fixtures.boards[COMING] = board('2026-10-14', {
+      // The state's count is the server's, and counts the hidden metric too.
       completeness: { recorded: 2, total: 2, missing: [], owing: 0 },
       metrics: [
-        tile({
-          metric: definition({
-            id: 'metric-zatrudnienie',
-            name: 'Zatrudnienie',
-            group: headcount,
-            position: 0,
-            hidden: true,
-          }),
-          value: '412',
-        }),
-        tile({
-          metric: definition({
-            id: 'metric-zatrudnienie-delta',
-            name: 'Zatrudnienie delta',
-            group: headcount,
-            position: 1,
-          }),
-          value: '3',
-        }),
+        tile({ metric: metric('Zatrudnienie', 0, true), value: '412' }),
+        tile({ metric: metric('Zatrudnienie delta', 1, false), value: '3' }),
       ],
     });
     await renderBoard();
 
-    const section = await screen.findByRole('region', { name: 'Headcount' });
-    expect(
-      within(section)
-        .getAllByRole('heading', { level: 3 })
-        .map((heading) => heading.textContent),
-    ).toEqual(['Zatrudnienie delta']);
-    expect(screen.queryByRole('heading', { name: 'Zatrudnienie' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Metrics 2/2' })).toBeInTheDocument();
+    expect(tilesIn(await screen.findByRole('region', { name: 'Headcount' }))).toEqual([
+      expect.stringMatching(/^Zatrudnienie delta/),
+    ]);
+    expect(screen.getByTestId('meeting-state')).toHaveTextContent('2 of 2 values in');
+    expect(screen.getByRole('button', { name: 'All · 1' })).toBeInTheDocument();
   });
 
-  it('a group of hidden metrics is left out', async () => {
-    // Scenario: A group of hidden metrics is left out.
+  it('A group of hidden metrics is left out', async () => {
     const base = { id: 'g-base', name: 'Base values', position: 1 };
-    fixtures.boards['m-2026-10-14'] = board('2026-10-14', {
+    fixtures.boards[COMING] = board('2026-10-14', {
       metrics: [
         tile(),
         tile({
-          metric: definition({
-            id: 'metric-base',
-            name: 'Headcount base',
-            group: base,
-            position: 0,
-            hidden: true,
-          }),
+          metric: definition({ id: 'metric-base', name: 'Base', group: base, hidden: true }),
         }),
       ],
     });
     await renderBoard();
 
     await screen.findByRole('region', { name: 'Finance' });
-    expect(screen.queryByRole('region', { name: 'Base values' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Base values' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Headcount base' })).not.toBeInTheDocument();
   });
 
-  it('a tile names the project', async () => {
-    // Scenario: A tile names the project (projects-and-products).
-    fixtures.boards['m-2026-10-14'] = board('2026-10-14', {
-      metrics: [
-        tile({
-          metric: definition({
-            id: 'metric-budget',
-            name: 'Budget consumed',
-            project: { id: 'prj-1', code: 'PRJ-042', name: 'Billing rewrite', active: true },
-          }),
-        }),
-      ],
-    });
-    await renderBoard();
-
-    const tileHeading = await screen.findByRole('heading', { name: 'PRJ-042 · Budget consumed' });
-    expect(tileHeading).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', {
-        name: en.board.detailsLabel.replace('{{name}}', 'PRJ-042 · Budget consumed'),
-      }),
-    ).toBeInTheDocument();
-  });
-
-  it('moves between meetings and remembers which one in the address', async () => {
+  it('A board that cannot be loaded can be tried again', async () => {
     const user = userEvent.setup();
+    const answer = fixtures.boards[COMING]!;
+    delete fixtures.boards[COMING];
     await renderBoard();
+    expect(await screen.findByRole('alert')).toHaveTextContent(en.board.loadFailed);
 
-    await user.click(screen.getByRole('button', { name: `← ${en.board.previousMeeting}` }));
+    fixtures.boards[COMING] = answer;
+    await user.click(screen.getByRole('button', { name: en.home.retry }));
 
-    expect(meetingShown()).toBe('m-2026-10-07');
-    expect(boardRequests().at(-1)).toBe(`/api/teams/${TEAM_ID}/meetings/m-2026-10-07/board`);
-    await user.selectOptions(screen.getByLabelText(en.board.meetingSelectLabel), 'm-2026-09-30');
-    expect(meetingShown()).toBe('m-2026-09-30');
-    expect(screen.getByRole('button', { name: `← ${en.board.previousMeeting}` })).toBeDisabled();
+    expect(await findTile('Revenue')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('opens on the meeting the address names', async () => {
-    await renderBoard('en', { email: MEMBER }, `/teams/${TEAM_ID}?meeting=m-2026-09-30`);
-
-    expect(meetingShown()).toBe('m-2026-09-30');
-  });
-
-  it('says when a team has no meetings yet', async () => {
-    const served = fetchMock.getMockImplementation()!;
-    fetchMock.mockImplementation((url: string, init?: RequestInit) =>
-      url.endsWith('/meetings')
-        ? Promise.resolve(jsonResponse({ ...MEETINGS, meetings: [] }))
-        : served(url, init),
-    );
+  it('A team without meetings', async () => {
+    fixtures.items = noItems();
+    fixtures.items.problems.active = [problem()];
+    noMeetings();
     await renderBoard();
 
     expect(screen.getByText(en.board.noMeetings)).toBeInTheDocument();
@@ -380,584 +268,132 @@ describe('the board page', () => {
       'href',
       `/teams/${TEAM_ID}/meetings`,
     );
+    expect(await screen.findByText('Builds are flaky')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: en.board.record })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: en.teamHeader.present })).not.toBeInTheDocument();
   });
 
-  it('opens a metric’s detail over the board and closes it again', async () => {
+  it('says a team that does not exist is not found', async () => {
+    serveInstead(
+      (url) => url.endsWith(`/teams/${TEAM_ID}`),
+      () => errorResponse(404, null, 'team.not_found'),
+    );
+    await renderWithLanguage(
+      <Routes>
+        <Route path="/teams/:teamId" element={<BoardPage />} />
+      </Routes>,
+      'en',
+      { route: `/teams/${TEAM_ID}` },
+    );
+
+    expect(await screen.findByRole('heading', { name: en.board.notFound })).toBeInTheDocument();
+  });
+
+  it('shows placeholders while the meeting is on its way', async () => {
+    const served = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation((url: string, init?: RequestInit) =>
+      url.endsWith('/board') ? new Promise(() => undefined) : served(url, init),
+    );
+    await renderBoard();
+
+    expect(screen.getByText(en.board.loading)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: en.items.problemsHeading })).toBeInTheDocument();
+  });
+
+  it('The board carries no back link', async () => {
+    await renderBoard(
+      'en',
+      { email: MEMBER },
+      { pathname: `/teams/${TEAM_ID}`, state: { from: { screen: 'myTeams', path: '/my-teams' } } },
+    );
+
+    expect(screen.queryByRole('link', { name: en.back.myTeams })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Back to/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("the board's meeting navigator", () => {
+  const chooser = () => screen.getByRole('button', { name: /^Meeting / });
+
+  it('A meeting is chosen from the menu', async () => {
     const user = userEvent.setup();
     await renderBoard();
 
-    await user.click(await screen.findByRole('button', { name: 'Details: Revenue' }));
-    const dialog = screen.getByRole('dialog', { name: 'Revenue' });
-    expect(await within(dialog).findByText('Ahead of plan')).toBeInTheDocument();
-    await user.keyboard('{Escape}');
-
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  });
-
-  it('reads in Polish, numbers included', async () => {
-    await renderBoard('pl');
-
-    const tileItem = (await screen.findByRole('heading', { name: 'Revenue' })).closest('li')!;
-    expect(tileItem).toHaveTextContent('90,0 %');
-    expect(
-      within(tileItem).getByRole('img', { name: 'Od poprzedniego spotkania: +5,0\u00a0%, lepiej' }),
-    ).toBeInTheDocument();
-    expect(tileItem).toHaveTextContent('Cel: ≥ 95,0 %');
-    expect(within(tileItem).getByRole('tooltip', { hidden: true })).toHaveTextContent(
-      pl.status.amber,
-    );
-    expect(screen.getByRole('option', { name: 'Spotkanie śr., 14 paź 2026' })).toBeInTheDocument();
-  });
-
-  it('links to the meetings page and the metric settings', async () => {
-    await renderBoard();
-
-    expect(screen.getByRole('link', { name: en.board.meetingsLink })).toHaveAttribute(
-      'href',
-      `/teams/${TEAM_ID}/meetings`,
-    );
-    expect(screen.getByRole('link', { name: en.board.settingsLink })).toHaveAttribute(
-      'href',
-      `/teams/${TEAM_ID}/metrics`,
-    );
-  });
-
-  // Scenario: The board does not link to projects and products (projects-and-products).
-  it('does not link to the projects and products', async () => {
-    await renderBoard();
-
-    expect(
-      screen.queryByRole('link', { name: en.projectsAndProducts.list.heading }),
-    ).not.toBeInTheDocument();
-    expect(document.querySelector('a[href$="/projects-and-products"]')).not.toBeInTheDocument();
-  });
-
-  it('shows a meeting that no longer exists as an error, not a blank board', async () => {
-    delete fixtures.boards['m-2026-10-14'];
-    await renderBoard();
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(en.errors['meeting.not_found']);
-  });
-});
-
-/** The one tile shown at the coming meeting, after the board has loaded. */
-async function onlyTile(entry: BoardMetric, language: Language = 'en'): Promise<HTMLElement> {
-  fixtures.boards['m-2026-10-14'] = board('2026-10-14', { metrics: [entry] });
-  await renderBoard(language);
-  return (await screen.findByRole('heading', { name: entry.metric.name })).closest('li')!;
-}
-
-/** The badge: the one button of a tile that opens a tooltip. */
-function badgeOf(tileItem: HTMLElement): HTMLElement {
-  return within(tileItem)
-    .getAllByRole('button')
-    .find((element) => element.hasAttribute('popovertarget'))!;
-}
-
-const WITH_TARGET = threshold({
-  target_value: '72.3',
-  green_pct: '5',
-  amber_pct: '10',
-  green_lo: '68.685',
-  amber_lo: '65.07',
-});
-
-describe("a tile's status badge", () => {
-  it.each([
-    ['en', 'Target: 72.3 %'],
-    ['pl', 'Cel: 72,3 %'],
-  ] as const)('The badge names the target value (%s)', async (language, text) => {
-    const tileItem = await onlyTile(
-      tile({ status: 'green', value: '73', threshold: WITH_TARGET }),
-      language,
-    );
-
-    const badge = badgeOf(tileItem);
-    // The text is matched with its spaces normalised, the no-break one included.
-    expect(badge).toHaveTextContent(text.replace(/\s/g, ' '));
-    expect(badge).toHaveAttribute('data-status', 'green');
-  });
-
-  it('A version without a target value names its boundaries', async () => {
-    const tileItem = await onlyTile(
-      tile({
-        metric: definition({ direction: 'lower_is_better', unit: '', decimals: 0 }),
-        status: 'green',
-        value: '4',
-        threshold: threshold({ green_lo: null, amber_lo: null, green_hi: '5', amber_hi: '8' }),
-      }),
-    );
-
-    expect(badgeOf(tileItem)).toHaveTextContent('Target: ≤ 5');
-  });
-
-  it('A band without a target value names the band', async () => {
-    const tileItem = await onlyTile(
-      tile({
-        metric: definition({ direction: 'within_band', unit: '', decimals: 0 }),
-        status: 'green',
-        value: '100',
-        threshold: threshold({
-          green_lo: '90',
-          green_hi: '110',
-          amber_lo: '85',
-          amber_hi: '115',
-        }),
-      }),
-    );
-
-    expect(badgeOf(tileItem)).toHaveTextContent('Target: 90–110');
-  });
-
-  it('No number makes the badge grey', async () => {
-    const tileItem = await onlyTile(tile({ value: null, status: 'no_data' }));
-
-    const badge = badgeOf(tileItem);
-    // Only green, amber and red are filled in their colour; the rest take --status-none.
-    expect(badge).toHaveAttribute('data-status', 'no_data');
-    expect(badge).toHaveTextContent('Target: ≥ 95.0 %');
-    expect(badge).toHaveAccessibleName(`${en.status.no_data}. Target: ≥\u00a095.0\u00a0%`);
-  });
-
-  it('A metric without a threshold', async () => {
-    const tileItem = await onlyTile(tile({ threshold: null, status: 'no_threshold' }));
-
-    const badge = badgeOf(tileItem);
-    expect(badge).toHaveAttribute('data-status', 'no_threshold');
-    expect(badge).toHaveTextContent(en.threshold.none);
-  });
-
-  it('The badge names the status in words', async () => {
-    const tileItem = await onlyTile(
-      tile({ status: 'red', set_by_hand: true, manual_status: 'red', comment: 'Release slipped' }),
-    );
-
-    expect(badgeOf(tileItem)).toHaveAccessibleName('Red. Colour set by hand. Target: ≥ 95.0 %');
-    expect(within(tileItem).getByText('✎')).toHaveAttribute('aria-hidden', 'true');
-  });
-
-  it('The threshold is no longer printed on the tile', async () => {
-    const tileItem = await onlyTile(tile());
-
-    const outside = tileItem.cloneNode(true) as HTMLElement;
-    outside.querySelector('[role="tooltip"]')!.remove();
-    expect(outside).not.toHaveTextContent('Green from');
-    expect(outside).not.toHaveTextContent('amber from');
-    expect(within(tileItem).getByRole('tooltip', { hidden: true })).toHaveTextContent(
-      'Green from 95.0 %, amber from 85.0 %',
-    );
-  });
-});
-
-describe('the threshold definition over the badge', () => {
-  const TEN = threshold({
-    target_value: '10',
-    green_pct: '5',
-    amber_pct: '10',
-    green_lo: '9.5',
-    amber_lo: '9',
-  });
-  const DEFINITION = 'Target value 10.0 % · green −5% · amber −10%';
-
-  /*
-   * Hover, keyboard focus, Escape and one tooltip at a time are the browser's
-   * own (`interestfor`, `popover="hint"`), proved in Playwright on Chromium
-   * (e2e/record-meeting-metrics.spec.ts). jsdom has a press.
-   */
-  it('Tapping the badge shows the threshold', async () => {
-    const user = userEvent.setup();
-    const tileItem = await onlyTile(tile({ threshold: TEN }));
-    const badge = badgeOf(tileItem);
-    const tooltip = within(tileItem).getByRole('tooltip', { hidden: true });
-    expect(badge).toHaveAttribute('aria-expanded', 'false');
-    expect(isPopoverOpen(tooltip)).toBe(false);
-
-    await user.click(badge);
-
-    expect(isPopoverOpen(tooltip)).toBe(true);
-    expect(badge).toHaveAttribute('aria-expanded', 'true');
-    expect(tooltip).toHaveTextContent(en.status.amber);
-    expect(tooltip).toHaveTextContent(DEFINITION);
-
-    await user.click(badge);
-    expect(isPopoverOpen(tooltip)).toBe(true);
-  });
-});
-
-describe("a RAG metric's tile", () => {
-  it('A red tile in Polish', async () => {
-    const tileItem = await onlyTile(ragTile({ rag: 'red', status: 'red' }), 'pl');
-
-    expect(tileItem.querySelector(`.${styles.tileValue}`)).toHaveTextContent(/^Czerwony$/);
-    expect(tileItem).toHaveAttribute('data-status', 'red');
-    expect(
-      within(tileItem).getByRole('img', {
-        name: 'Od poprzedniego spotkania: było: Czerwony, lepiej',
-      }),
-    ).toBeInTheDocument();
-  });
-
-  it('No status yet', async () => {
-    const tileItem = await onlyTile(ragTile({ rag: null, status: 'no_data', comment: null }));
-
-    expect(tileItem.querySelector(`.${styles.tileValue}`)).toHaveTextContent(/^—$/);
-  });
-
-  it('draws its sparkline on three levels, red lowest, with a gap for no status', async () => {
-    const point = (day: number, rag: Colour | null): SparklinePoint => ({
-      meeting_id: `m-${day}`,
-      date: `2026-09-0${day}`,
-      value: null,
-      rag,
-      status: rag ?? 'no_data',
-    });
-    const tileItem = await onlyTile(
-      ragTile({
-        sparkline: [point(1, 'green'), point(2, 'amber'), point(3, null), point(4, 'red')],
-      }),
-    );
-
-    const dots = [
-      ...within(tileItem)
-        .getByRole('img', { name: 'Health over the last meetings: 4' })
-        .querySelectorAll('circle'),
-    ];
-    expect(dots.map((dot) => dot.getAttribute('fill'))).toEqual([
-      'var(--status-green)',
-      'var(--status-amber)',
-      'var(--status-red)',
+    await user.click(chooser());
+    const meetings = screen.getAllByRole('menuitemradio');
+    // Latest first, the one shown marked.
+    expect(meetings.map((item) => item.textContent)).toEqual([
+      'Meeting Wed 21.10.2026, 13:00',
+      'Meeting Wed 14.10.2026, 13:00',
+      'Meeting Wed 07.10.2026, 13:00',
+      'Meeting Wed 30.09.2026, 13:00',
     ]);
-    const [green, amber, red] = dots.map((dot) => Number(dot.getAttribute('cy')));
-    expect(green!).toBeLessThan(amber!);
-    expect(red! - amber!).toBeCloseTo(amber! - green!);
-  });
-});
+    expect(meetings[1]).toHaveAttribute('aria-checked', 'true');
+    await user.click(meetings[3]!);
 
-describe("a tile's two change indicators", () => {
-  const previous = (item: HTMLElement) =>
-    within(item).getByRole('img', { name: /^Since the previous meeting/ });
-  const four = (item: HTMLElement) =>
-    within(item).getByRole('img', { name: /^Since four meetings earlier/ });
-
-  it('Both indicators for a one-sided metric', async () => {
-    const tileItem = await onlyTile(
-      tile({
-        metric: definition({ unit: '', decimals: 0 }),
-        value: '90',
-        previous: '85',
-        change: '5',
-        improvement: true,
-        previous_4: '95',
-        change_4: '-5',
-        improvement_4: false,
-      }),
-    );
-
-    expect(previous(tileItem)).toHaveAttribute('data-improvement', 'true');
-    expect(previous(tileItem)).toHaveTextContent('▲+5');
-    expect(four(tileItem)).toHaveAttribute('data-improvement', 'false');
-    expect(four(tileItem)).toHaveTextContent('▼−5');
+    await waitFor(() => expect(meetingShown()).toBe('m-2026-09-30'));
+    expect(address().get('meeting')).toBe('m-2026-09-30');
+    expect(screen.getByRole('button', { name: en.board.previousMeeting })).toBeDisabled();
   });
 
-  it("A band metric's arrows are neutral", async () => {
-    const tileItem = await onlyTile(
-      tile({
-        metric: definition({ direction: 'within_band', unit: '', decimals: 0 }),
-        value: '104',
-        previous: '100',
-        change: '4',
-        improvement: null,
-      }),
-    );
-
-    expect(previous(tileItem)).toHaveAttribute('data-improvement', 'null');
-    expect(previous(tileItem)).toHaveTextContent('▲+4');
-  });
-
-  it('No change shows a level arrow', async () => {
-    const tileItem = await onlyTile(
-      tile({
-        metric: definition({ unit: '', decimals: 0 }),
-        value: '90',
-        previous: '90',
-        change: '0',
-        improvement: null,
-      }),
-    );
-
-    expect(previous(tileItem)).toHaveAttribute('data-improvement', 'null');
-    expect(previous(tileItem)).toHaveTextContent(/^→0/);
-  });
-
-  it('Nothing to compare shows a dash', async () => {
-    const tileItem = await onlyTile(
-      tile({ previous_4: null, change_4: null, improvement_4: null }),
-    );
-
-    expect(four(tileItem)).toHaveTextContent(/^–/);
-    expect(four(tileItem)).not.toHaveTextContent(/[▲▼→]/);
-    expect(four(tileItem)).toHaveAccessibleName(en.tile.fourNone);
-  });
-
-  it.each([
-    [
-      'en',
-      'Since the previous meeting: +5.0 %, better',
-      'Since four meetings earlier: −2.0 %, worse',
-    ],
-    [
-      'pl',
-      'Od poprzedniego spotkania: +5,0 %, lepiej',
-      'Od czwartego spotkania wstecz: −2,0 %, gorzej',
-    ],
-  ] as const)('The indicators are named in words (%s)', async (language, first, second) => {
-    const tileItem = await onlyTile(
-      tile({ previous_4: '92', change_4: '-2', improvement_4: false }),
-      language,
-    );
-
-    expect(within(tileItem).getByRole('img', { name: first })).toBeInTheDocument();
-    expect(within(tileItem).getByRole('img', { name: second })).toBeInTheDocument();
-  });
-
-  it('names a band indicator as neither better nor worse', async () => {
-    const tileItem = await onlyTile(
-      tile({
-        metric: definition({ direction: 'within_band' }),
-        change: '0.5',
-        improvement: null,
-      }),
-    );
-
-    expect(previous(tileItem)).toHaveAccessibleName(
-      'Since the previous meeting: +0.5 %, neither better nor worse',
-    );
-  });
-});
-
-function Address() {
-  const location = useLocation();
-  return <output data-testid="address">{location.search}</output>;
-}
-
-async function renderWithAddress(query: string) {
-  await renderWithLanguage(
-    <Routes>
-      <Route
-        path="/teams/:teamId"
-        element={
-          <>
-            <BoardPage />
-            <Address />
-          </>
-        }
-      />
-    </Routes>,
-    'en',
-    { route: `/teams/${TEAM_ID}${query}`, auth: { email: MEMBER } },
-  );
-  await screen.findByRole('heading', { name: en.board.heading.replace('{{name}}', 'Platform') });
-}
-
-function address(): URLSearchParams {
-  return new URLSearchParams(screen.getByTestId('address').textContent ?? '');
-}
-
-describe("the board's controls follow the one button scheme", () => {
-  // specs/appearance/spec.md. jsdom applies no CSS-module styles, so the look
-  // is asserted by class: what each class draws is pinned by controls.test.ts.
-  const BUTTON = controls.button!;
-  const DEFAULT = controls.default!;
-  const SEGMENTED = controls.segmented!;
-  const LINK = controls.link!;
-
-  it('The chosen view is filled', async () => {
-    await renderBoard();
-
-    const views = screen.getByRole('group', { name: en.pulse.viewSwitchLabel });
-    expect(views).toHaveClass(SEGMENTED);
-    const segments = within(views).getAllByRole('button');
-    expect(segments[0]).toHaveTextContent(en.pulse.metricsView);
-    expect(segments[0]).toHaveAttribute('aria-pressed', 'true');
-    for (const other of segments.slice(1)) {
-      expect(other).toHaveAttribute('aria-pressed', 'false');
-    }
-  });
-
-  it("The board's own links are links", async () => {
-    await renderBoard();
-
-    for (const name of [en.board.meetingsLink, en.board.settingsLink]) {
-      const link = screen.getByRole('link', { name });
-      expect(link).toHaveClass(LINK);
-      expect(link).not.toHaveClass(BUTTON);
-      // The icon is a picture only: the caption alone names the link.
-      expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-    }
-    for (const name of [en.board.previousMeeting, en.board.nextMeeting]) {
-      expect(screen.getByRole('button', { name: new RegExp(name) })).toHaveClass(BUTTON);
-    }
-  });
-
-  it('fills the Record values toggle only while it is pressed', async () => {
+  it('steps to the previous meeting, and opens on the one the address names', async () => {
     const user = userEvent.setup();
-    await renderBoard();
-
-    const off = await screen.findByRole('button', { name: en.board.record });
-    expect(off).toHaveClass(BUTTON);
-    expect(off).not.toHaveClass(DEFAULT);
-    expect(off).toHaveAttribute('aria-pressed', 'false');
-
-    await user.click(off);
-
-    const on = await screen.findByRole('button', { name: en.board.showTiles });
-    expect(on).toHaveClass(BUTTON);
-    expect(on).not.toHaveClass(DEFAULT);
-    expect(on).toHaveAttribute('aria-pressed', 'true');
-  });
-});
-
-describe('the recording view has its own address', () => {
-  it('The recording view survives a reload', async () => {
-    const user = userEvent.setup();
-    await renderWithAddress('?meeting=m-2026-10-07');
-    await user.click(await screen.findByRole('button', { name: en.board.record }));
-
-    expect(address().get('mode')).toBe('record');
-    expect(address().get('meeting')).toBe('m-2026-10-07');
-
-    const reloaded = `?${address().toString()}`;
-    cleanup();
-    await renderWithLanguage(
-      <Routes>
-        <Route path="/teams/:teamId" element={<BoardPage />} />
-      </Routes>,
-      'en',
-      { route: `/teams/${TEAM_ID}${reloaded}`, auth: { email: MEMBER } },
-    );
-
-    expect(
-      await screen.findByRole('region', { name: /Values at the meeting on/ }),
-    ).toBeInTheDocument();
+    await renderBoard('en', { email: MEMBER }, `/teams/${TEAM_ID}?meeting=m-2026-10-07`);
     expect(meetingShown()).toBe('m-2026-10-07');
-    expect(screen.getByRole('button', { name: en.board.showTiles })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+
+    await user.click(screen.getByRole('button', { name: en.board.previousMeeting }));
+
+    expect(meetingShown()).toBe('m-2026-09-30');
+    expect(boardRequests().at(-1)).toBe(`/api/teams/${TEAM_ID}/meetings/m-2026-09-30/board`);
   });
 
-  it('Closing the recording view updates the address', async () => {
+  it("The meeting's state is one sentence", async () => {
     const user = userEvent.setup();
-    await renderWithAddress('?meeting=m-2026-10-14&mode=record');
-    await screen.findByRole('region', { name: /Values at the meeting on/ });
-
-    await user.click(screen.getByRole('button', { name: en.board.showTiles }));
-
-    await waitFor(() => expect(address().get('mode')).toBeNull());
-    expect(address().get('meeting')).toBe('m-2026-10-14');
-    expect(
-      screen.queryByRole('region', { name: /Values at the meeting on/ }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: en.board.record })).toBeInTheDocument();
-  });
-
-  it('keeps the recording view open when moving between meetings', async () => {
-    const user = userEvent.setup();
-    await renderWithAddress('?meeting=m-2026-10-14&mode=record');
-    await screen.findByRole('region', { name: /Values at the meeting on/ });
-
-    await user.click(screen.getByRole('button', { name: `← ${en.board.previousMeeting}` }));
-
-    expect(address().get('meeting')).toBe('m-2026-10-07');
-    expect(address().get('mode')).toBe('record');
-  });
-
-  it('ignores a recording mode asked of another view', async () => {
-    await renderWithLanguage(
-      <Routes>
-        <Route path="/teams/:teamId" element={<BoardPage />} />
-      </Routes>,
-      'en',
-      { route: `/teams/${TEAM_ID}?view=archived&mode=record`, auth: { email: MEMBER } },
-    );
-
-    await screen.findByRole('button', { name: en.archive.view, pressed: true });
-    expect(
-      screen.queryByRole('region', { name: /Values at the meeting on/ }),
-    ).not.toBeInTheDocument();
-  });
-});
-
-describe('the problems and tasks column is wider', () => {
-  // jsdom lays nothing out: the widths are pinned by the stylesheet and the
-  // e2e suite, and here by which grid the board draws.
-  const LAYOUT = styles.layout!;
-
-  it('The recording view takes the full width', async () => {
-    const user = userEvent.setup();
-    await renderBoard();
-    const lists = await screen.findByRole('complementary', { name: en.items.listsLabel });
-    expect(lists.parentElement).toHaveClass(LAYOUT);
-
-    await user.click(screen.getByRole('button', { name: en.board.record }));
-
-    const view = await screen.findByRole('region', { name: /Values at the meeting on/ });
-    expect(
-      screen.queryByRole('complementary', { name: en.items.listsLabel }),
-    ).not.toBeInTheDocument();
-    // No two-column grid around the listing: its column is the board's width.
-    expect(view.closest(`.${LAYOUT}`)).toBeNull();
-    expect(document.querySelector(`.${LAYOUT}`)).toBeNull();
-  });
-});
-
-describe('the view switch counts the recorded metrics', () => {
-  function countedBoard(recorded: number) {
-    return board('2026-10-14', { completeness: { recorded, total: 14, missing: [], owing: 0 } });
-  }
-
-  it('The metrics switch shows the count', async () => {
-    fixtures.boards['m-2026-10-14'] = countedBoard(12);
-    await renderBoard();
-
-    expect(await screen.findByRole('button', { name: 'Metrics 12/14' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-  });
-
-  it('The count follows a recorded value', async () => {
-    fixtures.boards['m-2026-10-14'] = countedBoard(12);
-    fixtures.write = () => {
-      fixtures.boards['m-2026-10-14'] = countedBoard(13);
-      return jsonResponse({});
+    const counted = (recorded: number) => ({ recorded, total: 7, missing: [], owing: 0 });
+    fixtures.boards['m-2026-10-07'] = board('2026-10-07', { completeness: counted(6) });
+    fixtures.boards[COMING] = board('2026-10-14', { completeness: counted(2) });
+    fixtures.pulse = {
+      'm-2026-10-07': pulseResults('m-2026-10-07', { answered: 4, members: 4 }),
+      [COMING]: pulseResults(COMING, { answered: 0, members: 4 }),
     };
-    const user = userEvent.setup();
-    await renderBoard('en', { email: MEMBER }, `/teams/${TEAM_ID}?mode=record`);
-    await screen.findByRole('button', { name: 'Metrics 12/14' });
+    await renderBoard('pl', { email: MEMBER }, `/teams/${TEAM_ID}?meeting=m-2026-10-07`);
 
-    const field = await screen.findByRole('textbox', { name: 'Value: Revenue' });
-    await user.clear(field);
-    await user.type(field, '95');
-    await user.tab();
-
-    expect(await screen.findByRole('button', { name: 'Metrics 13/14' })).toBeInTheDocument();
+    const state = screen.getByTestId('meeting-state');
+    await waitFor(() =>
+      expect(state).toHaveTextContent('Zakończone · wpisano 6 z 7 wyników · Pulse Check 4 z 4'),
+    );
+    await user.click(screen.getByRole('button', { name: pl.board.nextMeeting }));
+    await waitFor(() =>
+      expect(state).toHaveTextContent(
+        'Otwarte (za 2 dni) · wpisano 2 z 7 wyników · Pulse Check 0 z 4',
+      ),
+    );
   });
 
-  it('The count follows a RAG value', async () => {
+  it('A meeting that takes no values says so', async () => {
+    await renderBoard('en', { email: MEMBER }, `/teams/${TEAM_ID}?meeting=m-2026-09-30`);
+
+    await waitFor(() =>
+      expect(screen.getByTestId('meeting-state')).toHaveTextContent(/^Held, read-only · /),
+    );
+  });
+
+  it('follows a recorded value without a reload', async () => {
     const counted = (recorded: number, entry: BoardMetric) =>
       board('2026-10-14', {
         metrics: [entry],
         completeness: { recorded, total: 14, missing: [], owing: 0 },
       });
-    fixtures.boards['m-2026-10-14'] = counted(12, ragTile({ rag: null, comment: null }));
+    fixtures.boards[COMING] = counted(12, ragTile({ rag: null, comment: null }));
     fixtures.write = () => {
-      fixtures.boards['m-2026-10-14'] = counted(13, ragTile({ rag: 'green', comment: null }));
+      fixtures.boards[COMING] = counted(13, ragTile({ rag: 'green', comment: null }));
       return jsonResponse({});
     };
     const user = userEvent.setup();
     await renderBoard('en', { email: MEMBER }, `/teams/${TEAM_ID}?mode=record`);
-    await screen.findByRole('button', { name: 'Metrics 12/14' });
+    await waitFor(() =>
+      expect(screen.getByTestId('meeting-state')).toHaveTextContent('12 of 14 values in'),
+    );
 
     await user.selectOptions(
       await screen.findByRole('combobox', { name: 'RAG status: Health' }),
@@ -965,109 +401,466 @@ describe('the view switch counts the recorded metrics', () => {
     );
     await user.tab();
 
-    expect(await screen.findByRole('button', { name: 'Metrics 13/14' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId('meeting-state')).toHaveTextContent('13 of 14 values in'),
+    );
   });
 });
 
-describe("the board's back link", () => {
-  /** The board, opened by an entry link that recorded where it was opened from. */
-  async function renderFrom(from: unknown, language: Language = 'en', search = '') {
-    await renderWithLanguage(
-      <>
-        <Routes>
-          <Route path="/teams/:teamId" element={<BoardPage />} />
-          <Route path="*" element={null} />
-        </Routes>
-        <AddressProbe />
-      </>,
-      language,
-      {
-        route: { pathname: `/teams/${TEAM_ID}`, search, state: { from } },
-        auth: { email: MEMBER },
-      },
-    );
-    await screen.findByRole('heading', {
-      name: (language === 'en' ? en : pl).board.heading.replace('{{name}}', 'Platform'),
-    });
-  }
+describe("the team's header and tabs", () => {
+  it('The header describes the team', async () => {
+    await renderBoard('pl');
 
-  const viewSwitch = () => screen.getByRole('group', { name: en.pulse.viewSwitchLabel });
-  const viewButton = (index: number) => within(viewSwitch()).getAllByRole('button')[index]!;
-
-  it('The board leads back to the screen it was opened from', async () => {
-    await renderFrom({ screen: 'myMeetings', path: '/my-meetings' });
-
-    await userEvent.click(screen.getByRole('link', { name: en.back.myMeetings }));
-
-    expect(screen.getByTestId('address')).toHaveTextContent(/^\/my-meetings$/);
+    expect(
+      screen.getByText('Lider: Anna Nowak · 2 osoby · spotkania w środy o 13:00'),
+    ).toBeInTheDocument();
   });
 
-  it("The board's own views keep the origin", async () => {
+  it('Recording is the primary action', async () => {
     const user = userEvent.setup();
-    await renderFrom({ screen: 'dashboard', path: '/' });
-    const back = () => screen.getByRole('link', { name: en.back.dashboard });
+    await renderBoard();
 
-    await user.click(viewButton(1));
-    expect(screen.getByTestId('address')).toHaveTextContent('view=pulse');
-    expect(back()).toHaveAttribute('href', '/');
+    const record = await screen.findByRole('button', { name: en.board.record });
+    // One filled button on the page, and it is this one.
+    expect([...document.querySelectorAll('.MuiButton-contained')]).toEqual([record]);
+    await user.click(record);
 
-    await user.click(viewButton(2));
-    expect(screen.getByTestId('address')).toHaveTextContent('view=archived');
-    expect(back()).toHaveAttribute('href', '/');
-
-    await user.click(viewButton(0));
-    expect(screen.getByTestId('address')).not.toHaveTextContent('view=');
-    expect(back()).toHaveAttribute('href', '/');
-
-    // Opening the recording view and moving between meetings are view changes too.
-    await user.click(await screen.findByRole('button', { name: en.board.record }));
-    expect(screen.getByTestId('address')).toHaveTextContent('mode=record');
-    expect(back()).toHaveAttribute('href', '/');
-    await user.click(screen.getByRole('button', { name: `← ${en.board.previousMeeting}` }));
-    expect(screen.getByTestId('address')).toHaveTextContent('meeting=m-2026-10-07');
-    expect(back()).toHaveAttribute('href', '/');
-
-    await user.click(back());
-    expect(screen.getByTestId('address')).toHaveTextContent(/^\/$/);
+    expect(
+      await screen.findByRole('region', { name: /Values at the meeting on/ }),
+    ).toBeInTheDocument();
+    expect(address().get('mode')).toBe('record');
+    expect(address().get('meeting')).toBe(COMING);
   });
 
-  it('The back link reads in Polish', async () => {
-    await renderFrom({ screen: 'dashboard', path: '/' }, 'pl');
+  it('A frozen meeting offers a list', async () => {
+    const frozen = `/teams/${TEAM_ID}?meeting=m-2026-09-30`;
+    await renderBoard('en', { email: MEMBER }, frozen);
+    expect(await screen.findByRole('button', { name: en.board.list })).toBeInTheDocument();
+    expect(document.querySelector('.MuiButton-contained')).toBeNull();
+    cleanup();
 
-    expect(screen.getByRole('link', { name: pl.back.dashboard })).toHaveAttribute('href', '/');
+    await renderBoard('en', { email: ADMIN, isAdmin: true }, frozen);
+    expect(await screen.findByRole('button', { name: en.board.correct })).toBeInTheDocument();
+    expect(document.querySelector('.MuiButton-contained')).toBeNull();
   });
 
-  it('passes itself, with its own origin, to the meetings page and the settings', async () => {
-    const origin = { screen: 'myTeams', path: '/my-teams' };
-    await renderFrom(origin, 'en', '?view=pulse');
+  it('The tabs count the answers and the archive', async () => {
+    fixtures.pulse = { [COMING]: pulseResults(COMING, { answered: 3, members: 4 }) };
+    fixtures.items = noItems();
+    fixtures.items.problems.archived = [problem({ archived: true, stage: 'act' })];
+    fixtures.items.tasks.archived = [task({ archived: true, stage: 'act' })];
+    await renderBoard();
 
-    await userEvent.click(screen.getByRole('link', { name: en.board.meetingsLink }));
+    expect(await screen.findByRole('tab', { name: 'Pulse Check · 3/4' })).toBeInTheDocument();
+    expect(await screen.findByRole('tab', { name: 'Archive · 2' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: en.teamHeader.board })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
 
-    expect(JSON.parse(screen.getByTestId('location-state').textContent!)).toEqual({
-      from: { screen: 'board', path: `/teams/${TEAM_ID}?view=pulse`, state: { from: origin } },
+  it("The board's own links are links", async () => {
+    await renderBoard();
+
+    // Tabs, so no button's border; each is an address of its own.
+    const tab = (name: string) => screen.getByRole('tab', { name });
+    expect(tab(en.teamHeader.meetings)).toHaveAttribute('href', `/teams/${TEAM_ID}/meetings`);
+    expect(tab(en.teamHeader.settings)).toHaveAttribute('href', `/teams/${TEAM_ID}/metrics`);
+    for (const name of [en.board.previousMeeting, en.board.nextMeeting]) {
+      expect(screen.getByRole('button', { name })).toHaveClass('MuiButton-outlined');
+    }
+  });
+
+  it('The More menu leads to the team’s other pages', async () => {
+    const user = userEvent.setup();
+    await renderBoard();
+    await screen.findByRole('tab', { name: /^Pulse Check · / });
+
+    await user.click(screen.getByRole('button', { name: en.teamHeader.more }));
+
+    const addressOf = (name: string) => screen.getByRole('menuitem', { name }).getAttribute('href');
+    expect(addressOf(en.teamHeader.pulseAnswer)).toBe(
+      `/teams/${TEAM_ID}?meeting=${COMING}&view=pulse&mode=answer`,
+    );
+    expect(addressOf(en.teamHeader.members)).toBe(`/teams/${TEAM_ID}/members`);
+    expect(addressOf(en.teamHeader.projectsAndProducts)).toBe(
+      `/teams/${TEAM_ID}/projects-and-products`,
+    );
+  });
+
+  it('offers no answer of one’s own to someone who is not on the team', async () => {
+    const user = userEvent.setup();
+    await renderBoard('en', { email: 'stranger@example.com' });
+    await screen.findByRole('tab', { name: /^Pulse Check · / });
+
+    await user.click(screen.getByRole('button', { name: en.teamHeader.more }));
+
+    expect(screen.queryByRole('menuitem', { name: en.teamHeader.pulseAnswer })).toBeNull();
+  });
+
+  it('A page opened from the board leads back to the board', async () => {
+    await renderBoard('en', { email: MEMBER }, `/teams/${TEAM_ID}?meeting=m-2026-09-30`);
+
+    await userEvent.click(screen.getByRole('tab', { name: en.teamHeader.meetings }));
+
+    expect(JSON.parse(screen.getByTestId('location-state').textContent!)).toMatchObject({
+      from: { screen: 'board', path: `/teams/${TEAM_ID}?meeting=m-2026-09-30` },
     });
+  });
+});
+
+describe('the statuses are summed up and filtered', () => {
+  /** A group per status, so a group left with nothing can be told. */
+  const withStatuses = (...statuses: BoardMetric['status'][]) =>
+    board('2026-10-14', {
+      metrics: statuses.map((status, index) =>
+        tile({
+          metric: definition({
+            id: `metric-${index}`,
+            name: `Metric ${index}`,
+            position: index,
+            group: { id: `g-${status}`, name: `Group ${status}`, position: 0 },
+          }),
+          status,
+          value: status === 'no_data' ? null : '90',
+        }),
+      ),
+    });
+
+  it('The statuses are counted', async () => {
+    fixtures.boards[COMING] = withStatuses(
+      'amber',
+      'green',
+      'green',
+      'amber',
+      'green',
+      'green',
+      'no_data',
+    );
+    await renderBoard('pl');
+
+    await findTile('Metric 0');
+    const chips = [...document.querySelectorAll('.MuiChip-sizeMedium')];
+    expect(chips.map((chip) => chip.textContent)).toEqual(['2 Żółte', '4 Zielone', '1 bez wyniku']);
+  });
+
+  it('Only what needs attention is shown', async () => {
+    const user = userEvent.setup();
+    fixtures.boards[COMING] = withStatuses(
+      'red',
+      'amber',
+      'amber',
+      'green',
+      'green',
+      'no_data',
+      'no_threshold',
+    );
+    await renderBoard();
+
+    const filter = await screen.findByRole('button', { name: 'Needs attention · 3' });
+    expect(filter).toHaveAttribute('aria-pressed', 'false');
+    await user.click(filter);
+
+    expect(filter).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'All · 7' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    expect(screen.getAllByRole('button', { name: /^Metric \d/ })).toHaveLength(3);
+    expect(screen.queryByRole('region', { name: 'Group green' })).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Group red' })).toBeInTheDocument();
+  });
+
+  it('The chosen view is marked selected', async () => {
+    await renderBoard();
+
+    expect(await screen.findByRole('button', { name: 'All · 1' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Needs attention · 1' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+  });
+
+  it('Nothing needs attention', async () => {
+    const user = userEvent.setup();
+    fixtures.boards[COMING] = withStatuses('green', 'green');
+    await renderBoard();
+
+    await user.click(await screen.findByRole('button', { name: 'Needs attention · 0' }));
+
+    expect(screen.getByText(en.overview.nothingNeedsAttention)).toBeInTheDocument();
+  });
+});
+
+/** The one tile shown at the coming meeting, after the board has loaded. */
+async function onlyTile(entry: BoardMetric, language: Language = 'en'): Promise<HTMLElement> {
+  fixtures.boards[COMING] = board('2026-10-14', { metrics: [entry] });
+  await renderBoard(language);
+  return findTile(entry.metric.name);
+}
+
+const chipOf = (tileItem: HTMLElement) => tileItem.querySelector('.MuiChip-root')!;
+
+describe("a tile's status chip", () => {
+  it('The chip names the status', async () => {
+    const named = (name: string) => definition({ id: `metric-${name}`, name });
+    fixtures.boards[COMING] = board('2026-10-14', {
+      metrics: [
+        tile({ metric: named('Judged') }),
+        tile({ metric: named('Missing'), value: null, status: 'no_data' }),
+        tile({ metric: named('Unjudged'), threshold: null, status: 'no_threshold' }),
+      ],
+    });
+    await renderBoard();
+
+    expect(chipOf(await findTile('Judged'))).toHaveTextContent(/^Amber$/);
+    expect(chipOf(await findTile('Missing'))).toHaveTextContent(/^No value$/);
+    expect(chipOf(await findTile('Unjudged'))).toHaveTextContent(/^No threshold$/);
+  });
+
+  it('A colour set by hand is said in the chip', async () => {
+    const tileItem = await onlyTile(tile({ set_by_hand: true, manual_status: 'amber' }));
+
+    expect(chipOf(tileItem)).toHaveTextContent('Amber · by hand');
+  });
+
+  it.each([
+    ['en', 'Target ≥ 99.50 % · “Cluster restart”'],
+    ['pl', 'Cel ≥ 99,50 % · „Cluster restart”'],
+  ] as const)('The tile names the target and the comment (%s)', async (language, text) => {
+    const tileItem = await onlyTile(
+      tile({
+        metric: definition({ decimals: 2 }),
+        threshold: threshold({ target_value: '99.5', green_pct: '0', amber_pct: '5' }),
+        comment: 'Cluster restart',
+      }),
+      language,
+    );
+
+    expect(tileItem).toHaveTextContent(text);
+  });
+
+  it("A RAG metric's tile shows its comment", async () => {
+    const tileItem = await onlyTile(ragTile({ comment: 'Supplier two weeks late' }));
+
+    expect(chipOf(tileItem)).toHaveTextContent('Amber');
+    expect(tileItem).toHaveTextContent('“Supplier two weeks late”');
+    expect(tileItem).not.toHaveTextContent('Target');
+  });
+
+  it("A project's metric on the board", async () => {
+    const tileItem = await (async () => {
+      fixtures.boards[COMING] = board('2026-10-14', {
+        metrics: [
+          tile({
+            metric: definition({
+              name: 'Budget consumed',
+              project: { id: 'prj-1', code: 'PRJ-042', name: 'Billing rewrite', active: true },
+            }),
+          }),
+        ],
+      });
+      await renderBoard();
+      return findTile('PRJ-042 · Budget consumed');
+    })();
+
+    expect(within(tileItem).getByText('PRJ-042')).toHaveStyle({
+      fontFamily: 'var(--ds-fontFamilyCode)',
+    });
+  });
+});
+
+describe("a RAG metric's tile", () => {
+  /** The large figure: what stands under the name and the chip. */
+  const figure = (tileItem: HTMLElement) =>
+    tileItem.querySelector('.MuiTypography-display')!.textContent;
+
+  it('A red tile in Polish', async () => {
+    const tileItem = await onlyTile(ragTile({ rag: 'red', status: 'red' }), 'pl');
+
+    expect(figure(tileItem)).toBe('Czerwony');
+  });
+
+  it('No status yet', async () => {
+    const tileItem = await onlyTile(ragTile({ rag: null, status: 'no_data', comment: null }));
+
+    expect(figure(tileItem)).toBe('—');
+  });
+});
+
+describe("a tile's change since the previous meeting", () => {
+  const change = (tileItem: HTMLElement) => tileItem.querySelector('[data-change]')!;
+
+  it('The change since the previous meeting is shown', async () => {
+    const tileItem = await onlyTile(
+      tile({
+        metric: definition({ decimals: 2 }),
+        value: '99.4',
+        change: '-0.4',
+        improvement: false,
+      }),
+    );
+
+    expect(change(tileItem)).toHaveAttribute('data-change', 'down');
+    expect(change(tileItem)).toHaveTextContent('−0.40 pp since the previous');
+  });
+
+  it('No change is said in words', async () => {
+    fixtures.boards[COMING] = board('2026-10-14', {
+      metrics: [
+        tile({ change: '0', improvement: null }),
+        ragTile({ previous_rag: 'amber', improvement: null }),
+      ],
+    });
+    await renderBoard();
+
+    for (const name of ['Revenue', 'Health']) {
+      const line = change(await findTile(name));
+      expect(line).toHaveAttribute('data-change', 'flat');
+      expect(line).toHaveTextContent(/^no change since the previous$/);
+    }
+  });
+
+  it("A RAG metric's change names the earlier status", async () => {
+    const tileItem = await onlyTile(ragTile());
+
+    expect(change(tileItem)).toHaveAttribute('data-change', 'up');
+    expect(change(tileItem)).toHaveTextContent('was Red');
+  });
+
+  it('Better or worse is said in words', async () => {
+    const tileItem = await onlyTile(
+      tile({
+        metric: definition({ unit: 'h', direction: 'lower_is_better' }),
+        change: '-1.8',
+        improvement: true,
+      }),
+    );
+
+    expect(tileItem).toHaveAccessibleName(/−1\.8\sh since the previous, better/);
+    // Beside the arrow, not seen: the arrow has no colour to say it.
+    expect(within(tileItem).getByText(', better')).toHaveClass('visually-hidden');
+  });
+
+  it('Nothing to compare', async () => {
+    const tileItem = await onlyTile(tile({ previous: null, change: null, improvement: null }));
+
+    expect(change(tileItem)).toHaveTextContent(en.tile.nothingToCompare);
+  });
+
+  it('A tile without a value names who records it', async () => {
+    const user = userEvent.setup();
+    const owner = { id: 'emp-ewa', email: 'ewa@example.com', display_name: 'Ewa Nowak' };
+    const tileItem = await onlyTile(
+      tile({ metric: definition({ owner }), value: null, status: 'no_data', change: null }),
+    );
+    expect(tileItem).toHaveTextContent('—');
+    expect(tileItem).toHaveTextContent('Recorded by: Ewa Nowak');
+
+    await user.click(screen.getByRole('switch', { name: en.meetingBar.hideNames }));
+
+    expect(tileItem).not.toHaveTextContent('Ewa Nowak');
+  });
+});
+
+describe("a tile opens the metric's detail", () => {
+  it('The tile opens the detail', async () => {
+    const user = userEvent.setup();
+    await renderBoard();
+    const tileItem = await findTile('Revenue');
+
+    tileItem.focus();
+    await user.keyboard('{Enter}');
+    const dialog = await screen.findByRole('dialog', { name: 'Revenue' });
+    expect(await within(dialog).findByText('Ahead of plan')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(tileItem).toHaveFocus();
+  });
+});
+
+describe('the recording view has its own address', () => {
+  const view = () => screen.findByRole('region', { name: /Values at the meeting on/ });
+  const queryView = () => screen.queryByRole('region', { name: /Values at the meeting on/ });
+
+  it('The recording view survives a reload', async () => {
+    const user = userEvent.setup();
+    await renderBoard('en', { email: MEMBER }, `/teams/${TEAM_ID}?meeting=m-2026-10-07`);
+    await user.click(await screen.findByRole('button', { name: en.board.record }));
+    const reloaded = `/teams/${TEAM_ID}?${address().toString()}`;
+    cleanup();
+
+    await renderBoard('en', { email: MEMBER }, reloaded);
+
+    expect(await view()).toBeInTheDocument();
+    expect(meetingShown()).toBe('m-2026-10-07');
+    expect(screen.getByRole('button', { name: en.board.showTiles })).toBeInTheDocument();
+  });
+
+  it('Closing the recording view updates the address', async () => {
+    const user = userEvent.setup();
+    await renderBoard('en', { email: MEMBER }, `/teams/${TEAM_ID}?meeting=${COMING}&mode=record`);
+    await view();
+
+    await user.click(screen.getByRole('button', { name: en.board.showTiles }));
+
+    await waitFor(() => expect(address().get('mode')).toBeNull());
+    expect(address().get('meeting')).toBe(COMING);
+    expect(queryView()).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: en.board.record })).toBeInTheDocument();
+  });
+
+  it('keeps the recording view open when moving between meetings', async () => {
+    const user = userEvent.setup();
+    await renderBoard('en', { email: MEMBER }, `/teams/${TEAM_ID}?meeting=${COMING}&mode=record`);
+    await view();
+
+    await user.click(screen.getByRole('button', { name: en.board.previousMeeting }));
+
+    expect(address().get('meeting')).toBe('m-2026-10-07');
+    expect(address().get('mode')).toBe('record');
+  });
+
+  it('ignores a recording mode asked of another view', async () => {
+    await renderBoard('en', { email: MEMBER }, `/teams/${TEAM_ID}?view=archived&mode=record`);
+
+    expect(await screen.findByRole('tab', { name: /^Archive/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(queryView()).not.toBeInTheDocument();
+  });
+
+  it('leaves the problems and tasks out while the values are listed', async () => {
+    const user = userEvent.setup();
+    await renderBoard();
+    expect(await screen.findByRole('complementary', { name: en.items.listsLabel })).toBeVisible();
+
+    await user.click(await screen.findByRole('button', { name: en.board.record }));
+
+    await view();
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
   });
 });
 
 describe('names can be hidden across the board', () => {
-  const hideNames = () => screen.getByRole('checkbox', { name: en.pulse.hideNames });
-  const viewSwitch = () => screen.getByRole('group', { name: en.pulse.viewSwitchLabel });
+  const hideNames = () => screen.getByRole('switch', { name: en.meetingBar.hideNames });
+  const tab = (name: RegExp) => screen.getByRole('tab', { name });
   /** Everyone the fixtures name: the members, the respondents, those who have not answered. */
   const PEOPLE = [
-    LEADER_NAME,
     MEMBER_NAME,
     ...SEVEN_ANSWERS.map((answer) => answer.display_name),
     ...FOUR_MISSING.map((member) => member.display_name),
   ];
-  /**
-   * Every person the page shows, by name or by email, wherever it is: an
-   * answer, a member, an owner, a responsible, a recorder.
-   */
+  /** Everyone the page names, by display name or address; the header's leader included. */
   const namesShown = () => {
     const text = document.body.textContent ?? '';
     return [
-      // Text nodes run together with no space between them, so no word boundary.
-      ...PEOPLE.filter((name) => text.includes(name)),
+      ...[LEADER_NAME, ...PEOPLE].filter((name) => text.includes(name)),
       ...(text.match(/[\w.]+@example\.com/g) ?? []),
     ];
   };
@@ -1081,22 +874,18 @@ describe('names can be hidden across the board', () => {
 
   beforeEach(() => {
     fixtures.pulse = {
-      'm-2026-10-14': pulseResults('m-2026-10-14', { answers: anonymousTexts }),
+      [COMING]: pulseResults(COMING, { answers: anonymousTexts }),
       'm-2026-10-21': pulseResults('m-2026-10-21', { answers: anonymousTexts }),
     };
     // A coming meeting at which Anna owes a value and four members an answer.
-    fixtures.boards['m-2026-10-14'] = board('2026-10-14', {
+    const owner = { id: 'emp-anna', email: LEADER, display_name: LEADER_NAME };
+    fixtures.boards[COMING] = board('2026-10-14', {
+      metrics: [tile({ metric: definition({ owner }), value: null, status: 'no_data' })],
       completeness: {
         recorded: 0,
         total: 1,
         missing: [
-          {
-            metric_id: 'metric-revenue',
-            name: 'Revenue',
-            project: null,
-            product: null,
-            owner: { id: 'emp-anna', email: LEADER, display_name: 'Anna Nowak' },
-          },
+          { metric_id: 'metric-revenue', name: 'Revenue', project: null, product: null, owner },
         ],
         owing: 5,
       },
@@ -1104,7 +893,7 @@ describe('names can be hidden across the board', () => {
     fixtures.items = noItems();
     fixtures.items.problems.active = [
       problem({
-        responsible: { employee_id: 'emp-anna', email: LEADER, display_name: 'Anna Nowak' },
+        responsible: { employee_id: 'emp-anna', email: LEADER, display_name: LEADER_NAME },
       }),
     ];
   });
@@ -1131,7 +920,6 @@ describe('names can be hidden across the board', () => {
     expect(screen.getByRole('region', { name: en.pulse.answeredLabel })).toHaveTextContent(
       'Answers missing: 4',
     );
-    expect(screen.queryByText(/@example\.com$/)).not.toBeInTheDocument();
     expect(namesShown()).toEqual([]);
   });
 
@@ -1141,12 +929,9 @@ describe('names can be hidden across the board', () => {
     await user.click(hideNames());
     expect(namesShown()).toEqual([]);
 
-    // To the metrics: the readiness panel, the recording list and the problem.
-    await user.click(within(viewSwitch()).getAllByRole('button')[0]!);
-    // Expanded, so the panel is read as a viewer sees it.
-    const panel = await screen.findByRole('group', { name: en.readiness.heading });
-    await user.click(within(panel).getByRole('heading', { name: en.readiness.heading }));
-    await waitFor(() => expect(panel).toHaveAttribute('open'));
+    // To the metrics: the readiness panel, the tile without a value, the recording list, the problem.
+    await user.click(tab(/^Board$/));
+    await user.click(await screen.findByRole('button', { name: /^5 people have not/ }));
     await screen.findByText('Builds are flaky');
     expect(hideNames()).toBeChecked();
     expect(namesShown()).toEqual([]);
@@ -1155,15 +940,15 @@ describe('names can be hidden across the board', () => {
     expect(namesShown()).toEqual([]);
 
     // The archive, and back to the pulse check.
-    await user.click(within(viewSwitch()).getAllByRole('button')[2]!);
+    await user.click(tab(/^Archive/));
     await screen.findByText(en.archive.empty);
     expect(namesShown()).toEqual([]);
-    await user.click(within(viewSwitch()).getAllByRole('button')[1]!);
+    await user.click(tab(/^Pulse Check/));
     await screen.findByRole('region', { name: en.pulse.answersHeading });
     expect(namesShown()).toEqual([]);
 
     // On to the next meeting.
-    await user.click(screen.getByRole('button', { name: `${en.board.nextMeeting} →` }));
+    await user.click(screen.getByRole('button', { name: en.board.nextMeeting }));
     await waitFor(() => expect(meetingShown()).toBe('m-2026-10-21'));
     await screen.findByRole('region', { name: en.pulse.answersHeading });
     expect(hideNames()).toBeChecked();
@@ -1173,21 +958,18 @@ describe('names can be hidden across the board', () => {
   it('The readiness panel and the item lists name no one', async () => {
     const user = userEvent.setup();
     await renderBoard();
-    const panel = await screen.findByRole('group', { name: en.readiness.heading });
-    await user.click(within(panel).getByRole('heading', { name: en.readiness.heading }));
-    await waitFor(() => expect(panel).toHaveAttribute('open'));
-    await within(panel).findByText('Hania');
-    expect(within(panel).getByRole('button', { name: en.readiness.copy })).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: /^5 people have not/ }));
+    await screen.findByText('Hania');
+    expect(screen.getByRole('button', { name: en.readiness.copy })).toBeInTheDocument();
 
     await user.click(hideNames());
 
-    expect(panel).toHaveTextContent('5 people still owe data');
-    expect(panel).toHaveTextContent('4 members have not answered');
-    expect(within(panel).queryByRole('button', { name: en.readiness.copy })).toBeNull();
-    const problems = screen.getByRole('region', { name: en.items.problemsHeading });
-    expect(within(problems).getByText('Builds are flaky')).toBeInTheDocument();
-    expect(problems).not.toHaveTextContent(LEADER);
-    expect(problems).not.toHaveTextContent(LEADER_NAME);
+    expect(
+      screen.getByRole('button', { name: '5 people have not handed in their data yet' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('4 members have not answered')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: en.readiness.copy })).toBeNull();
+    expect(screen.getByText('Builds are flaky')).toBeInTheDocument();
     expect(namesShown()).toEqual([]);
   });
 
@@ -1215,17 +997,18 @@ describe('names can be hidden across the board', () => {
       ],
     };
     await renderBoard();
-    await user.click(await screen.findByRole('button', { name: 'Details: Revenue' }));
-    const dialog = screen.getByRole('dialog', { name: 'Revenue' });
+    await user.click(await findTile('Revenue'));
+    const dialog = await screen.findByRole('dialog', { name: 'Revenue' });
     await within(dialog).findByText(/Late invoice booked/);
+    await within(dialog).findAllByText(new RegExp(LEADER_NAME));
     expect(dialog).toHaveTextContent(MEMBER_NAME);
-    expect(dialog).toHaveTextContent(LEADER_NAME);
     await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
     await user.click(hideNames());
-    await user.click(screen.getByRole('button', { name: 'Details: Revenue' }));
+    await user.click(await findTile('Revenue'));
 
-    const hidden = screen.getByRole('dialog', { name: 'Revenue' });
+    const hidden = await screen.findByRole('dialog', { name: 'Revenue' });
     await within(hidden).findByText(/Late invoice booked/);
     expect(namesShown()).toEqual([]);
   });
@@ -1247,7 +1030,7 @@ describe('names can be hidden across the board', () => {
     await user.click(hideNames());
     expect(namesShown()).toEqual([]);
 
-    await user.click(screen.getByRole('link', { name: en.board.meetingsLink }));
+    await user.click(tab(/^Meetings$/));
     await user.click(screen.getByRole('link', { name: 'To the board' }));
 
     await screen.findByText('Builds are flaky');
@@ -1256,101 +1039,41 @@ describe('names can be hidden across the board', () => {
   });
 });
 
-// Requirement: A metric shows its source (metrics).
-describe("a tile's source icon", () => {
-  function tileNamed(name: string): HTMLElement {
-    return screen.getByRole('heading', { name }).closest('li')!;
-  }
-
-  it("a project's metric on the board", async () => {
-    fixtures.boards['m-2026-10-14'] = board('2026-10-14', {
-      metrics: [
-        tile({
-          metric: definition({
-            id: 'metric-budget',
-            name: 'Budget consumed',
-            project: { id: 'prj-1', code: 'PRJ-042', name: 'Billing rewrite', active: true },
-          }),
-        }),
-      ],
-    });
-    await renderBoard();
-    await screen.findByRole('heading', { name: 'PRJ-042 · Budget consumed' });
-
-    const tileItem = tileNamed('PRJ-042 · Budget consumed');
-    const icon = within(tileItem).getByRole('img', { name: 'Project PRJ-042' });
-    expect(icon).toHaveAttribute('title', 'Project PRJ-042');
-    // Drawn in the corner, last in the tile, so the tile is read first.
-    expect(tileItem.lastElementChild).toBe(icon);
-  });
-
-  it('a custom metric', async () => {
-    fixtures.boards['m-2026-10-14'] = board('2026-10-14', {
-      metrics: [tile({ metric: definition({ name: 'Lead time' }) })],
-    });
-    await renderBoard();
-    await screen.findByRole('heading', { name: 'Lead time' });
-
-    const icon = within(tileNamed('Lead time')).getByRole('img', { name: en.sourceIcon.custom });
-    expect(icon).toHaveAttribute('title', en.sourceIcon.custom);
-  });
-});
-
-describe('"Assigned to me" belongs to the visit', () => {
-  // specs/problems-and-tasks/spec.md, "The board shows only the viewer's items on request".
-  const ME = { employee_id: 'emp-bartek', email: MEMBER, display_name: MEMBER_NAME };
-
+describe('"Only mine" belongs to the visit', () => {
   beforeEach(() => {
-    fixtures.items = noItems();
-    fixtures.items.tasks.active = [
-      task({ id: 't-1', summary: 'Update the agenda', responsible: ME }),
-      task({ id: 't-2', summary: 'Book the room' }),
-    ];
+    // jsdom has no scrolling; an address that names a list asks for it.
+    Element.prototype.scrollIntoView = vi.fn();
   });
 
-  const toggle = () => screen.getByRole('button', { name: en.items.mineToggle });
-  const tasksShown = () =>
-    within(screen.getByRole('region', { name: en.items.tasksHeading })).findAllByRole('listitem');
-  const stored = () => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].sort();
+  const mine = (name: string) => screen.getByRole('button', { name });
+  const bothPressed = () =>
+    [en.items.mineToggle_problem, en.items.mineToggle_task].map((name) =>
+      mine(name).getAttribute('aria-pressed'),
+    );
 
   it('The toggle starts off', async () => {
     const user = userEvent.setup();
-    await renderWithAddress('?meeting=m-2026-10-14');
-    expect(await tasksShown()).toHaveLength(2);
-    const storedBefore = stored();
-
-    await user.click(toggle());
-
-    expect(toggle()).toHaveAttribute('aria-pressed', 'true');
-    expect(await tasksShown()).toHaveLength(1);
-    // Neither the address nor storage carries it.
-    expect(address().toString()).toBe('meeting=m-2026-10-14');
-    expect(stored()).toEqual(storedBefore);
-
-    // Opened again, or reloaded: off, and every active item listed.
-    const reloaded = `?${address().toString()}`;
+    await renderBoard();
+    await user.click(mine(en.items.mineToggle_task));
+    expect(bothPressed()).toEqual(['false', 'true']);
     cleanup();
-    await renderWithAddress(reloaded);
-    expect(toggle()).toHaveAttribute('aria-pressed', 'false');
-    expect(await tasksShown()).toHaveLength(2);
+
+    await renderBoard();
+
+    expect(bothPressed()).toEqual(['false', 'false']);
   });
 
   it("The dashboard's All my items turns it on", async () => {
     await renderBoard(
       'en',
       { email: MEMBER },
-      {
-        pathname: `/teams/${TEAM_ID}`,
-        state: { from: { screen: 'dashboard', path: '/' }, mine: true },
-      },
+      { pathname: `/teams/${TEAM_ID}`, hash: '#problems', state: { mine: true } },
     );
 
-    expect(toggle()).toHaveAttribute('aria-pressed', 'true');
-    expect(await tasksShown()).toHaveLength(1);
-
-    // A reload drops the location state, and with it the filter.
-    cleanup();
-    await renderWithAddress('');
-    expect(toggle()).toHaveAttribute('aria-pressed', 'false');
+    expect(bothPressed()).toEqual(['true', 'true']);
+    // Taken out of the history entry, which the browser keeps over a reload.
+    await waitFor(() =>
+      expect(screen.getByTestId('location-state').textContent).not.toContain('mine'),
+    );
   });
 });

@@ -72,14 +72,9 @@ async function renderBoard(query = '', language: Language = 'en') {
     language,
     { route: `/teams/${TEAM_ID}${query}`, auth: { email: MEMBER } },
   );
-  const catalogue = language === 'en' ? en : pl;
   // The first render of a file loads the whole board; under a busy machine that
   // alone can pass the default second, so the first wait is given longer.
-  await screen.findByRole(
-    'heading',
-    { name: catalogue.board.heading.replace('{{name}}', 'Platform') },
-    { timeout: 5000 },
-  );
+  await screen.findByRole('heading', { level: 1, name: 'Platform' }, { timeout: 5000 });
   return userEvent.setup();
 }
 
@@ -121,7 +116,7 @@ describe('the Archived view', () => {
     ];
     const user = await renderBoard();
 
-    await user.click(screen.getByRole('button', { name: en.archive.view }));
+    await user.click(screen.getByRole('tab', { name: /^Archive/ }));
 
     const problems = await screen.findByRole('region', { name: en.archive.problemsHeading });
     const rows = within(problems).getAllByRole('row').slice(1);
@@ -149,7 +144,7 @@ describe('the Archived view', () => {
   it('The view has its own address', async () => {
     fixtures.items!.tasks.archived = [task({ ...closed, summary: 'A closed task' })];
     const user = await renderBoard('?meeting=m-2026-10-07');
-    await user.click(screen.getByRole('button', { name: en.archive.view }));
+    await user.click(screen.getByRole('tab', { name: /^Archive/ }));
 
     expect(address().get('view')).toBe('archived');
     expect(address().get('meeting')).toBe('m-2026-10-07');
@@ -160,11 +155,8 @@ describe('the Archived view', () => {
     await renderBoard(reloaded);
 
     expect(await screen.findByRole('rowheader', { name: 'A closed task' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: en.archive.view })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(screen.queryByRole('heading', { name: 'Revenue' })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /^Archive/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('button', { name: /^Revenue/ })).not.toBeInTheDocument();
   });
 
   it('Nothing has been archived', async () => {
@@ -185,7 +177,7 @@ describe('the Archived view', () => {
     const user = await renderBoard();
     expect(screen.getByText(en.board.noMeetings)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: en.archive.view }));
+    await user.click(screen.getByRole('tab', { name: /^Archive/ }));
 
     expect(address().get('view')).toBe('archived');
     expect(

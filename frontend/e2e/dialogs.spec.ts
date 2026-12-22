@@ -58,9 +58,7 @@ async function openLongBoard(page: Page, request: Parameters<typeof apiAs>[0]) {
     });
   }, summaries);
   expect(middle).toBeDefined();
-  const edit = page.getByRole('button', {
-    name: en.items.editLabel.replace('{{summary}}', middle!),
-  });
+  const edit = page.getByRole('button', { name: middle!, exact: true });
   return { edit, before: y };
 }
 
