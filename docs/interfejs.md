@@ -1,6 +1,6 @@
 # Norma interfejsu BMAPP
 
-Stan: 21.12.2026. Źródło: plik Figmy BM-app (`gEpLoQiSiqSWu5WlVhamaq`) na Design Systemie PSEI (`9QacDwhimRKFB3KenbBS3G`), typografia DS 0.14.0. Obrazy ramek: [`docs/ui/`](ui/README.md).
+Stan: 22.12.2026. Źródło: plik Figmy BM-app (`gEpLoQiSiqSWu5WlVhamaq`) na Design Systemie PSEI (`9QacDwhimRKFB3KenbBS3G`), paczka psei-ds 0.14.1. Obrazy ramek: [`docs/ui/`](ui/README.md).
 
 Norma podaje liczby, a nie same nazwy komponentów. Jeśli kod różni się od tej normy, jest to błąd kodu albo odstępstwo wpisane do [`docs/ds-odstepstwa.md`](ds-odstepstwa.md). Trzeciej możliwości nie ma. Zmiana normy wymaga zmiany ramek w Figmie.
 
@@ -35,7 +35,7 @@ Paski się nie przewijają. Przewija się tylko obszar treści.
 
 ## Typografia według ról
 
-Krój Plus Jakarta Sans, wartości identyfikatorów (np. `PC-2026-07`) w JetBrains Mono. Bez wersalików i bez rozstrzelenia liter.
+Krój Plus Jakarta Sans, wartości identyfikatorów (np. kod projektu `PC-2026-07`) w JetBrains Mono (`fontFamilyCode`), w tym samym rozmiarze co otaczający tekst. Nazwa produktu nie jest identyfikatorem. Bez wersalików i bez rozstrzelenia liter.
 
 | Rola | Styl DS | Rozmiar / interlinia | Grubość | Kolor |
 | --- | --- | --- | --- | --- |
@@ -70,9 +70,62 @@ Względna data zawsze w nawiasie: „pon. 21.12, 09:30 (za 5 dni)”, „(dziś)
 | Chip w trybie prezentacji | `chip` soft medium | 32 |
 | Wiersz listy (dwie linie) | `listItem` small twoLine | 56 |
 | Wiersz listy (trzy linie) | `listItem` small threeLine | 72 |
+| Wiersz „Przypisane do mnie” | `listItem` small threeLine, zawsze (także gdy opis ma jedną linię), żeby wiersze listy miały równą wysokość | 72 |
 | Wiersz tabeli „Wpisz wyniki” | `recordingRow` | 62, z komunikatem 87 |
 | Pasek postępu | `linearProgress` | 4 |
 | Przełącznik („Ukryj nazwiska”) | `switchWithLabel` small | 16 |
+
+## Wzorce (pilot Pulpitu, etap 3)
+
+Przyjęte po porównaniu zrzutów z ramkami 22.12.2026. Kod: komponenty lokalne w `frontend/src/ds/local/` (odstępstwo O-01) i `frontend/src/features/dashboard/`. Ramki: Pulpit Light 115:6997, Dark 115:7775 i ich stany.
+
+### Pasek deklaracji i okno deklaracji (`declarationsStrip`)
+
+| Co | Wartość |
+| --- | --- |
+| Pasek | 32 wysokości, padding poziomy 32 (`spacing/8`), tło `surface/sunken`, odstęp między deklaracjami 16 (`spacing/4`) |
+| Tekst w pasku | etykieta `body/smallStrong` w kolorze `declarations/label` (odstępstwo O-03), treść `body/small` `text/secondary`, jedna linia; na końcu ikona `info` 16 |
+| Kliknięcie paska | okno `dialog`: tytuł „Misja, wizja, wartości i cele”, cztery pary etykieta `ui/labelMedium` (`declarations/label`) + treść `body/medium` `text/primary`, odstęp między parami 12, zamykanie ikoną `close` i Esc |
+
+### Pasek aplikacji (`topBar`)
+
+| Co | Wartość |
+| --- | --- |
+| Wysokość, padding | 64, padding poziomy 32 |
+| Z lewej | logo PSE Innowacje 28 (w Dark wariant biały), separator 24, „Board Meetings” `ui/labelLarge` SemiBold |
+| Środek | zakładki `tab` 48, wyśrodkowane względem całego paska (nie wolnego miejsca): Pulpit, Zespoły (menu, ikona `expand_more` na końcu), Administracja tylko dla administratora |
+| Menu „Zespoły” | zespoły użytkownika, separator, „Wszystkie zespoły” |
+| Z prawej | przełącznik motywu (`button` dark ghost, bez etykiety, 40), menu konta (ikona, imię i nazwisko, `expand_more`): adres e-mail, „Motyw zgodny z systemem”, zmiana języka, wylogowanie |
+| Przewijanie | pasek deklaracji i `topBar` stoją, przewija się treść |
+
+### Nagłówek sekcji nad kartą (`SectionHeader`, odstępstwo O-07)
+
+Tytuł `headings/h4` 16 `text/primary`, opcjonalny licznik `ui/caption` 12 `text/secondary` po prawej („2 pozycje”, „Wszystkie spotkania · 4 →”). Tytuł → karta 8. Karta `paper` level0 z paddingiem 24. Tytuł bez własnego paddingu, równo z krawędzią karty.
+
+### Wiersz spotkania
+
+| Element | Wartość |
+| --- | --- |
+| Nazwa zespołu | `body/mediumStrong` 16 `text/primary` |
+| Data | `body/compact` 14 `text/secondary`: „pon. 21.12, 09:30 (za 5 dni)”, bez roku |
+| Chip prowadzącego | `chip` small: „Prowadzisz” (info, soft) albo „Prowadzi: Imię Nazwisko” (outlined) |
+| Postęp zespołu | `linearProgress` 4 + `ui/caption` „Wyniki 2 z 7 · Pulse Check 0 z 4 · 4 osoby jeszcze nie przekazały danych”, odstęp 4 |
+| Odstępy | między elementami wiersza 12, między przyciskami 8, między wierszami 16 z separatorem |
+| Rozwinięty | otwarte spotkanie, przy którym użytkownik ma zadania: blok zadań i akcje zespołu (Gotowość zespołu outlined, Otwórz tablicę ghost; w dniu spotkania „Rozpocznij spotkanie” zamiast „Otwórz tablicę”) |
+| Skrócony | pozostałe otwarte spotkania i terminy z harmonogramu: dwie linie + jedna akcja po prawej („Otwórz spotkanie” outlined small dla terminu jeszcze nieotwartego) |
+| Akcja filled | tylko jedna na ekranie, w najbliższym spotkaniu: „Rozpocznij spotkanie” w dniu spotkania, inaczej pierwsze zadanie, inaczej „Gotowość zespołu” |
+
+### Blok zadań przed spotkaniem
+
+Tło `primary/subtle`, promień `radius/surface` 8, padding 16, bez nagłówka (dla czytników ekranu etykieta „Twoje zadania przed spotkaniem”). Wiersz: ikona rodzaju zadania 20 `text/secondary` (`edit` wynik, `monitor_heart` Pulse Check), nazwa `body/compactStrong`, opis `body/small` `text/secondary`, akcja `button` small po prawej. Między wierszami separator `divider` emphasis=default, odstęp 12. Jeden brakujący wynik = wiersz z nazwą wskaźnika; dwa i więcej = jeden wiersz „Wpisz N wyników”. Gdy nic nie zostało: `alert` success soft „Od Ciebie wszystko gotowe na spotkanie” z tym, co zrobione.
+
+### Wiersz zespołu (`teamSummaryRow`)
+
+Cały wiersz prowadzi do tablicy zespołu. Z lewej ikona `groups`, nazwa `ui/labelLargeStrong` 14, opis `ui/caption` 12 `text/secondary` („Lider · 4 osoby · spotkania w poniedziałki o 09:30”). Z prawej „Problemy i zadania” `ui/labelMedium` nad trzema liczbami `headings/h2` z podpisem `ui/caption` (aktywne z rozbiciem, po terminie, zamknięte jako link do archiwum), odstęp między liczbami 24, chevron. Hover: warstwa `surface/states/hover`, wystaje poza treść 12 w poziomie i 8 w pionie, `radius/surface`.
+
+### Stany bez ramek
+
+Ładowanie: paski od razu, w treści szkielety kart (`skeleton`) w układzie strony. Błąd: `alert` error z „Spróbuj ponownie”. Pusto: zdanie `body/compact` `text/secondary` w karcie sekcji („Brak nadchodzących spotkań”, „Nic nie jest do Ciebie przypisane”); użytkownik bez zespołu: karta z linkiem do listy zespołów.
 
 ## Zasady
 
@@ -80,6 +133,7 @@ Względna data zawsze w nawiasie: „pon. 21.12, 09:30 (za 5 dni)”, „(dziś)
 - `card` tylko wtedy, gdy kliknięcie całości coś robi (kafel wskaźnika). Kontenery nieklikalne to `paper` level0.
 - Tytuł sekcji stoi nad kartą, nie w niej.
 - Status zawsze słowem i ikoną, nie samym kolorem.
+- Okno (`dialog`) przyciemnia stronę w obu motywach tokenem `scrim`; menu nie przyciemnia.
 - Link bez podkreślenia; podkreślenie tylko w hover.
 - Ikony: Material Icons Rounded (domyślnie), Outlined (uzupełnienie).
 - Na tle strony kontrolki z osią `tone` mają `tone=onPage`.

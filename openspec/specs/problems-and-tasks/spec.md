@@ -448,7 +448,7 @@ When an item is closed from the board, from its stage control or its dialog, and
 
 ### Requirement: The board shows only the viewer's items on request
 
-The board SHALL offer an "Assigned to me" toggle over its problems and tasks lists, off whenever the board is opened. On, both lists SHALL show only the active items the viewer is responsible for, in the same order, and a list with none SHALL say so. The toggle SHALL be in neither the address nor remembered storage, and SHALL leave the counts, the new marks and the closed count unchanged.
+The board SHALL offer an "Assigned to me" toggle over its problems and tasks lists, off whenever the board is opened, unless it is opened from the dashboard's "All my items", which turns it on. On, both lists SHALL show only the active items the viewer is responsible for, in the same order, and a list with none SHALL say so. The toggle SHALL be in neither the address nor remembered storage, and SHALL leave the counts, the new marks and the closed count unchanged.
 
 #### Scenario: Only the viewer's items are shown
 
@@ -464,6 +464,11 @@ The board SHALL offer an "Assigned to me" toggle over its problems and tasks lis
 
 - **WHEN** "Assigned to me" is on
 - **THEN** the toggle is announced as pressed, and the lists are not told apart by colour alone
+
+#### Scenario: The dashboard's All my items turns it on
+
+- **WHEN** a member opens a team's board from "All my items" on the dashboard
+- **THEN** "Assigned to me" is on and both lists show only the viewer's active items; reloading the board turns it off
 
 ### Requirement: Raising a task does not discard a problem's edits
 

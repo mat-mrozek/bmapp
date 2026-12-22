@@ -12,10 +12,12 @@ Nazwy właściwości w kodzie są takie same jak w Figmie, bez przyrostka `Text`
 | `metricCardContent` | 8:199 | `nameText`, `valueText`, `unitText`, `targetText`, `changeText`, `changeIconSwap`; `status`: success / warning / error / noData | Treść kafla wskaźnika: nazwa, chip statusu, wartość (`display` 32) z jednostką, cel, jedna zmiana od poprzedniego spotkania, miniwykres. Cały kafel (`card`) prowadzi do szczegółów. | `Card` + `CardActionArea` |
 | `sparkline` | 6:1566 | — | Miniwykres trendu 240 × 40 z kropką ostatniej wartości w kolorze statusu. W Figmie zastępczy; w kodzie Recharts. | Recharts |
 | `pdcaStage` | 6:1565 | `stage`: notStarted / plan / do / check / act | Etap PDCA problemu lub zadania: chip soft small z ikoną etapu. Tylko do odczytu; etap zmienia się z menu „Więcej”, nie kliknięciem w chip. | `Chip` |
-| `teamSummaryRow` | 118:7527 | `teamText`, `metaText`, `activeValue`, `activeLabel`, `overdueValue`, `closedValue`; `state`: enabled / hover | Wiersz zespołu na Pulpicie: nazwa, rola i harmonogram, statystyki problemów i zadań, chevron. Cały wiersz prowadzi na Tablicę. | `ListItemButton` |
+| `teamSummaryRow` | 118:7527 | `teamText`, `metaText`, `activeValue`, `activeLabel`, `overdueValue`, `closedValue`; `state`: enabled / hover | Wiersz zespołu na Pulpicie: nazwa, rola i harmonogram, statystyki problemów i zadań, chevron. Cały wiersz prowadzi na Tablicę. | `Box` z linkiem rozciągniętym na cały wiersz (link „zamknięte” do archiwum leży nad nim) |
 | `recordingRow` | 61:3460 | `nameText`, `metaText`, `message`, `messageText`, `saved`, `saving`, `saveError`; `kind`: number / rag / readOnly | Wiersz tabeli „Wpisz wyniki”: nazwa i cel, wartość z jednostką (pole small bez etykiety), status jako chip z menu, komentarz, stan zapisu. Dla RAG grupa przycisków Zielony / Żółty / Czerwony. | `TableRow` + `TextField` + `Chip` + `Menu` |
 | `recordingCardContent` | 68:3932 | jak `recordingRow` + `saveStateVisible`, `saveStateText`; `kind`: number / rag | To samo co `recordingRow`, jako karta na telefonie (390 px). Etap 8. | `Paper` |
 | `declarationsBand` | 10:261 | `size`: full / compact / mobile | Pas deklaracji z poprzedniej rundy. Na desktopie zastąpiony przez `declarationsStrip`; wariant `mobile` zostaje na telefonie do decyzji korporacji. | — |
+
+W kodzie od etapu 3 (zmiana `redesign-dashboard`, 22.12.2026): `DeclarationsStrip.tsx`, `TopBar.tsx`, `PdcaStage.tsx`, `TeamSummaryRow.tsx` i `SectionHeader.tsx` w `frontend/src/ds/local/`. Liczby wzorców są w [normie interfejsu](../interfejs.md), w sekcji „Wzorce”.
 
 ## Wzorce, które nie są komponentami
 

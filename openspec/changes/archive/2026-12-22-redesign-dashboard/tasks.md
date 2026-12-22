@@ -37,7 +37,7 @@
 
 - [x] 5.1 `cd backend && uv run pytest && uv run ruff check . && uv run ruff format --check . && uv run mypy app`
 - [x] 5.2 `cd frontend && npm run test && npm run lint && npm run typecheck`
-- [ ] 5.3 PR to `main` of the fork with what and why, no new dependencies, link to this design.md; CI green
+- [x] 5.3 PR to `main` of the fork with what and why, no new dependencies, link to this design.md; CI green
 
 ## Workflow follow-up
 
