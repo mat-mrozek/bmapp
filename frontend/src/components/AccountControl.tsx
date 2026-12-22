@@ -31,6 +31,7 @@ import { useAuth } from '../features/auth/AuthProvider';
 import { useCurrentUser } from '../features/auth/useCurrentUser';
 import { useTheme } from '../theme/ThemeProvider';
 import { LanguageToggle } from './LanguageToggle';
+import { MENU_ICON_SLOT } from './menuIconSlot';
 
 export const ACCOUNT_MENU_ID = 'account-menu';
 
@@ -94,7 +95,7 @@ export function AccountControl() {
           component="li"
           variant="bodyCompact"
           sx={{
-            px: 'var(--ds-spacing-4)',
+            px: 'var(--ds-spacing-2)',
             py: 'var(--ds-spacing-2)',
             color: 'var(--ds-text-secondary)',
           }}
@@ -108,13 +109,14 @@ export function AccountControl() {
           aria-labelledby={followId}
           onClick={() => (followsSystem ? keepCurrent() : followSystem())}
         >
-          <ListItemIcon>
+          <ListItemIcon sx={MENU_ICON_SLOT}>
+            {/* Its padding stays: the design system pulls the control in by the
+                same amount, so without it the glyph has no width of its own. */}
             <Checkbox
               checked={followsSystem}
               tabIndex={-1}
               disableRipple
               slotProps={{ input: { 'aria-hidden': true } }}
-              sx={{ p: 0 }}
             />
           </ListItemIcon>
           <ListItemText id={followId}>{t('theme.followSystem')}</ListItemText>
@@ -127,7 +129,7 @@ export function AccountControl() {
             void signOut();
           }}
         >
-          <ListItemIcon>
+          <ListItemIcon sx={MENU_ICON_SLOT}>
             <LogoutRoundedIcon />
           </ListItemIcon>
           <ListItemText>{t('auth.signOut')}</ListItemText>
