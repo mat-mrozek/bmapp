@@ -423,7 +423,7 @@ describe("a project's page shows a RAG status", () => {
       name: 'Latest value, meeting on Wed, 21 Oct 2026',
     });
     expect(latest).toHaveTextContent(/^Amber$/);
-    expect(within(latest).getByText('Amber')).toHaveStyle({ color: 'var(--status-amber)' });
+    expect(within(latest).getByText('Amber')).toHaveStyle({ color: 'var(--status-amber-text)' });
     expect(row).toHaveTextContent(en.rag.kind);
     expect(
       within(row)

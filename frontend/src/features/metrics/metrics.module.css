@@ -28,7 +28,7 @@
 }
 
 .check input {
-  accent-color: var(--accent-solid);
+  accent-color: var(--accent);
 }
 
 /* In a dialog the switch takes a line of its own, with its hint beneath. */
@@ -122,7 +122,7 @@
   left: 50%;
   display: inline-flex;
   padding: 0 var(--sp-2);
-  color: var(--ink-3);
+  color: var(--ink-2);
   transform: translateX(-50%);
   cursor: grab;
 }
@@ -243,8 +243,8 @@
 /* As wide as an icon-only control, so an absent move keeps its place. */
 .moveSlot {
   display: inline-block;
-  width: 34px;
-  height: 34px;
+  width: var(--ds-size-control-medium);
+  height: var(--ds-size-control-medium);
 }
 
 /*

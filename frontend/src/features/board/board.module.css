@@ -153,15 +153,15 @@
 }
 
 .recordTable .statusGreen {
-  color: var(--status-green);
+  color: var(--status-green-text);
 }
 
 .recordTable .statusAmber {
-  color: var(--status-amber);
+  color: var(--status-amber-text);
 }
 
 .recordTable .statusRed {
-  color: var(--status-red);
+  color: var(--status-red-text);
 }
 
 .rowState {
