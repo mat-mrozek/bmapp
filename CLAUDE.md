@@ -134,9 +134,10 @@ Conventions the code alone won't tell you:
   `src/styles/designSystem.test.ts` and `contrast.test.ts` enforce this. A
   `TODO(DS)` without a register row is not a deviation, it is debt.
 - **Pages not yet moved** keep `src/styles/theme.css`, their CSS Modules and
-  `src/styles/controls.module.css` until their redesign change; they already
-  take the page background and typefaces from the design system. Never add a
-  file to the legacy list in `designSystem.test.ts`.
+  `src/styles/controls.module.css` until their redesign change. Those two files
+  hold no values of their own: they give the design system's colours and
+  buttons to the old markup. Never add a file to the legacy list in
+  `designSystem.test.ts`.
 - **Overlays come from MUI** (Dialog, Menu, Popover, Tooltip, Snackbar), styled
   by the design system's theme; never hand-rolled outside-click or z-index
   code. Pages not yet moved keep native `popover` / `<dialog>` and

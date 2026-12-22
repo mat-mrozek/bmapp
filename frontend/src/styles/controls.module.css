@@ -1,42 +1,38 @@
 /*
- * The one button scheme (unify-gui-style, design decisions 1 and 2).
- *
- * An action is outlined; the default of a group is outlined in the accent;
- * the solid accent is reserved for a control that is on. The on state is read
- * from the ARIA attribute the control already reports, so what is shown and
- * what is announced cannot drift apart. controls.test.ts keeps the solid
- * accent and these class names out of every other module.
+ * The buttons of the pages that have not moved to MUI yet, drawn as the design
+ * system draws its own (psei-ds adapters/mui, MuiButton and MuiToggleButton):
+ * every action outlined, the default of a page or a dialog filled, and a
+ * control that is on in the selected state rather than filled. The on state is
+ * read from the ARIA attribute the control already reports, so what is shown
+ * and what is announced cannot drift apart.
  */
 
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px var(--sp-4);
-  border: 1px solid var(--line-control);
-  border-radius: var(--r-sm);
-  background: var(--panel);
-  color: var(--ink);
-  font: 500 var(--fs-sm) var(--font-sans);
+  gap: var(--ds-spacing-2);
+  min-height: var(--ds-size-control-medium);
+  padding: 0 var(--ds-spacing-4);
+  border: var(--ds-borderWidth-sm) solid var(--ds-primary-border);
+  border-radius: var(--ds-radius-control);
+  background: transparent;
+  color: var(--ds-primary-main);
+  font: 600 var(--ds-typographySize-buttonMedium) var(--font-sans);
   cursor: pointer;
 }
 
 .button:hover {
-  background: color-mix(in oklch, var(--accent) var(--tint), var(--panel));
+  background: var(--ds-primary-opacity-8);
 }
 
-/* After :hover, so a pressed or expanded control stays filled under the pointer. */
-.button[aria-pressed='true'],
-.button[aria-expanded='true'] {
-  border-color: var(--accent-solid);
-  background: var(--accent-solid);
-  color: var(--on-accent-solid);
+.button:active {
+  background: var(--ds-primary-opacity-12);
 }
 
 .button:disabled {
   cursor: default;
-  opacity: 0.7;
+  opacity: var(--ds-opacity-36);
 }
 
 /*
@@ -45,56 +41,92 @@
  */
 .iconOnly {
   composes: button;
-  width: 34px;
-  height: 34px;
+  width: var(--ds-size-control-medium);
   padding: 0;
 }
 
-/* The weight, not only the hue, tells the default apart (WCAG 1.4.1). */
 .default {
   composes: button;
-  border-color: var(--accent);
-  color: var(--accent);
-  font-weight: 600;
 }
 
+/* Doubled to outrank .button, which `composes` may place after it. */
+.default.default {
+  background: var(--ds-primary-main);
+  color: var(--ds-primary-contrastText);
+}
+
+.default.default:hover {
+  background-image: linear-gradient(
+    var(--ds-primary-states-onMain-hover),
+    var(--ds-primary-states-onMain-hover)
+  );
+}
+
+.default.default:active {
+  background-image: linear-gradient(
+    var(--ds-primary-states-onMain-pressed),
+    var(--ds-primary-states-onMain-pressed)
+  );
+}
+
+/*
+ * One filled action at a time (appearance, "A page has one primary action"):
+ * while a form is open on the page its submit is the action, and the button
+ * that opened it, or would open another, steps back to an outline.
+ */
+main:has(form .default) .default.default:not(form *, [aria-expanded='true']) {
+  background: transparent;
+  color: var(--ds-primary-main);
+}
+
+main:has(form .default) .default.default:not(form *, [aria-expanded='true']):hover {
+  background: var(--ds-primary-opacity-8);
+}
+
+/* On, or open: the selected state, in place of a fill. After the fills above. */
+.button.button[aria-pressed='true'],
+.button.button[aria-expanded='true'] {
+  background: var(--ds-primary-subtle);
+  color: var(--ds-primary-dark);
+}
+
+/* A view switch: toggleButtonGroup medium, tone=onPage. */
 .segmented {
   display: inline-flex;
   flex-wrap: wrap;
-  border: 1px solid var(--line-control);
-  border-radius: var(--r-sm);
-  overflow: hidden;
+  gap: var(--ds-spacing-1);
+  padding: var(--ds-spacing-1);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-surface-default);
+  box-shadow: 0 0 0 var(--ds-borderWidth-sm) var(--ds-border-default);
 }
 
 .segmented button {
-  padding: 6px var(--sp-3);
+  height: var(--ds-size-control-small);
+  padding: var(--ds-spacing-1) var(--ds-spacing-2);
   border: 0;
-  background: var(--panel);
-  color: var(--ink);
-  font: 500 var(--fs-sm) var(--font-sans);
+  border-radius: var(--ds-radius-controlInner);
+  background: transparent;
+  color: var(--ds-text-secondary);
+  font: 500 var(--ds-typographySize-labelMedium) var(--font-sans);
   cursor: pointer;
 }
 
-.segmented button + button {
-  border-left: 1px solid var(--line-control);
-}
-
 .segmented button:hover {
-  background: color-mix(in oklch, var(--accent) var(--tint), var(--panel));
+  background: var(--ds-surface-states-hover);
 }
 
 .segmented button[aria-pressed='true'] {
-  background: var(--accent-solid);
-  color: var(--on-accent-solid);
+  background: var(--ds-primary-subtle);
+  color: var(--ds-primary-dark);
 }
 
 .link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  color: var(--accent);
-  font-size: var(--fs-sm);
-  font-weight: 500;
+  gap: var(--ds-spacing-2);
+  color: var(--ds-primary-main);
+  font: 600 var(--ds-typographySize-buttonSmall) var(--font-sans);
   text-decoration: none;
 }
 
