@@ -1,64 +1,37 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ProblemRead, Stage, TaskRead } from '../../../api/items';
-import { useFormat } from '../../../i18n/format';
-import { PdcaBall } from './PdcaBall';
-import controls from '../../../styles/controls.module.css';
-import styles from './items.module.css';
-
-/** The entry's way back from a step just taken from its ball. */
-export interface EntryUndo {
-  /** The stage the step came from, where Undo moves the item back to. */
-  previous: Stage;
-  onUndo: () => void;
-  /** Whether Undo is hovered or focused, so its time does not run out under the reader. */
-  onHold: (held: boolean) => void;
-}
-
-/**
- * "Undo" after the ball. It reports hover and focus as one "held" state: the
- * time limit waits while either lasts and starts again once both have left.
- */
-function UndoButton({ summary, undo }: { summary: string; undo: EntryUndo }) {
-  const { t } = useTranslation();
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const held = hovered || focused;
-  const { onHold } = undo;
-
-  useEffect(() => onHold(held), [held, onHold]);
-
-  return (
-    <button
-      type="button"
-      className={`${controls.button} ${styles.undo}`}
-      aria-label={t('items.undoLabel', { summary, stage: t(`pdca.${undo.previous}`) })}
-      onClick={undo.onUndo}
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-    >
-      {t('items.undo')}
-    </button>
-  );
-}
+import Box from '@mui/material/Box';
+import Chip from '@mui/material/Chip';
+import Divider from '@mui/material/Divider';
+import ListItem from '@mui/material/ListItem';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
+import ListSubheader from '@mui/material/ListSubheader';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import EditRoundedIcon from '@mui/icons-material/EditRounded';
+import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded';
+import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded';
+import { DsIconButton } from '../../../../vendor/psei-ds/adapters/mui/DsIconButton';
+import { STAGES, type ProblemRead, type Stage, type TaskRead } from '../../../api/items';
+import { PdcaStage } from '../../../ds/local/PdcaStage';
+import { useShortDates } from '../../../i18n/shortDates';
 
 /**
- * One active problem or task on the board: its summary, who is responsible,
- * when it is due, its stage, and the marks the sample shows beside them.
+ * One active problem or task (Figma 23:606, listItem twoLine): its summary with
+ * the marks beside it, a line of who, when and about what, its stage and a menu.
  *
- * Given `onOpen` the summary opens the item for changing, and given
- * `onMoveOn` the ball moves the stage on; a viewer who may do neither reads
- * the same entry without controls.
+ * Given `onOpen` the row opens the item for changing, and given `onStage` the
+ * menu changes its stage; a viewer who may do neither reads the same row
+ * without controls. The stage itself is never a control: a click on it used to
+ * move it on by accident.
  */
 export function ItemEntry({
   item,
   meetingId,
   onOpen,
-  onMoveOn,
+  onStage,
   busy = false,
-  undo,
   hideNames = false,
   marked = false,
 }: {
@@ -66,70 +39,181 @@ export function ItemEntry({
   /** The meeting the board shows: an item raised at it is new. */
   meetingId: string | undefined;
   onOpen?: () => void;
-  onMoveOn?: () => void;
-  /** Its step is saving: the ball takes no further activation. */
+  onStage?: (stage: Stage) => void;
+  /** Its stage is saving: the menu does not open. */
   busy?: boolean;
-  /** Given right after a step from the ball, the entry offers to take it back. */
-  undo?: EntryUndo;
   /** Names hidden for screen sharing: the responsible member is left out. */
   hideNames?: boolean;
-  /** The entry the address names: marked in words as well as by an outline. */
+  /** The entry the address names: marked in words as well as by its background. */
   marked?: boolean;
 }) {
   const { t } = useTranslation();
-  const format = useFormat();
+  const dates = useShortDates();
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const isNew = meetingId !== undefined && item.raised_meeting?.id === meetingId;
   const problem = 'problem' in item ? item.problem : null;
   // Only a task carries the problem it came from.
   const kind = 'problem' in item ? 'task' : 'problem';
+  const menuId = `${kind}-menu-${item.id}`;
+  const about = [
+    hideNames ? null : (item.responsible?.display_name ?? t('items.noResponsible')),
+    item.due_on === null
+      ? t('items.noDueDateShort')
+      : t('items.dueShort', { date: dates.dayMonth(item.due_on) }),
+    problem ? t('items.fromProblemShort', { summary: problem.summary }) : null,
+    item.metric?.name ?? null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
-    // The id is the item's own address on the board (`#task-<id>`). With no
-    // summary button to take focus, a marked entry takes it itself.
-    <li
-      id={`${kind}-${item.id}`}
-      className={marked ? `${styles.entry} ${styles.marked}` : styles.entry}
-      aria-current={marked ? 'true' : undefined}
-      tabIndex={marked && !onOpen ? -1 : undefined}
-    >
-      {marked && <span className="visually-hidden">{t('items.askedFor')} </span>}
-      <span className={styles.entryHead}>
-        {onOpen ? (
-          <button
-            type="button"
-            className={styles.summary}
-            aria-label={t('items.editLabel', { summary: item.summary })}
-            onClick={onOpen}
-          >
-            {item.summary}
-          </button>
-        ) : (
-          <span className={styles.summaryText}>{item.summary}</span>
-        )}
-        <span className={styles.stageControls}>
-          <PdcaBall stage={item.stage} onMoveOn={onMoveOn} busy={busy} itemId={item.id} />
-          {undo && <UndoButton summary={item.summary} undo={undo} />}
-        </span>
-      </span>
-      <span className={styles.meta}>
-        {!hideNames && <span>{item.responsible?.display_name ?? t('items.noResponsible')}</span>}
-        {item.due_on === null ? (
-          <span>{t('items.noDueDate')}</span>
-        ) : item.overdue ? (
-          <span className={styles.late}>
-            {t('items.overdueSince', { date: format.date(item.due_on) })}
-          </span>
-        ) : (
-          <span>{t('items.due', { date: format.date(item.due_on) })}</span>
-        )}
-        {isNew && (
-          <span className={styles.new} title={t('items.newLabel')}>
-            {t('items.new')}
-          </span>
-        )}
-        {problem && <span>{t('items.fromProblem', { summary: problem.summary })}</span>}
-        {item.metric && <span>{t('items.metric', { name: item.metric.name })}</span>}
-      </span>
-    </li>
+    <>
+      {/* The id is the item's own address on the board (`#task-<id>`). With no
+          summary button to take focus, a marked entry takes it itself. */}
+      <ListItem
+        divider
+        id={`${kind}-${item.id}`}
+        aria-current={marked ? 'true' : undefined}
+        tabIndex={marked && !onOpen ? -1 : undefined}
+        sx={{
+          ...(marked && { backgroundColor: 'var(--ds-primary-opacity-12)' }),
+          ...(onOpen && { '&:hover': { backgroundColor: 'var(--ds-surface-states-hover)' } }),
+        }}
+      >
+        <ListItemText
+          slotProps={{
+            primary: {
+              component: 'div',
+              // The marks go under a summary they would squeeze into a sliver.
+              sx: {
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'flex-start',
+                gap: '0 var(--ds-spacing-2)',
+              },
+            },
+            secondary: { noWrap: true, title: about },
+          }}
+          primary={
+            <>
+              {marked && <span className="visually-hidden">{t('items.askedFor')} </span>}
+              {onOpen ? (
+                <Box
+                  component="button"
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={onOpen}
+                  sx={{
+                    flex: '1 1 140px',
+                    p: 0,
+                    border: 0,
+                    background: 'none',
+                    font: 'inherit',
+                    letterSpacing: 'inherit',
+                    color: 'inherit',
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    // The whole row opens the item; the menu lies above this.
+                    '&::after': { content: '""', position: 'absolute', inset: 0 },
+                  }}
+                >
+                  {item.summary}
+                </Box>
+              ) : (
+                <Box component="span" sx={{ flex: '1 1 140px' }}>
+                  {item.summary}
+                </Box>
+              )}
+              {isNew && (
+                <Chip
+                  variant="soft"
+                  color="info"
+                  size="small"
+                  label={t('items.new')}
+                  title={t('items.newLabel')}
+                />
+              )}
+              {item.overdue && (
+                <Chip
+                  variant="soft"
+                  color="error"
+                  size="small"
+                  icon={<HistoryRoundedIcon aria-hidden />}
+                  label={t('items.overdue')}
+                />
+              )}
+            </>
+          }
+          secondary={about}
+        />
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--ds-spacing-1)',
+            flexShrink: 0,
+            position: 'relative',
+          }}
+        >
+          <PdcaStage stage={item.stage} />
+          {onStage && (
+            <DsIconButton
+              icon={<MoreVertRoundedIcon />}
+              color="dark"
+              variant="text"
+              size="small"
+              aria-label={t('items.menu', { summary: item.summary })}
+              aria-haspopup="menu"
+              aria-expanded={anchor !== null}
+              aria-controls={menuId}
+              // Never `disabled` while saving: a disabled button drops the focus.
+              aria-disabled={busy || undefined}
+              aria-busy={busy || undefined}
+              data-item-id={item.id}
+              onClick={(event) => {
+                if (!busy) setAnchor(event.currentTarget);
+              }}
+            />
+          )}
+        </Box>
+      </ListItem>
+      {onStage && (
+        <Menu
+          id={menuId}
+          anchorEl={anchor}
+          open={anchor !== null}
+          onClose={() => setAnchor(null)}
+          slotProps={{ list: { dense: true } }}
+        >
+          {onOpen && (
+            <MenuItem
+              onClick={() => {
+                setAnchor(null);
+                onOpen();
+              }}
+            >
+              <ListItemIcon>
+                <EditRoundedIcon />
+              </ListItemIcon>
+              <ListItemText>{t('items.edit')}</ListItemText>
+            </MenuItem>
+          )}
+          {onOpen && <Divider />}
+          <ListSubheader>{t('items.changeStage')}</ListSubheader>
+          {STAGES.filter((stage) => stage !== item.stage).map((stage) => (
+            <MenuItem
+              key={stage}
+              data-stage={stage}
+              onClick={() => {
+                setAnchor(null);
+                onStage(stage);
+              }}
+            >
+              <ListItemText>{t(`pdca.${stage}`)}</ListItemText>
+            </MenuItem>
+          ))}
+        </Menu>
+      )}
+    </>
   );
 }

@@ -316,7 +316,7 @@ describe('Meetings are managed from the meetings page', () => {
           <Route path="/teams/:teamId/meetings" element={<TeamMeetingsPage />} />
           <Route
             path="/teams/:teamId"
-            element={<BackLink fallback={{ to: '/teams', label: en.board.back }} />}
+            element={<BackLink fallback={{ to: '/teams', label: en.back.teams }} />}
           />
         </Routes>
         <AddressProbe />

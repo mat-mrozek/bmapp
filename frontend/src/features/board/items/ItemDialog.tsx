@@ -3,8 +3,8 @@
  *
  * A native `<dialog>` shown with `showModal()`, as the development login
  * window is: the backdrop, the focus trap and Escape come without a
- * dependency. Moving an item to `act` closes it for good, so the dialog - and
- * the ball on the list - ask first.
+ * dependency. Moving an item to `act` closes it for good, so the dialog
+ * asks first, as the entry's menu does.
  */
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -113,36 +113,6 @@ function CloseConfirmation({
 }
 
 /** The confirmation alone, for closing an item from its ball on the list. */
-export function ConfirmCloseDialog({
-  summary,
-  pending,
-  error,
-  onConfirm,
-  onClose,
-}: {
-  summary: string;
-  pending: boolean;
-  error: string | undefined;
-  onConfirm: () => void;
-  onClose: () => void;
-}) {
-  return (
-    <Modal labelledBy="item-confirm-heading" onClose={onClose}>
-      <CloseConfirmation
-        summary={summary}
-        pending={pending}
-        onConfirm={onConfirm}
-        onBack={onClose}
-      />
-      {error && (
-        <p role="alert" className={`${teamStyles.error} ${styles.dialogError}`}>
-          {error}
-        </p>
-      )}
-    </Modal>
-  );
-}
-
 export function ItemDialog({
   teamId,
   target,

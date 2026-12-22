@@ -6,6 +6,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { en } from '../src/i18n/en';
+import { organizationToday } from '../src/features/board/organizationDate';
 import { THEME_ATTRIBUTE } from '../src/theme/themes';
 import { ADMIN_EMAIL, signInAs } from './auth';
 import { addDays, apiAs, uniqueSuffix } from './api';
@@ -55,6 +57,32 @@ test("Text is set in the design system's typefaces", async ({ page, request }) =
   expect(loaded).toContain('Plus Jakarta Sans');
   expect(loaded).toContain('JetBrains Mono');
   expect(loaded.filter((family) => family.startsWith('IBM Plex'))).toEqual([]);
+});
+
+test('A filter on the page background stays visible', async ({ page, request }) => {
+  const suffix = uniqueSuffix();
+  const admin = await apiAs(request, ADMIN_EMAIL);
+  const team = await admin.registerTeam(`E2E Filter ${suffix}`, `e2e.filter.${suffix}@example.com`);
+  await admin.addMetric(team.id, { name: 'Uptime', direction: 'higher_is_better' });
+  await admin.openMeeting(team.id, addDays(organizationToday(), 3));
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await signInAs(page);
+  await page.goto(`/teams/${team.id}`);
+
+  const filter = page.getByRole('group', { name: en.overview.filterLabel });
+  await expect(filter).toBeVisible();
+  const [selected, other] = await filter.getByRole('button').evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const { backgroundColor, borderTopColor } = getComputedStyle(node);
+      return { background: backgroundColor, border: borderTopColor };
+    }),
+  );
+  const transparent = 'rgba(0, 0, 0, 0)';
+  expect(selected!.background).not.toBe(transparent);
+  expect(selected!.background).not.toBe(dsColour('dark', '--ds-surface-page'));
+  expect(selected!.background).not.toBe(other!.background);
+  // The unselected segment has an outline to be seen by.
+  expect(other!.border).not.toBe(transparent);
 });
 
 for (const theme of ['light', 'dark'] as const) {

@@ -9,12 +9,12 @@ import type { DashboardTeam } from '../../api/dashboard';
 import { useHere } from '../../components/origin';
 import { Section } from '../../ds/local/SectionHeader';
 import { TeamSummaryRow } from '../../ds/local/TeamSummaryRow';
-import { useDashboardDates } from './dates';
+import { useShortDates } from '../../i18n/shortDates';
 
 export function MyTeams({ teams }: { teams: DashboardTeam[] }) {
   const { t } = useTranslation();
   const here = useHere('dashboard');
-  const dates = useDashboardDates();
+  const dates = useShortDates();
 
   return (
     <Section id="my-teams-heading" title={t('teamRows.heading')}>

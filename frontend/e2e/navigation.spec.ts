@@ -1,29 +1,33 @@
 /**
- * Requirement: a team's pages lead back to where they were opened from.
- * See specs/dashboard/spec.md and add-navigation-context's design.md.
+ * Requirement: a team page's back link (specs/dashboard/spec.md). The board
+ * carries none: its tabs and the application's header lead on, while the pages
+ * opened from it lead back to it, on the meeting it showed.
  *
  * The origin travels in the router's location state, which only a real
- * browser history exercises end to end: a view switch on the board is a
- * history entry of its own, and must carry the origin on.
+ * browser history exercises end to end.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { en } from '../src/i18n/en';
 import { organizationToday } from '../src/features/board/organizationDate';
 import { ADMIN_EMAIL, displayName, signInAs } from './auth';
+import { boardHeading } from './board';
 import { addDays, apiAs, uniqueSuffix } from './api';
 
-test('a board leads back to the screen it was opened from', async ({ page, request }) => {
+test('a page opened from the board leads back to it, on the same meeting', async ({
+  page,
+  request,
+}) => {
   const suffix = uniqueSuffix();
   const teamName = `E2E Back ${suffix}`;
   const member = `e2e.back.member.${suffix}@example.com`;
   const admin = await apiAs(request, ADMIN_EMAIL);
   const team = await admin.registerTeam(teamName, `e2e.back.lead.${suffix}@example.com`);
   await admin.addMember(team.id, member);
-  await admin.openMeeting(team.id, addDays(organizationToday(), 2));
+  const meeting = await admin.openMeeting(team.id, addDays(organizationToday(), 2));
 
   await signInAs(page, member);
   await page.goto('/');
-  const board = page.getByRole('heading', { name: `Board of ${teamName}` });
+  const board = boardHeading(page, teamName);
 
   // Opened from My meetings, which keeps its address outside the header.
   await page.goto('/my-meetings');
@@ -34,27 +38,24 @@ test('a board leads back to the screen it was opened from', async ({ page, reque
     .click();
   await expect(board).toBeVisible();
 
-  // The board's own views keep the origin.
-  const views = page.getByRole('group', { name: en.pulse.viewSwitchLabel }).getByRole('button');
-  await views.nth(1).click();
-  await expect(page).toHaveURL(/view=pulse/);
-  await views.nth(0).click();
-  await expect(page).not.toHaveURL(/view=/);
+  await expect(page).toHaveURL(new RegExp(`meeting=${meeting.id}$`));
+  await expect(page.getByRole('main').getByRole('link', { name: /^Back to/ })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: en.topBar.teams })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
 
-  await page.getByRole('link', { name: en.back.myMeetings }).click();
-  await expect(page).toHaveURL(/\/my-meetings$/);
-  await expect(
-    page.getByRole('heading', { name: en.personal.meetingsHeading, level: 1 }),
-  ).toBeVisible();
+  // The board's own views are its tabs, and stay on the meeting.
+  await page.getByRole('tab', { name: /^Pulse Check/ }).click();
+  await expect(page).toHaveURL(new RegExp(`meeting=${meeting.id}&view=pulse$`));
+  await page.getByRole('tab', { name: en.teamHeader.board, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`meeting=${meeting.id}$`));
 
-  // Opened from the dashboard, by the team's row.
-  await page.getByRole('tab', { name: en.topBar.dashboard }).click();
-  await page
-    .getByRole('region', { name: en.teamRows.heading })
-    .getByRole('link', { name: teamName, exact: true })
-    .click();
+  await page.getByRole('tab', { name: en.teamHeader.meetings }).click();
+  await expect(page).toHaveURL(new RegExp(`/teams/${team.id}/meetings$`));
+  await page.getByRole('link', { name: en.back.board }).click();
   await expect(board).toBeVisible();
-  await expect(page.getByRole('link', { name: en.back.dashboard })).toHaveAttribute('href', '/');
+  await expect(page).toHaveURL(new RegExp(`/teams/${team.id}\\?meeting=${meeting.id}$`));
 });
 
 /*

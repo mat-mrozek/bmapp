@@ -116,10 +116,3 @@ export function todayInWarsaw(now: Date = new Date()): string {
   // en-CA formats as YYYY-MM-DD.
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw' }).format(now);
 }
-
-/** How many calendar days `date` is after `today`; both ISO calendar dates. */
-export function daysBetween(today: string, date: string): number {
-  return Math.round(
-    (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000,
-  );
-}

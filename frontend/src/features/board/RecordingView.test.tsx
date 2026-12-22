@@ -36,6 +36,8 @@ import {
   TREND,
   writesOf,
   type Fixtures,
+  findTile,
+  meetingShown,
 } from './boardFixture';
 
 const fetchMock = vi.fn();
@@ -124,9 +126,7 @@ describe('the recording view has its own address', () => {
     // Monday the 12th: next Wednesday's meeting is the 14th.
     const view = await openAt('?meeting=m-2026-10-14&mode=record');
 
-    expect((screen.getByLabelText(en.board.meetingSelectLabel) as HTMLSelectElement).value).toBe(
-      'm-2026-10-14',
-    );
+    expect(meetingShown()).toBe('m-2026-10-14');
     expect(within(view).getByRole('textbox', { name: 'Value: Revenue' })).toBeEnabled();
   });
 
@@ -159,8 +159,8 @@ describe('the recording view', () => {
     expect(await screen.findByText(pl.recording.saved)).toBeInTheDocument();
     expect(field).toHaveValue('95,3');
     await user.click(screen.getByRole('button', { name: pl.board.showTiles }));
-    const tileItem = (await screen.findByRole('heading', { name: 'Revenue' })).closest('li')!;
-    expect(tileItem).toHaveTextContent('95,3 %');
+    const tileItem = await findTile('Revenue');
+    expect(tileItem).toHaveTextContent('95,3%');
     expect(tileItem).toHaveTextContent(pl.status.green);
   });
 

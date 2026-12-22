@@ -1,24 +1,37 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from 'recharts';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import Typography from '@mui/material/Typography';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import { DsIconButton } from '../../../vendor/psei-ds/adapters/mui/DsIconButton';
 import { metricLabel } from '../../api/metricLabel';
 import {
   COLOURS,
+  meaningOf,
+  type BoardMetric,
   type DerivedValue,
   type MetricDefinition,
   type Status,
   type TrendPoint,
 } from '../../api/metrics';
+import { CHART_AXIS, CHART_GRID, CHART_TOOLTIP } from '../../ds/local/chart';
+import { DataTable } from '../../ds/local/DataTable';
+import { Disclosure } from '../../ds/local/Disclosure';
+import { plotted, RAG_LEVEL, StatusDot } from '../../ds/local/Sparkline';
+import { StatusChip } from '../../ds/local/StatusChip';
+import { WIDE_DIALOG } from '../../ds/local/wideDialog';
 import { describeFailure } from '../../i18n/apiErrors';
 import { useFormat } from '../../i18n/format';
-import { describeThreshold, describeValue, StatusBadge, ThresholdList } from '../metrics/display';
+import { describeThreshold, describeValue } from '../metrics/display';
 import { useThresholds, useTrend } from '../metrics/useMetrics';
-import { Modal } from '../../components/Modal';
 import { notDerivedMessage, sameDecimal } from './derivationMessages';
-import { plotted, RAG_LEVEL, StatusDot } from './Sparkline';
+import { MetricName } from './MetricName';
 import { useDerivation } from './useBoard';
-import controls from '../../styles/controls.module.css';
-import styles from './board.module.css';
 
 /** What was recorded: a number, or a RAG status. */
 type Recorded = Pick<TrendPoint, 'value' | 'rag'>;
@@ -60,20 +73,34 @@ export function trendRows(points: TrendPoint[]): TrendRow[] {
 }
 
 const BOUND_LINES = [
-  ['greenLo', 'var(--status-green)', undefined],
-  ['greenHi', 'var(--status-green)', undefined],
-  ['amberLo', 'var(--status-amber)', '4 3'],
-  ['amberHi', 'var(--status-amber)', '4 3'],
+  ['greenLo', 'var(--bmapp-chart-green)', undefined],
+  ['greenHi', 'var(--bmapp-chart-green)', undefined],
+  ['amberLo', 'var(--bmapp-chart-amber)', '4 3'],
+  ['amberHi', 'var(--bmapp-chart-amber)', '4 3'],
 ] as const;
 
+const SECONDARY = { color: 'var(--ds-text-secondary)' };
+const PLAIN_LIST = {
+  listStyle: 'none',
+  m: 0,
+  p: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 'var(--ds-spacing-3)',
+} as const;
+
 /**
- * A metric's trend over every meeting of its team, the threshold drawn as a
- * stepped line and the target value as one of its own, and beneath it the
- * recent values, the threshold history and the corrections. Shown over the
- * board, so the board's Hide names holds here too: who recorded a threshold or
- * corrected a value is left out. A derived metric also has its sources for
+ * A metric's detail, over the board: how it stands at the meeting shown and
+ * what it is judged by, its trend over every meeting of its team with the
+ * threshold drawn as a stepped line and the target value as one of its own,
+ * and beneath it the recorded values, the corrections and the threshold
+ * history. The board's "Hide names" holds here too: who recorded a threshold
+ * or corrected a value is left out. A derived metric also has its sources for
  * the meeting the board shows, worked out again when asked for. A RAG metric
  * has no threshold, so nothing about one.
+ *
+ * No Figma frame yet (stage 7): the content of the old window in the design
+ * system's dialog (design decision 6).
  */
 export function MetricDetail({
   teamId,
@@ -81,122 +108,206 @@ export function MetricDetail({
   onClose,
   hideNames = false,
   meeting,
-  recorded = null,
+  entry,
 }: {
   teamId: string;
   metric: MetricDefinition;
   onClose: () => void;
   hideNames?: boolean;
-  /** The meeting the board shows; the sources section is about it alone. */
+  /** The meeting the board shows; the status and the sources are about it alone. */
   meeting?: { id: string; date: string };
-  /** The number recorded for the metric at that meeting, if any. */
-  recorded?: string | null;
+  /** The metric at that meeting. */
+  entry?: BoardMetric;
 }) {
   const { t } = useTranslation();
   const format = useFormat();
   const trend = useTrend(teamId, metric.id);
-  const close = useRef<HTMLButtonElement>(null);
   const headingId = `detail-${metric.id}-heading`;
-
-  useEffect(() => close.current?.focus(), []);
-
   const rag = metric.value_domain === 'rag';
-  const show = (entry: Recorded) => describeValue(t, format, metric, entry);
+  const show = (recorded: Recorded) => describeValue(t, format, metric, recorded);
 
   return (
-    // A modal in the top layer: above the sticky header, whatever the scroll.
-    <Modal labelledBy={headingId} onClose={onClose} wide>
-      <section className={styles.detail}>
-        <header className={styles.detailHeader}>
-          <span className={styles.detailTitle}>
-            <h2 id={headingId} className={styles.detailHeading}>
-              {metricLabel(metric)}
-            </h2>
-          </span>
-          <button ref={close} type="button" className={controls.button} onClick={onClose}>
-            {t('detail.close')}
-          </button>
-        </header>
+    <Dialog open onClose={onClose} aria-labelledby={headingId} sx={WIDE_DIALOG}>
+      <DialogTitle
+        id={headingId}
+        sx={{ display: 'flex', alignItems: 'center', gap: 'var(--ds-spacing-2)' }}
+      >
+        <Box component="span" sx={{ flex: 1 }}>
+          <MetricName metric={metric} />
+        </Box>
+        <DsIconButton
+          autoFocus
+          icon={<CloseRoundedIcon />}
+          aria-label={t('detail.close')}
+          color="dark"
+          variant="text"
+          size="medium"
+          onClick={onClose}
+        />
+      </DialogTitle>
+      <DialogContent>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 'var(--ds-spacing-6)' }}>
+          {entry && meeting && <Standing entry={entry} date={meeting.date} />}
 
-        {metric.derivation && meeting && (
-          <SourcesSection teamId={teamId} metric={metric} meeting={meeting} recorded={recorded} />
-        )}
-
-        {trend.isPending ? (
-          <p>{t('detail.loading')}</p>
-        ) : trend.isError ? (
-          <p role="alert">{describeFailure(t, trend.error) ?? t('detail.loadFailed')}</p>
-        ) : (
-          <>
-            <TrendChart
-              name={metricLabel(metric)}
-              rows={trendRows(trend.data.points)}
-              dateLabel={format.meetingDate}
-              rag={rag}
+          {metric.derivation && meeting && (
+            <SourcesSection
+              teamId={teamId}
+              metric={metric}
+              meeting={meeting}
+              recorded={entry?.value ?? null}
             />
-            <table className="visually-hidden">
-              <caption>{t(rag ? 'rag.chartData' : 'detail.chartData')}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">{t('detail.meeting')}</th>
-                  <th scope="col">{t('detail.value')}</th>
-                  <th scope="col">{t('detail.status')}</th>
-                  {!rag && <th scope="col">{t('detail.thresholdColumn')}</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {trend.data.points.map((point) => (
-                  <tr key={point.meeting_id}>
-                    <th scope="row">{format.meetingDate(point.date)}</th>
-                    <td>{show(point)}</td>
-                    <td>{t(`status.${point.status}`)}</td>
-                    {!rag && <td>{describeThreshold(t, format, metric, point.threshold)}</td>}
+          )}
+
+          {trend.isPending ? (
+            <Typography variant="bodyCompact">{t('detail.loading')}</Typography>
+          ) : trend.isError ? (
+            <Alert severity="error">
+              {describeFailure(t, trend.error) ?? t('detail.loadFailed')}
+            </Alert>
+          ) : (
+            <>
+              <TrendChart
+                name={metricLabel(metric)}
+                rows={trendRows(trend.data.points)}
+                dateLabel={format.meetingDate}
+                rag={rag}
+              />
+              <table className="visually-hidden">
+                <caption>{t(rag ? 'rag.chartData' : 'detail.chartData')}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{t('detail.meeting')}</th>
+                    <th scope="col">{t('detail.value')}</th>
+                    <th scope="col">{t('detail.status')}</th>
+                    {!rag && <th scope="col">{t('detail.thresholdColumn')}</th>}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {trend.data.points.map((point) => (
+                    <tr key={point.meeting_id}>
+                      <th scope="row">{format.meetingDate(point.date)}</th>
+                      <td>{show(point)}</td>
+                      <td>{t(`status.${point.status}`)}</td>
+                      {!rag && <td>{describeThreshold(t, format, metric, point.threshold)}</td>}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
 
-            <h3 id={`${headingId}-values`} className={styles.detailSubheading}>
-              {t('detail.valuesHeading')}
-            </h3>
-            <ValuesGrid labelledBy={`${headingId}-values`} points={trend.data.points} show={show} />
+              <Part id={`${headingId}-values`} heading={t('detail.valuesHeading')}>
+                <ValuesGrid
+                  labelledBy={`${headingId}-values`}
+                  points={trend.data.points}
+                  show={show}
+                />
+              </Part>
 
-            <h3 className={styles.detailSubheading}>{t('detail.correctionsHeading')}</h3>
-            {trend.data.corrections.length === 0 ? (
-              <p>{t('detail.noCorrections')}</p>
-            ) : (
-              <ul className={styles.plainList}>
-                {trend.data.corrections.map((correction) => {
-                  const meeting = trend.data.points.find(
-                    (point) => point.meeting_id === correction.meeting_id,
-                  );
-                  return (
-                    <li key={correction.id}>
-                      <strong>{meeting ? format.meetingDate(meeting.date) : ''}</strong>{' '}
-                      {t('detail.correction', {
-                        old: show({ value: correction.old_value, rag: correction.old_rag }),
-                        new: show({ value: correction.new_value, rag: correction.new_rag }),
-                      })}
-                      <span className={styles.muted}>
-                        {correction.reason} ·{' '}
-                        {hideNames
-                          ? format.dateTime(correction.corrected_at)
-                          : t('detail.recordedBy', {
-                              name: correction.corrected_by_display_name,
-                              date: format.dateTime(correction.corrected_at),
-                            })}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </>
-        )}
+              <Part id={`${headingId}-corrections`} heading={t('detail.correctionsHeading')}>
+                {trend.data.corrections.length === 0 ? (
+                  <Typography variant="bodyCompact" sx={SECONDARY}>
+                    {t('detail.noCorrections')}
+                  </Typography>
+                ) : (
+                  <Box component="ul" sx={PLAIN_LIST}>
+                    {trend.data.corrections.map((correction) => {
+                      const corrected = trend.data.points.find(
+                        (point) => point.meeting_id === correction.meeting_id,
+                      );
+                      return (
+                        <Entry
+                          key={correction.id}
+                          when={corrected ? format.meetingDate(corrected.date) : ''}
+                          what={t('detail.correction', {
+                            old: show({ value: correction.old_value, rag: correction.old_rag }),
+                            new: show({ value: correction.new_value, rag: correction.new_rag }),
+                          })}
+                          why={correction.reason}
+                          by={hideNames ? null : correction.corrected_by_display_name}
+                          at={correction.corrected_at}
+                        />
+                      );
+                    })}
+                  </Box>
+                )}
+              </Part>
+            </>
+          )}
 
-        {!rag && <ThresholdHistory teamId={teamId} metric={metric} hideNames={hideNames} />}
-      </section>
-    </Modal>
+          {!rag && <ThresholdHistory teamId={teamId} metric={metric} hideNames={hideNames} />}
+        </Box>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function Part({ id, heading, children }: { id: string; heading: string; children: ReactNode }) {
+  return (
+    <Box
+      component="section"
+      aria-labelledby={id}
+      sx={{ display: 'flex', flexDirection: 'column', gap: 'var(--ds-spacing-3)' }}
+    >
+      <Typography id={id} variant="h3">
+        {heading}
+      </Typography>
+      {children}
+    </Box>
+  );
+}
+
+/** One thing that happened: when it took effect, what it was, why and by whom. */
+function Entry({
+  when,
+  what,
+  why,
+  by,
+  at,
+}: {
+  when: string;
+  what: string;
+  why: string;
+  /** Left out while names are hidden. */
+  by: string | null;
+  at: string;
+}) {
+  const { t } = useTranslation();
+  const format = useFormat();
+  const recorded =
+    by === null
+      ? format.dateTime(at)
+      : t('detail.recordedBy', { name: by, date: format.dateTime(at) });
+  return (
+    <Box component="li">
+      <Typography variant="bodyCompact" component="p">
+        <strong>{when}</strong> {what}
+      </Typography>
+      <Typography variant="body2" sx={SECONDARY}>
+        {why} · {recorded}
+      </Typography>
+    </Box>
+  );
+}
+
+/** The status at the meeting shown and what it is judged by, in full. */
+function Standing({ entry, date }: { entry: BoardMetric; date: string }) {
+  const { t } = useTranslation();
+  const format = useFormat();
+  const { metric } = entry;
+  const judgedBy =
+    metric.value_domain === 'rag'
+      ? meaningOf(metric.metric_type, entry.rag)
+      : describeThreshold(t, format, metric, entry.threshold);
+  return (
+    <Box
+      sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--ds-spacing-2)' }}
+    >
+      <StatusChip status={entry.status} byHand={entry.set_by_hand} />
+      <Typography variant="bodyCompact" component="p" data-testid="detail-standing">
+        {[t('detail.judgedAt', { date: format.meetingDate(date) }), judgedBy]
+          .filter(Boolean)
+          .join(' · ')}
+      </Typography>
+    </Box>
   );
 }
 
@@ -214,23 +325,32 @@ function ThresholdHistory({
   const format = useFormat();
   const thresholds = useThresholds(teamId, metric.id);
   return (
-    <>
-      <h3 className={styles.detailSubheading}>{t('detail.thresholdsHeading')}</h3>
+    <Part id={`detail-${metric.id}-thresholds`} heading={t('detail.thresholdsHeading')}>
       {thresholds.isPending ? (
-        <p>{t('detail.loading')}</p>
+        <Typography variant="bodyCompact">{t('detail.loading')}</Typography>
       ) : thresholds.isError ? (
-        <p role="alert">{t('detail.loadFailed')}</p>
+        <Alert severity="error">{t('detail.loadFailed')}</Alert>
       ) : thresholds.data.length === 0 ? (
-        <p>{t('detail.noThresholds')}</p>
+        <Typography variant="bodyCompact" sx={SECONDARY}>
+          {t('detail.noThresholds')}
+        </Typography>
       ) : (
-        <ThresholdList
-          metric={metric}
-          versions={thresholds.data}
-          format={format}
-          hideNames={hideNames}
-        />
+        <Box component="ul" sx={PLAIN_LIST}>
+          {thresholds.data.map((version) => (
+            <Entry
+              key={version.id}
+              when={t('threshold.effectiveFrom', {
+                date: format.meetingDate(version.effective_from),
+              })}
+              what={describeThreshold(t, format, metric, version)}
+              why={version.reason}
+              by={hideNames ? null : version.recorded_by_display_name}
+              at={version.recorded_at}
+            />
+          ))}
+        </Box>
       )}
-    </>
+    </Part>
   );
 }
 
@@ -252,29 +372,34 @@ function SourcesSection({
 }) {
   const { t } = useTranslation();
   const format = useFormat();
+  const [open, setOpen] = useState(false);
   // Once opened, the answer is kept: closing and reopening asks nothing again.
-  const [opened, setOpened] = useState(false);
-  const derivation = useDerivation(teamId, meeting.id, metric.id, opened);
+  const [asked, setAsked] = useState(false);
+  const derivation = useDerivation(teamId, meeting.id, metric.id, asked);
 
   return (
-    <details
-      className={styles.detailSources}
-      onToggle={(event) => {
-        if (event.currentTarget.open) setOpened(true);
+    <Disclosure
+      id={`detail-${metric.id}-sources`}
+      summary={t('detail.sourcesHeading')}
+      open={open}
+      onToggle={(next) => {
+        setOpen(next);
+        if (next) setAsked(true);
       }}
     >
-      <summary className={styles.detailSourcesSummary}>{t('detail.sourcesHeading')}</summary>
-      <p className={styles.muted}>
-        {t('detail.sourcesIntro', { date: format.meetingDate(meeting.date) })}
-      </p>
-      {!opened ? null : derivation.isPending ? (
-        <p>{t('detail.sourcesLoading')}</p>
-      ) : derivation.isError ? (
-        <p role="alert">{notDerivedMessage(t, { metric }, derivation.error)}</p>
-      ) : (
-        <SourcesTable metric={metric} derived={derivation.data} recorded={recorded} />
-      )}
-    </details>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 'var(--ds-spacing-3)' }}>
+        <Typography variant="body2" sx={SECONDARY}>
+          {t('detail.sourcesIntro', { date: format.meetingDate(meeting.date) })}
+        </Typography>
+        {derivation.isPending ? (
+          <Typography variant="bodyCompact">{t('detail.sourcesLoading')}</Typography>
+        ) : derivation.isError ? (
+          <Alert severity="error">{notDerivedMessage(t, { metric }, derivation.error)}</Alert>
+        ) : (
+          <SourcesTable metric={metric} derived={derivation.data} recorded={recorded} />
+        )}
+      </Box>
+    </Disclosure>
   );
 }
 
@@ -298,55 +423,44 @@ function SourcesTable({
 
   return (
     <>
-      <div className={styles.gridScroll}>
-        <table
-          className={styles.valuesGrid}
-          aria-label={t('detail.sourcesLabel', { name: metric.name })}
-        >
-          <thead>
-            <tr>
-              <th scope="col">{t('detail.sourceTeam')}</th>
-              <th scope="col">{t('detail.sourceMetric')}</th>
-              <th scope="col">{t('detail.sourceMeeting')}</th>
-              <th scope="col">{t('detail.sourceNumber')}</th>
-              {weighted && <th scope="col">{t('detail.sourceWeight')}</th>}
-              {delta && <th scope="col">{t('detail.sourcePrevious')}</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {derived.sources.map((source) => (
-              <tr key={`${source.team.id}/${source.metric.id}`}>
-                <td>{source.team.name}</td>
-                <th scope="row">{source.metric.name}</th>
-                <td className={styles.gridDate}>{format.meetingDate(source.date)}</td>
-                <td className={styles.gridNumber}>{format.exactDecimal(source.value)}</td>
-                {weighted && (
-                  <td className={styles.gridNumber}>
-                    {source.weight === null ? '' : format.exactDecimal(source.weight)}
-                  </td>
-                )}
-                {delta && (
-                  <td className={styles.gridNumber}>
-                    {source.previous
-                      ? t('detail.sourcePreviousValue', {
-                          value: format.exactDecimal(source.previous.value),
-                          date: format.meetingDate(source.previous.date),
-                        })
-                      : ''}
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className={styles.detailDerived}>
+      <DataTable
+        label={t('detail.sourcesLabel', { name: metric.name })}
+        columns={[
+          { header: t('detail.sourceMetric') },
+          { header: t('detail.sourceTeam') },
+          { header: t('detail.sourceMeeting') },
+          { header: t('detail.sourceNumber'), align: 'right' },
+          ...(weighted ? [{ header: t('detail.sourceWeight'), align: 'right' } as const] : []),
+          ...(delta ? [{ header: t('detail.sourcePrevious'), align: 'right' } as const] : []),
+        ]}
+        rows={derived.sources.map((source) => ({
+          key: `${source.team.id}/${source.metric.id}`,
+          cells: [
+            source.metric.name,
+            source.team.name,
+            format.meetingDate(source.date),
+            format.exactDecimal(source.value),
+            ...(weighted ? [source.weight === null ? '' : format.exactDecimal(source.weight)] : []),
+            ...(delta
+              ? [
+                  source.previous
+                    ? t('detail.sourcePreviousValue', {
+                        value: format.exactDecimal(source.previous.value),
+                        date: format.meetingDate(source.previous.date),
+                      })
+                    : '',
+                ]
+              : []),
+          ],
+        }))}
+      />
+      <Typography variant="bodyCompactStrong">
         {t('detail.derivedValue', { value: exact(derived.value) })}
-      </p>
+      </Typography>
       {recorded !== null && !sameDecimal(recorded, derived.value) && (
-        <p className={styles.detailSourcesChanged}>
+        <Alert severity="warning">
           {t('detail.sourcesChanged', { recorded: exact(recorded), derived: exact(derived.value) })}
-        </p>
+        </Alert>
       )}
     </>
   );
@@ -373,20 +487,15 @@ function TrendChart({
     BOUND_LINES.filter(([key]) => rows.some((row) => row[key] !== null)).map(([key]) => key),
   );
   return (
-    <div role="img" aria-label={t('detail.chartLabel', { name })} className={styles.chart}>
+    <div role="img" aria-label={t('detail.chartLabel', { name })}>
       <LineChart
         responsive
         style={{ width: '100%', height: 240 }}
         data={rows}
         margin={{ top: 8, right: 16, bottom: 8, left: 0 }}
       >
-        <CartesianGrid stroke="var(--line)" vertical={false} />
-        <XAxis
-          dataKey="date"
-          tickFormatter={dateLabel}
-          stroke="var(--ink-3)"
-          tick={{ fill: 'var(--ink-2)', fontSize: 11 }}
-        />
+        <CartesianGrid {...CHART_GRID} />
+        <XAxis dataKey="date" tickFormatter={dateLabel} {...CHART_AXIS} />
         <YAxis
           // Half a level of room at each end, so a point never sits on the edge.
           {...(rag
@@ -397,8 +506,7 @@ function TrendChart({
                 tickFormatter: levelName,
               }
             : { domain: ['auto', 'auto'] })}
-          stroke="var(--ink-3)"
-          tick={{ fill: 'var(--ink-2)', fontSize: 11 }}
+          {...CHART_AXIS}
           width={rag ? 72 : 48}
         />
         <Tooltip
@@ -406,7 +514,7 @@ function TrendChart({
             formatter: (level: unknown) => [levelName(Number(level)), t('detail.status')],
           })}
           labelFormatter={(label) => dateLabel(String(label))}
-          contentStyle={{ background: 'var(--panel)', border: '1px solid var(--line-control)' }}
+          {...CHART_TOOLTIP}
         />
         {BOUND_LINES.filter(([key]) => present.has(key)).map(([key, colour, dash]) => (
           <Line
@@ -425,7 +533,7 @@ function TrendChart({
           <Line
             type="stepAfter"
             dataKey="target"
-            stroke="var(--accent)"
+            stroke="var(--bmapp-chart-target)"
             strokeDasharray="8 4"
             strokeWidth={1.5}
             dot={false}
@@ -436,7 +544,7 @@ function TrendChart({
         <Line
           type={rag ? 'stepAfter' : 'linear'}
           dataKey="value"
-          stroke="var(--ink-2)"
+          stroke="var(--bmapp-chart-line)"
           strokeWidth={2}
           // As on the tile: a meeting without a RAG status is a gap.
           connectNulls={!rag}
@@ -468,33 +576,31 @@ function ValuesGrid({
       (point) => point.value !== null || point.rag || point.manual_status !== null || point.comment,
     )
     .reverse();
-  if (recorded.length === 0) return <p>{t('detail.noValues')}</p>;
+  if (recorded.length === 0) {
+    return (
+      <Typography variant="bodyCompact" sx={SECONDARY}>
+        {t('detail.noValues')}
+      </Typography>
+    );
+  }
   return (
-    <div className={styles.gridScroll}>
-      <table className={styles.valuesGrid} aria-labelledby={labelledBy}>
-        <thead>
-          <tr>
-            <th scope="col">{t('detail.date')}</th>
-            <th scope="col">{t('detail.value')}</th>
-            <th scope="col">{t('detail.status')}</th>
-            <th scope="col">{t('detail.commentColumn')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {recorded.map((point) => (
-            <tr key={point.meeting_id}>
-              <th scope="row" className={styles.gridDate}>
-                {point.date}
-              </th>
-              <td className={styles.gridNumber}>{show(point)}</td>
-              <td>
-                <StatusBadge status={point.status} setByHand={point.set_by_hand} />
-              </td>
-              <td>{point.comment}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <DataTable
+      labelledBy={labelledBy}
+      columns={[
+        { header: t('detail.date') },
+        { header: t('detail.value'), align: 'right' },
+        { header: t('detail.status') },
+        { header: t('detail.commentColumn'), width: '50%' },
+      ]}
+      rows={recorded.map((point) => ({
+        key: point.meeting_id,
+        cells: [
+          point.date,
+          show(point),
+          <StatusChip key="status" status={point.status} byHand={point.set_by_hand} />,
+          point.comment,
+        ],
+      }))}
+    />
   );
 }

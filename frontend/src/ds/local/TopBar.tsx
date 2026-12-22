@@ -10,7 +10,7 @@
  * (administrators only) centred on the bar, the theme button and the account
  * menu. Exactly one tab is selected: the one whose pages are shown.
  */
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link as RouterLink, matchPath, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import AppBar from '@mui/material/AppBar';
@@ -36,6 +36,7 @@ import { useIsAdmin } from '../../features/auth/useCurrentUser';
 import { useDashboardSummary } from '../../features/dashboard/useDashboardSummary';
 import { useTheme } from '../../theme/ThemeProvider';
 import { DeclarationsStrip } from './DeclarationsStrip';
+import { tabCaption } from './tabCaption';
 import logoDefault from './assets/pseInnowacje.default.svg';
 import logoWhite from './assets/pseInnowacje.white.svg';
 
@@ -53,19 +54,6 @@ function destinationOf(pathname: string, isAdmin: boolean): Destination | false 
   }
   if (isAdmin && matchPath('/metric-types', pathname)) return 'administration';
   return false;
-}
-
-/** A tab's caption: an icon before the words, as the Figma tab's iconStart. */
-function caption(icon: ReactNode, text: string) {
-  return (
-    <Box
-      component="span"
-      sx={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--ds-spacing-2)' }}
-    >
-      {icon}
-      {text}
-    </Box>
-  );
 }
 
 const TAB_ICON = { width: 'var(--ds-spacing-5)', height: 'var(--ds-spacing-5)' };
@@ -94,7 +82,12 @@ export function TopBar() {
       // around the bar would add one above the strip and at both edges. On a
       // narrow window the bar is clipped rather than scrolling the page
       // sideways, until the phone's header is designed (stage 8).
-      sx={{ backgroundColor: 'var(--ds-surface-default)', border: 'none', overflowX: 'clip' }}
+      sx={{
+        backgroundColor: 'var(--ds-surface-default)',
+        border: 'none',
+        borderRadius: 0,
+        overflowX: 'clip',
+      }}
     >
       <DeclarationsStrip declarations={summary.data?.declarations} />
       <Box
@@ -156,12 +149,12 @@ export function TopBar() {
                 value="dashboard"
                 component={RouterLink}
                 to="/"
-                label={caption(<DashboardRoundedIcon sx={TAB_ICON} />, t('topBar.dashboard'))}
+                label={tabCaption(<DashboardRoundedIcon />, t('topBar.dashboard'))}
                 aria-current={current === 'dashboard' ? 'page' : undefined}
               />
               <Tab
                 value="teams"
-                label={caption(<GroupsRoundedIcon sx={TAB_ICON} />, t('topBar.teams'))}
+                label={tabCaption(<GroupsRoundedIcon />, t('topBar.teams'))}
                 icon={
                   teamsOpen ? (
                     <ExpandLessRoundedIcon sx={TAB_ICON} />
@@ -181,10 +174,7 @@ export function TopBar() {
                   value="administration"
                   component={RouterLink}
                   to="/metric-types"
-                  label={caption(
-                    <AdminPanelSettingsRoundedIcon sx={TAB_ICON} />,
-                    t('topBar.administration'),
-                  )}
+                  label={tabCaption(<AdminPanelSettingsRoundedIcon />, t('topBar.administration'))}
                   aria-current={current === 'administration' ? 'page' : undefined}
                 />
               )}

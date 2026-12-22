@@ -1,5 +1,6 @@
 /** Shared fixtures for the board's tests: one team, its meetings, and a board. */
 import { vi } from 'vitest';
+import { screen } from '@testing-library/react';
 import type { Meeting, MeetingList } from '../../api/meetings';
 import type {
   BoardMetric,
@@ -472,4 +473,17 @@ export function writesOf(fetchMock: ReturnType<typeof vi.fn>): [string, RequestI
     (call): call is [string, RequestInit] =>
       call[1]?.method !== undefined && call[1].method !== 'GET',
   );
+}
+
+/** The id of the meeting the board shows, read off the meeting chooser ("Meeting Wed 14.10.2026, 13:00"). */
+export function meetingShown(): string {
+  const chooser = screen.getByRole('button', { name: /\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}$/ });
+  const [, day, month, year] = /(\d{2})\.(\d{2})\.(\d{4})/.exec(chooser.textContent ?? '') ?? [];
+  return `m-${year}-${month}-${day}`;
+}
+
+/** A metric's tile: the one control named after the metric first. */
+export function findTile(name: string): Promise<HTMLElement> {
+  const start = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return screen.findByRole('button', { name: new RegExp(`^${start}`) });
 }

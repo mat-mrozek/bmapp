@@ -1,14 +1,7 @@
 /** The rules the dashboard draws by; scenarios of specs/dashboard/spec.md where named so. */
 import { describe, expect, it } from 'vitest';
-import {
-  daysBetween,
-  doneFor,
-  planItems,
-  planMeetings,
-  progressOf,
-  tasksFor,
-  todayInWarsaw,
-} from './plan';
+import { doneFor, planItems, planMeetings, progressOf, tasksFor, todayInWarsaw } from './plan';
+import { daysBetween } from '../../i18n/shortDates';
 import {
   AVAILABILITY,
   MEETING,

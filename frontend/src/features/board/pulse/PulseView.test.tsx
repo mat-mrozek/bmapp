@@ -31,6 +31,8 @@ import {
   TREND,
   writesOf,
   type Fixtures,
+  findTile,
+  meetingShown,
 } from '../boardFixture';
 
 const fetchMock = vi.fn();
@@ -80,25 +82,18 @@ async function renderBoard(
     language,
     { route: `/teams/${TEAM_ID}${query}`, auth },
   );
-  const catalogue = language === 'en' ? en : pl;
-  await screen.findByRole('heading', {
-    name: catalogue.board.heading.replace('{{name}}', 'Platform'),
-  });
+  await screen.findByRole('heading', { level: 1, name: 'Platform' });
 }
 
 function address(): URLSearchParams {
   return new URLSearchParams(screen.getByTestId('address').textContent ?? '');
 }
 
-function meetingShown(): string {
-  return (screen.getByLabelText(en.board.meetingSelectLabel) as HTMLSelectElement).value;
-}
-
-const SWITCH_7_OF_11 = 'Pulse check 7/11';
+const SWITCH_7_OF_11 = 'Pulse Check · 7/11';
 
 async function openPulse() {
   const user = userEvent.setup();
-  await user.click(await screen.findByRole('button', { name: SWITCH_7_OF_11 }));
+  await user.click(await screen.findByRole('tab', { name: SWITCH_7_OF_11 }));
   await screen.findByRole('heading', { name: en.pulse.answeredLabel });
   return user;
 }
@@ -119,33 +114,34 @@ describe('the pulse check view', () => {
 
     expect(await screen.findByText('7 of 11')).toBeInTheDocument();
     expect(meetingShown()).toBe('m-2026-10-07');
-    expect(screen.queryByRole('heading', { name: 'Revenue' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Revenue/ })).not.toBeInTheDocument();
   });
 
   it('keeps the view when moving between meetings, and the meeting when switching views', async () => {
     await renderBoard();
     const user = await openPulse();
 
-    await user.click(screen.getByRole('button', { name: `${en.board.nextMeeting} →` }));
+    await user.click(screen.getByRole('button', { name: en.board.nextMeeting }));
     await waitFor(() => expect(address().get('meeting')).toBe('m-2026-10-21'));
     expect(address().get('view')).toBe('pulse');
     expect(await screen.findByText(en.pulse.empty)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: new RegExp(`^${en.pulse.metricsView}`) }));
+    await user.click(screen.getByRole('tab', { name: en.teamHeader.board }));
     expect(address().get('meeting')).toBe('m-2026-10-21');
     expect(address().get('view')).toBeNull();
-    expect(await screen.findByRole('heading', { name: 'Revenue' })).toBeInTheDocument();
+    expect(await findTile('Revenue')).toBeInTheDocument();
   });
 
   it('The view’s entry shows how many have answered', async () => {
     await renderBoard();
 
-    expect(await screen.findByRole('heading', { name: 'Revenue' })).toBeInTheDocument();
-    const entry = await screen.findByRole('button', { name: SWITCH_7_OF_11 });
-    expect(entry).toHaveAttribute('aria-pressed', 'false');
-    expect(
-      screen.getByRole('button', { name: new RegExp(`^${en.pulse.metricsView}`) }),
-    ).toHaveAttribute('aria-pressed', 'true');
+    expect(await findTile('Revenue')).toBeInTheDocument();
+    const entry = await screen.findByRole('tab', { name: SWITCH_7_OF_11 });
+    expect(entry).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByRole('tab', { name: en.teamHeader.board })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   });
 
   it('The pulse answers name the respondent', async () => {
@@ -377,7 +373,7 @@ describe('the answer form', () => {
     });
     const answered = await screen.findByRole('region', { name: en.pulse.answeredLabel });
     await waitFor(() => expect(answered).toHaveTextContent('1 of 2'));
-    expect(screen.getByRole('button', { name: 'Pulse check 1/2' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Pulse Check · 1/2' })).toBeInTheDocument();
   });
 
   it('The form shows an existing answer for changing', async () => {
@@ -544,8 +540,8 @@ describe('the answer form offers to copy that week’s answer', () => {
     await user.click(screen.getByRole('button', { name: en.pulse.yourAnswer }));
     expect(offer()).not.toBeInTheDocument();
     // So does leaving the pulse check view for the metrics and coming back.
-    await user.click(screen.getByRole('button', { name: /^Metrics/ }));
-    await user.click(screen.getByRole('button', { name: /^Pulse check/ }));
+    await user.click(screen.getByRole('tab', { name: en.teamHeader.board }));
+    await user.click(screen.getByRole('tab', { name: /^Pulse Check/ }));
     await user.click(await screen.findByRole('button', { name: en.pulse.yourAnswer }));
     expect(offer()).not.toBeInTheDocument();
     expect(writesOf(fetchMock)).toEqual([]);

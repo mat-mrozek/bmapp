@@ -249,12 +249,12 @@ describe('the metric settings page', () => {
     const list = screen.getByRole('list', { name: 'Finance' });
     expect(create.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByLabelText(en.metrics.nameLabel)).not.toBeInTheDocument();
-    for (const name of [en.teams.boardLink, en.board.meetingsLink]) {
+    for (const name of [en.teams.boardLink, en.teams.meetingsLink]) {
       expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
     }
   });
 
-  it('Opened from Team metrics, the page leads back there', async () => {
+  it('A page leads back to the screen it was opened from', async () => {
     await renderWithLanguage(
       <>
         <Routes>

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { en } from '../src/i18n/en';
 import { ADMIN_EMAIL, signInAs } from './auth';
+import { metricTile } from './board';
 import { organizationToday } from '../src/features/board/organizationDate';
 import { addDays, apiAs, uniqueSuffix } from './api';
 
@@ -64,7 +65,7 @@ test('a leader adds three metrics, one per direction, with thresholds', async ({
   await expect(page.getByRole('button', { name: 'Copy from another board' })).toBeHidden();
   await expect(page.getByRole('button', { name: 'Include global metric' })).toBeHidden();
   await expect(page.getByLabel(en.metrics.nameLabel)).toBeHidden();
-  await expect(page.getByRole('link', { name: en.board.meetingsLink, exact: true })).toBeHidden();
+  await expect(page.getByRole('link', { name: en.teams.meetingsLink, exact: true })).toBeHidden();
 
   await addMetric(page, 'Revenue', 'mln zł', 'higher_is_better');
   await addMetric(page, 'Open bugs', 'pcs', 'lower_is_better');
@@ -202,8 +203,8 @@ test('a leader arranges the board into groups by dragging and from the keyboard'
 
   // The board follows the layout: Finance before Quality, nothing ungrouped.
   await page.goto(`/teams/${team.id}`);
-  await expect(page.getByRole('heading', { name: 'Revenue', level: 3 })).toBeVisible();
-  const sections = page.locator('section').filter({ has: page.getByRole('heading', { level: 3 }) });
+  await expect(metricTile(page, 'Revenue')).toBeVisible();
+  const sections = page.locator('section').filter({ has: page.locator('[data-status]') });
   await expect(sections.getByRole('heading', { level: 2 })).toHaveText(['Finance', 'Quality']);
   await expect(page.getByRole('region', { name: 'Finance', exact: true })).toContainText(
     'Open bugs',
@@ -357,12 +358,10 @@ test("a project's metric is created from the settings page", async ({ page, requ
   const settingsRow = page.getByRole('listitem').filter({ hasText: label });
   await expect(settingsRow.getByRole('img', { name: `Project ${code}` })).toBeVisible();
 
-  // The board shows its tile, marked with the project.
+  // The board shows its tile, named after the project.
   await page.goto(`/teams/${team.id}`);
-  const tile = page
-    .getByRole('listitem')
-    .filter({ has: page.getByRole('heading', { name: label }) });
-  await expect(tile.getByRole('img', { name: `Project ${code}` })).toBeVisible();
+  const tile = metricTile(page, label);
+  await expect(tile).toBeVisible();
 
   // The project's page lists it by its bare name, shown on the board.
   await page.goto(`/teams/${team.id}/projects/${project.id}`);

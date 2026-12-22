@@ -341,7 +341,7 @@ describe("the back links of a team's pages", () => {
 
   const heading = (name: string) => screen.findByRole('heading', { name });
 
-  it('A page opened from the board leads back to the board, which still knows its origin', async () => {
+  it('A page opened from the board leads back to the board', async () => {
     await renderWithLanguage(
       <>
         <AppRoutes completeSignIn={async () => true} />
@@ -351,23 +351,20 @@ describe("the back links of a team's pages", () => {
       { route: '/my-teams' },
     );
     await userEvent.click(await screen.findByRole('link', { name: 'Board of Platform Core' }));
-    await heading('Board of Platform Core');
+    await heading('Platform Core');
+    // The board itself carries no back link: the header leads on.
+    expect(screen.queryByRole('link', { name: en.back.myTeams })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('link', { name: en.board.meetingsLink }));
+    await userEvent.click(screen.getByRole('tab', { name: en.teamHeader.meetings }));
     await heading('Meetings of Platform Core');
 
     await userEvent.click(screen.getByRole('link', { name: en.back.board }));
-    await heading('Board of Platform Core');
+    await heading('Platform Core');
     expect(screen.getByTestId('address')).toHaveTextContent(/^\/teams\/platform-core$/);
-
-    await userEvent.click(screen.getByRole('link', { name: en.back.myTeams }));
-    expect(await heading(en.personal.teamsHeading)).toBeInTheDocument();
-    expect(screen.getByTestId('address')).toHaveTextContent(/^\/my-teams$/);
   });
 
   it('A page with no recorded origin falls back to its default', async () => {
     const pages = [
-      ['/teams/platform-core', 'Board of Platform Core', en.board.back, '/teams'],
       ['/teams/platform-core/meetings', 'Meetings of Platform Core', en.meetings.back, '/teams'],
       ['/teams/platform-core/members', 'Members of Platform Core', en.members.back, '/teams'],
       [

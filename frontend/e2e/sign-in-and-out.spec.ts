@@ -20,6 +20,7 @@ import {
   loginWindow,
   signInAs,
 } from './auth';
+import { boardHeading } from './board';
 
 /** The application header, where the identity and the account control live. */
 function header(page: Page) {
@@ -76,7 +77,7 @@ test('signing out leaves no identity and offers the way back in', async ({ page,
   const team = await admin.registerTeam(name, `e2e.signedout.${uniqueSuffix()}@example.com`);
   await page.goto(`/teams/${team.id}`);
   await fillLoginWindow(loginWindow(page), ADMIN_EMAIL);
-  const board = page.getByRole('heading', { name: `Board of ${name}` });
+  const board = boardHeading(page, name);
   await expect(board).toBeVisible();
   await expect(account(page, ADMIN_NAME)).toBeVisible();
 
@@ -248,7 +249,7 @@ test('a first sign-in sets a password, a name and a surname', async ({ page, req
   // The board names the responsible member by the name set in the window.
   await page.goto(`/teams/${team.id}`);
   await fillLoginWindow(loginWindow(page), email, chosen);
-  await expect(page.getByRole('heading', { name: `Board of ${teamName}` })).toBeVisible();
+  await expect(boardHeading(page, teamName)).toBeVisible();
   await expect(page.locator('#tasks')).toContainText('Ewa Kowalska-Nowak');
 
   // Signed out, the derived password no longer signs in; the chosen one does.
@@ -337,7 +338,7 @@ test('An open menu is not covered', async ({ page, request }) => {
   await page.setViewportSize({ width: 1280, height: 420 });
   await signInAs(page, ADMIN_EMAIL);
   await page.goto(`/teams/${team.id}`);
-  await expect(page.getByRole('heading', { name: `Board of ${name}` })).toBeVisible();
+  await expect(boardHeading(page, name)).toBeVisible();
   await page.mouse.wheel(0, 2000);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 

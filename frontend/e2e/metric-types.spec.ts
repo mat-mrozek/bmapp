@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { en } from '../src/i18n/en';
 import { organizationToday } from '../src/features/board/organizationDate';
 import { ADMIN_EMAIL, displayName, signInAs } from './auth';
+import { metricTile } from './board';
 import { addDays, apiAs, uniqueSuffix } from './api';
 
 /*
@@ -104,10 +105,9 @@ test('a metric type is defined, followed by a board, recorded there and detached
   await expect(page.getByText(en.recording.saved).first()).toBeVisible();
 
   await page.getByRole('button', { name: en.board.showTiles }).click();
-  const tile = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name }) });
-  await expect(tile).toContainText('97.0 %');
+  const tile = metricTile(page, name);
+  await expect(tile).toContainText('97.0%');
   await expect(tile).toHaveAttribute('data-status', 'amber');
-  await expect(tile).toContainText(threshold);
 
   // The leader detaches it: it keeps the type's threshold as its own.
   await signInAs(page, leader);
@@ -124,7 +124,5 @@ test('a metric type is defined, followed by a board, recorded there and detached
   ).toBeVisible();
 
   await page.goto(`/teams/${team.id}`);
-  await expect(
-    page.getByRole('listitem').filter({ has: page.getByRole('heading', { name }) }),
-  ).toHaveAttribute('data-status', 'amber');
+  await expect(metricTile(page, name)).toHaveAttribute('data-status', 'amber');
 });

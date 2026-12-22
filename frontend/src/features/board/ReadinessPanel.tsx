@@ -1,12 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
-import { metricLabel } from '../../api/metricLabel';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
+import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
+import PendingActionsRoundedIcon from '@mui/icons-material/PendingActionsRounded';
 import type { MeetingBoard } from '../../api/metrics';
 import type { PulseResults } from '../../api/pulse';
-import controls from '../../styles/controls.module.css';
-import teamStyles from '../teams/teams.module.css';
-import styles from './board.module.css';
+import { Disclosure } from '../../ds/local/Disclosure';
+import { MetricName } from './MetricName';
 
 /** The address fragment that opens the board with the panel in view. */
 export const READINESS_ANCHOR = 'readiness';
@@ -33,13 +38,24 @@ export function showsReadiness(board: MeetingBoard, today: string): boolean {
 
 type Copy = { state: 'idle' } | { state: 'copied'; count: number } | { state: 'failed' };
 
+const SECONDARY = { color: 'var(--ds-text-secondary)' };
+const LIST = {
+  listStyle: 'none',
+  m: 0,
+  p: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 'var(--ds-spacing-1)',
+} as const;
+
 /**
  * What is still missing for a coming meeting and who owes it, for the host to
- * chase. Built from the board and the pulse results the page already loads,
- * so it follows a recorded value without a reload. With names hidden it
- * names no one and offers nothing to copy. Collapsed unless the board was
- * reached through its fragment, as "Check readiness" does; after that only
- * the viewer opens or closes it, and the choice is not remembered.
+ * chase: one line saying how many people owe data, opened to say what and who.
+ * Built from the board and the pulse results the page already loads, so it
+ * follows a recorded value without a reload. With names hidden it names no one
+ * and offers nothing to copy. Collapsed unless the board was reached through
+ * its fragment, as "Check readiness" does; after that only the viewer opens or
+ * closes it, and the choice is not remembered.
  */
 export function ReadinessPanel({
   board,
@@ -52,7 +68,7 @@ export function ReadinessPanel({
 }) {
   const { t } = useTranslation();
   const { hash } = useLocation();
-  const panel = useRef<HTMLDetailsElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const scrolledTo = useRef<string | null>(null);
   const [copy, setCopy] = useState<Copy>({ state: 'idle' });
   const named = hash.slice(1);
@@ -86,97 +102,144 @@ export function ReadinessPanel({
     }
   }
 
+  if (complete) {
+    // Nothing to open: the line says it all.
+    return (
+      <Typography
+        ref={panel}
+        id={READINESS_ANCHOR}
+        component="p"
+        variant="bodyCompact"
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 'var(--ds-spacing-2)',
+          color: 'var(--ds-text-primary)',
+        }}
+      >
+        <CheckCircleRoundedIcon
+          aria-hidden
+          fontSize="small"
+          sx={{ color: 'var(--ds-success-main)' }}
+        />
+        {t('readiness.complete')}
+      </Typography>
+    );
+  }
+
   return (
-    <details
+    <Disclosure
       ref={panel}
       id={READINESS_ANCHOR}
-      className={styles.readiness}
+      icon={<PendingActionsRoundedIcon aria-hidden fontSize="small" sx={SECONDARY} />}
+      summary={owing === 0 ? t('readiness.owingNoOne') : t('readiness.owing', { count: owing })}
       open={open}
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-      aria-labelledby="readiness-heading"
+      onToggle={setOpen}
     >
-      <summary className={styles.readinessSummary}>
-        <h2 id="readiness-heading" className={styles.readinessHeading}>
-          {t('readiness.heading')}
-        </h2>
-      </summary>
-      {complete ? (
-        <p>{t('readiness.complete')}</p>
-      ) : (
-        <>
-          <p className={styles.readinessOwing}>{t('readiness.owing', { count: owing })}</p>
-          <div className={styles.readinessColumns}>
-            <section aria-labelledby="readiness-metrics">
-              <h3 id="readiness-metrics" className={styles.readinessSubheading}>
-                {t('readiness.metricsHeading')}
-              </h3>
-              {missing.length === 0 ? (
-                <p className={styles.muted}>{t('readiness.allRecorded')}</p>
-              ) : (
-                <ul className={styles.readinessList}>
-                  {missing.map((metric) => (
-                    <li key={metric.metric_id}>
-                      {metricLabel(metric)}
-                      {!hideNames && (
-                        <>
-                          {' – '}
-                          <span className={styles.muted}>
-                            {metric.owner?.display_name ?? t('readiness.noOwner')}
-                          </span>
-                        </>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-            <section aria-labelledby="readiness-pulse">
-              <h3 id="readiness-pulse" className={styles.readinessSubheading}>
-                {t('readiness.pulseHeading')}
-              </h3>
-              {pulse === undefined ? (
-                <p className={styles.muted}>{t('readiness.pulseLoading')}</p>
-              ) : missingCount === 0 ? (
-                <p className={styles.muted}>{t('readiness.allAnswered')}</p>
-              ) : hideNames || pulse.missing === null ? (
-                <p>{t('readiness.unanswered', { count: missingCount })}</p>
-              ) : (
-                <ul className={styles.readinessList}>
-                  {pulse.missing.map((member) => (
-                    <li key={member.employee_id}>{member.display_name}</li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          </div>
-          {!hideNames && (
-            <div className={styles.readinessCopy}>
-              {namesWithheld && <p className={styles.muted}>{t('readiness.ownersOnly')}</p>}
-              {addresses.length > 0 && (
-                <button type="button" className={controls.button} onClick={copyAddresses}>
-                  {t('readiness.copy')}
-                </button>
-              )}
-              <p role="status" aria-live="polite" className={styles.muted}>
-                {copy.state === 'copied'
-                  ? t('readiness.copied', { count: copy.count })
-                  : copy.state === 'failed'
-                    ? t('readiness.copyFailed')
-                    : ''}
-              </p>
-              {copy.state === 'failed' && <AddressField value={list} />}
-            </div>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ds-spacing-6)' }}>
+        <Column id="readiness-metrics" heading={t('readiness.metricsHeading')}>
+          {missing.length === 0 ? (
+            <Typography variant="bodyCompact" sx={SECONDARY}>
+              {t('readiness.allRecorded')}
+            </Typography>
+          ) : (
+            <Box component="ul" sx={LIST}>
+              {missing.map((metric) => (
+                <Typography component="li" variant="bodyCompact" key={metric.metric_id}>
+                  <MetricName metric={metric} />
+                  {!hideNames && (
+                    <Box component="span" sx={SECONDARY}>
+                      {` – ${metric.owner?.display_name ?? t('readiness.noOwner')}`}
+                    </Box>
+                  )}
+                </Typography>
+              ))}
+            </Box>
           )}
-        </>
+        </Column>
+        <Column id="readiness-pulse" heading={t('readiness.pulseHeading')}>
+          {pulse === undefined || missingCount === 0 ? (
+            <Typography variant="bodyCompact" sx={SECONDARY}>
+              {t(pulse === undefined ? 'readiness.pulseLoading' : 'readiness.allAnswered')}
+            </Typography>
+          ) : hideNames || pulse.missing === null ? (
+            <Typography variant="bodyCompact">
+              {t('readiness.unanswered', { count: missingCount })}
+            </Typography>
+          ) : (
+            <Box component="ul" sx={LIST}>
+              {pulse.missing.map((member) => (
+                <Typography component="li" variant="bodyCompact" key={member.employee_id}>
+                  {member.display_name}
+                </Typography>
+              ))}
+            </Box>
+          )}
+        </Column>
+      </Box>
+      {!hideNames && (
+        <Box
+          sx={{
+            mt: 'var(--ds-spacing-4)',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 'var(--ds-spacing-2)',
+          }}
+        >
+          {addresses.length > 0 && (
+            <Button
+              variant="outlined"
+              size="small"
+              startIcon={<ContentCopyRoundedIcon />}
+              onClick={() => void copyAddresses()}
+            >
+              {t('readiness.copy')}
+            </Button>
+          )}
+          {namesWithheld && (
+            <Typography variant="caption" sx={SECONDARY}>
+              {t('readiness.ownersOnly')}
+            </Typography>
+          )}
+          <Typography variant="caption" role="status" aria-live="polite" sx={SECONDARY}>
+            {copy.state === 'copied'
+              ? t('readiness.copied', { count: copy.count })
+              : copy.state === 'failed'
+                ? t('readiness.copyFailed')
+                : ''}
+          </Typography>
+          {copy.state === 'failed' && <AddressField value={list} />}
+        </Box>
       )}
-    </details>
+    </Disclosure>
+  );
+}
+
+function Column({ id, heading, children }: { id: string; heading: string; children: ReactNode }) {
+  return (
+    <Box
+      component="section"
+      aria-labelledby={id}
+      sx={{
+        flex: '1 1 280px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 'var(--ds-spacing-2)',
+      }}
+    >
+      <Typography id={id} component="h3" variant="labelMedium" sx={SECONDARY}>
+        {heading}
+      </Typography>
+      {children}
+    </Box>
   );
 }
 
 /** The fallback when the clipboard is refused: the list, selected, to copy by hand. */
 function AddressField({ value }: { value: string }) {
   const { t } = useTranslation();
-  const field = useRef<HTMLTextAreaElement>(null);
+  const field = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     field.current?.focus();
@@ -184,13 +247,13 @@ function AddressField({ value }: { value: string }) {
   }, []);
 
   return (
-    <textarea
-      ref={field}
-      readOnly
-      className={`${teamStyles.input} ${styles.readinessField}`}
-      aria-label={t('readiness.addressesLabel')}
+    <TextField
+      fullWidth
+      size="medium"
+      inputRef={field}
+      label={t('readiness.addressesLabel')}
       value={value}
-      rows={2}
+      slotProps={{ htmlInput: { readOnly: true } }}
     />
   );
 }

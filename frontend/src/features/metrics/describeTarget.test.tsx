@@ -1,6 +1,6 @@
-/** What a tile's badge names as the target, in both languages. */
+/** What a tile names as the target, in both languages. */
 import { describe, expect, it } from 'vitest';
-import { screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { useTranslation } from 'react-i18next';
 import type { Direction, Threshold } from '../../api/metrics';
 import { useFormat } from '../../i18n/format';
@@ -33,21 +33,21 @@ async function target(
 
 describe('describeTarget', () => {
   it.each([
-    ['en', 'Target: 72.3 %'],
-    ['pl', 'Cel: 72,3 %'],
-  ] as const)('names the target value (%s)', async (language, text) => {
+    ['en', 'Target ≥ 72.3 %'],
+    ['pl', 'Cel ≥ 72,3 %'],
+  ] as const)('names the target value and the side it is met on (%s)', async (language, text) => {
     const version = { target_value: '72.3', green_pct: '5', amber_pct: '10' };
 
     expect(await target(language, 'higher_is_better', version)).toBe(text);
   });
 
   it.each([
-    ['en', 'higher_is_better', 'Target: ≥ 95.0 %'],
-    ['en', 'lower_is_better', 'Target: ≤ 5.0 %'],
-    ['en', 'within_band', 'Target: 90.0–110.0 %'],
-    ['pl', 'higher_is_better', 'Cel: ≥ 95,0 %'],
-    ['pl', 'lower_is_better', 'Cel: ≤ 5,0 %'],
-    ['pl', 'within_band', 'Cel: 90,0–110,0 %'],
+    ['en', 'higher_is_better', 'Target ≥ 95.0 %'],
+    ['en', 'lower_is_better', 'Target ≤ 5.0 %'],
+    ['en', 'within_band', 'Target 90.0–110.0 %'],
+    ['pl', 'higher_is_better', 'Cel ≥ 95,0 %'],
+    ['pl', 'lower_is_better', 'Cel ≤ 5,0 %'],
+    ['pl', 'within_band', 'Cel 90,0–110,0 %'],
   ] as const)(
     'names the green boundary of a version with no target value (%s, %s)',
     async (language, direction, text) => {
@@ -62,10 +62,18 @@ describe('describeTarget', () => {
     },
   );
 
+  it('A version without a target value names its boundaries', async () => {
+    const five = { green_lo: null, green_hi: '5' };
+    expect(await target('en', 'lower_is_better', five)).toBe('Target ≤\u00a05.0\u00a0%');
+    cleanup();
+    const band = { green_lo: '90', green_hi: '110' };
+    expect(await target('en', 'within_band', band)).toBe('Target 90.0–110.0\u00a0%');
+  });
+
   it('names the boundaries of a version whose target value is 0', async () => {
     const version = { target_value: '0', green_lo: null, green_hi: '5' };
 
-    expect(await target('en', 'lower_is_better', version)).toBe('Target: ≤\u00a05.0\u00a0%');
+    expect(await target('en', 'lower_is_better', version)).toBe('Target ≤\u00a05.0\u00a0%');
   });
 
   it.each([

@@ -9,12 +9,6 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import DialogContentText from '@mui/material/DialogContentText';
-import DialogTitle from '@mui/material/DialogTitle';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemIcon from '@mui/material/ListItemIcon';
@@ -37,7 +31,8 @@ import { STAGES, changeProblem, changeTask, type Stage } from '../../api/items';
 import { useHere, type OriginState } from '../../components/origin';
 import { Section } from '../../ds/local/SectionHeader';
 import { PdcaStage } from '../../ds/local/PdcaStage';
-import { useDashboardDates } from './dates';
+import { ConfirmCloseDialog } from '../board/items/ConfirmCloseDialog';
+import { useShortDates } from '../../i18n/shortDates';
 import { planItems } from './plan';
 import { DASHBOARD_QUERY_KEY } from './useDashboardSummary';
 
@@ -114,7 +109,7 @@ function ItemRow({
   onAnnounce: (text: string) => void;
 }) {
   const { t } = useTranslation();
-  const dates = useDashboardDates();
+  const dates = useShortDates();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -231,29 +226,16 @@ function ItemRow({
         </Alert>
       )}
 
-      <Dialog open={closing} onClose={() => setClosing(false)} aria-labelledby={`${menuId}-close`}>
-        <DialogTitle id={`${menuId}-close`}>{t('items.confirmCloseHeading')}</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            {t('items.confirmCloseBody', { summary: item.summary })}
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button variant="text" color="dark" size="medium" onClick={() => setClosing(false)}>
-            {t('items.confirmBack')}
-          </Button>
-          <Button
-            variant="contained"
-            size="medium"
-            onClick={() => {
-              setClosing(false);
-              change.mutate('act');
-            }}
-          >
-            {t('items.confirmClose')}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      {closing && (
+        <ConfirmCloseDialog
+          summary={item.summary}
+          onClose={() => setClosing(false)}
+          onConfirm={() => {
+            setClosing(false);
+            change.mutate('act');
+          }}
+        />
+      )}
     </>
   );
 }

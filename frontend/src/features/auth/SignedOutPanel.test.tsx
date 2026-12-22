@@ -75,7 +75,7 @@ async function renderBoardRoute(initial: SessionStatus, language: Language = 'en
   );
 }
 
-const boardHeading = () => screen.queryByRole('heading', { name: 'Board of Platform' });
+const boardHeading = () => screen.queryByRole('heading', { name: 'Platform' });
 const panel = (catalogue: Translations = en) =>
   screen.queryByRole('heading', { name: catalogue.auth.signedOutTitle });
 const main = () => screen.getByRole('main');
@@ -83,7 +83,7 @@ const main = () => screen.getByRole('main');
 describe('the signed-out panel', () => {
   it('Signing out replaces the page with the panel', async () => {
     await renderBoardRoute('signedIn');
-    expect(await screen.findByRole('heading', { name: 'Board of Platform' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Platform' })).toBeInTheDocument();
 
     // The account control names the person; signing out is in its menu.
     await userEvent.click(screen.getByRole('button', { name: 'Account: Bartek' }));
@@ -101,7 +101,7 @@ describe('the signed-out panel', () => {
 
   it('An ended session replaces the page with the panel', async () => {
     await renderBoardRoute('signedIn');
-    await screen.findByRole('heading', { name: 'Board of Platform' });
+    await screen.findByRole('heading', { name: 'Platform' });
 
     await userEvent.click(screen.getByRole('button', { name: 'end-session' }));
 
@@ -120,9 +120,9 @@ describe('the signed-out panel', () => {
 
     await userEvent.click(within(main()).getByRole('button', { name: en.auth.signIn }));
 
-    expect(await screen.findByRole('heading', { name: 'Board of Platform' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Platform' })).toBeInTheDocument();
     expect(panel()).not.toBeInTheDocument();
-    expect(await screen.findByRole('heading', { name: 'Revenue' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Revenue/ })).toBeInTheDocument();
   });
 
   it('The panel reads in Polish', async () => {

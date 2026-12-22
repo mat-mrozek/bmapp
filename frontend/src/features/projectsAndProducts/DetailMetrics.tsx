@@ -23,7 +23,7 @@ import {
   RestoreIcon,
   TrashIcon,
 } from '../../components/icons';
-import { Sparkline } from '../board/Sparkline';
+import { Sparkline } from '../../ds/local/Sparkline';
 import {
   describeDirection,
   describeThreshold,
@@ -254,7 +254,10 @@ function DetailMetricRow({
                 <span className={styles.muted}>{t('projectsAndProducts.detail.noValue')}</span>
               )}
             </div>
-            <Sparkline name={name} points={trend.data.points} />
+            <Sparkline
+              label={t('board.sparklineLabel', { name, count: trend.data.points.length })}
+              points={trend.data.points}
+            />
           </>
         )}
       </div>

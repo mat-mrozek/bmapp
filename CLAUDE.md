@@ -28,6 +28,9 @@ terms are fixed in the `add-i18n-en-pl` change's `design.md`.
   viewer's teams, board meetings and assigned items. The way into boards, not a
   board.
 - **Board** — a team's page: metrics + problems + tasks.
+- **Presentation mode** (*Tryb prezentacji*) — a meeting of the board shown on a
+  shared screen at `/teams/:teamId/presentation`, without the application's
+  header.
 - **Meeting** — one occurrence of a team's board meeting, opened explicitly by a
   member; a skipped week has none. Metric values belong to a meeting and have no
   date of their own.

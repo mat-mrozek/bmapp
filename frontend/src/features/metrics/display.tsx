@@ -82,37 +82,39 @@ export function describeThreshold(
 }
 
 /**
- * The short target a tile's badge names: "Target: 72.3 %" from a version's
- * target value, or for a version without one its green boundary on the
- * metric's side - "Target: ≤ 5", "Target: 90–110". No version reads
- * "No threshold". The full definition is `describeThreshold`.
+ * The short target a tile names: "Target ≥ 99.50 %", the version's target value
+ * with the side it is met on. A version without one, or with 0, which takes
+ * absolute boundaries, reads its green boundary: "Target ≤ 5", "Target 90–110".
+ * No version reads "No threshold"; a RAG metric is its own status and has no
+ * target. The full definition is `describeThreshold`.
  */
 export function describeTarget(
   t: TFunction,
   format: Format,
   metric: Formatted,
   threshold: Readable | null,
-): string {
-  if (metric.direction === null) return t('rag.kind');
+): string | null {
+  if (metric.direction === null) return null;
   if (!threshold) return t('threshold.none');
   const number = (value: string | null) =>
     value === null ? '—' : format.exactDecimal(value, metric.decimals);
-  const unit = metric.unit ? `\u00a0${metric.unit}` : '';
+  const { target_value: value } = threshold;
+  const set = value != null && Number(value) !== 0 ? value : null;
   let target: string;
-  // A target value of 0 takes absolute boundaries, so those are its target.
-  if (threshold.target_value != null && Number(threshold.target_value) !== 0) {
-    target = number(threshold.target_value);
-  } else if (metric.direction === 'higher_is_better') {
-    target = t('threshold.atLeast', { value: number(threshold.green_lo) });
+  if (metric.direction === 'higher_is_better') {
+    target = t('threshold.atLeast', { value: number(set ?? threshold.green_lo) });
   } else if (metric.direction === 'lower_is_better') {
-    target = t('threshold.atMost', { value: number(threshold.green_hi) });
+    target = t('threshold.atMost', { value: number(set ?? threshold.green_hi) });
   } else {
-    target = t('threshold.band', {
-      lo: number(threshold.green_lo),
-      hi: number(threshold.green_hi),
-    });
+    target =
+      set !== null
+        ? number(set)
+        : t('threshold.band', {
+            lo: number(threshold.green_lo),
+            hi: number(threshold.green_hi),
+          });
   }
-  return t('tile.target', { target: `${target}${unit}` });
+  return t('tile.target', { target: metric.unit ? `${target}\u00a0${metric.unit}` : target });
 }
 
 /** Boundaries in the metric's terms, each number written by `show`. */

@@ -28,6 +28,8 @@ type Metric = {
   group: 'Niezawodność' | 'Jakość i dostarczanie';
   owner: string;
   history: string[];
+  /** The comment on the last held meeting's value. */
+  comment?: string;
   next?: string;
 };
 
@@ -42,6 +44,7 @@ const METRICS: Metric[] = [
     group: 'Niezawodność',
     owner: LEADER,
     history: ['99.9', '99.7', '99.2', '99.6', '99.8', '99.4'],
+    comment: 'Restart klastra 05.12, 40 min',
     next: '99.7',
   },
   {
@@ -138,7 +141,7 @@ export async function seedSampleTeam(request: APIRequestContext): Promise<string
     team.members.find((member) => member.email === email)?.employee_id;
 
   const groups: Record<string, string> = {};
-  for (const name of ['Niezawodność', 'Jakość i dostarczanie']) {
+  for (const name of ['Niezawodność', 'Jakość i dostarczanie', 'Projekty i produkty']) {
     groups[name] = (
       await call<{ id: string }>('post', `/teams/${teamId}/metric-groups`, { name })
     ).id;
@@ -175,10 +178,11 @@ export async function seedSampleTeam(request: APIRequestContext): Promise<string
     (type) => type.name === 'RAG Status',
   );
   expect(ragType, 'the standard RAG Status type').toBeTruthy();
-  await call('post', `/teams/${teamId}/metrics`, {
+  const { id: ragMetric } = await call<{ id: string }>('post', `/teams/${teamId}/metrics`, {
     metric_type_id: ragType?.id,
     name: 'Status projektu',
     project_id: project.id,
+    group_id: groups['Projekty i produkty'],
     owner_employee_id: employee(LEADER),
     hidden: false,
   });
@@ -187,17 +191,19 @@ export async function seedSampleTeam(request: APIRequestContext): Promise<string
     owner_email: 'ola.zielinska@example.com',
   });
   await call('post', `/teams/${teamId}/metrics`, {
-    name: 'NPS portalu',
-    unit: 'pkt',
+    name: 'Zgłoszenia od klientów',
+    unit: 'szt.',
     decimals: 0,
-    direction: 'higher_is_better',
+    direction: 'lower_is_better',
     product_id: product.id,
-    owner_employee_id: employee('ola.zielinska@example.com'),
+    group_id: groups['Projekty i produkty'],
+    owner_employee_id: employee('ewa.nowak@example.com'),
     hidden: false,
   });
 
   // Six weekly meetings behind the next one; their values are corrections
   // by the administrator, since a past meeting can no longer be edited.
+  let lastHeld = '';
   for (let week = 6; week >= 1; week--) {
     const { id: meetingId } = await call<{ id: string }>('post', `/teams/${teamId}/meetings`, {
       date: addDays(nextMeeting, -7 * week),
@@ -207,10 +213,18 @@ export async function seedSampleTeam(request: APIRequestContext): Promise<string
       await call('put', `/teams/${teamId}/meetings/${meetingId}/values/${metricIds[index]}`, {
         value: metric.history[6 - week],
         manual_status: null,
-        comment: null,
+        comment: week === 1 ? (metric.comment ?? null) : null,
         reason: 'Dane przykładowe',
       });
     }
+    await call('put', `/teams/${teamId}/meetings/${meetingId}/values/${ragMetric}`, {
+      value: null,
+      manual_status: null,
+      rag: week > 2 ? 'green' : 'amber',
+      comment: week > 2 ? null : 'Opóźnienie dostawcy o 2 tygodnie',
+      reason: 'Dane przykładowe',
+    });
+    lastHeld = meetingId;
   }
 
   const { id: next } = await call<{ id: string }>('post', `/teams/${teamId}/meetings`, {
@@ -228,6 +242,17 @@ export async function seedSampleTeam(request: APIRequestContext): Promise<string
       manual_status: null,
       comment: null,
     });
+  }
+
+  // Everyone answered at the last held meeting, the one the board is drawn on.
+  const ratings = [4, 3, 3, 4];
+  for (const [index, email] of [LEADER, ...MEMBERS].entries()) {
+    const own = { Authorization: `Bearer ${await devSignIn(request, email)}` };
+    const answer = await request.put(`/api/teams/${teamId}/meetings/${lastHeld}/pulse/me`, {
+      headers: own,
+      data: { rating: ratings[index], positive: '', negative: '', better: '' },
+    });
+    expect(answer.ok(), await answer.text()).toBe(true);
   }
 
   const problems = [
@@ -307,6 +332,19 @@ export async function seedSampleTeam(request: APIRequestContext): Promise<string
       responsible_employee_id: employee(task.who),
       due_on: addDays(today(), task.due),
       problem_id: task.problem === null ? null : problemIds[task.problem],
+    });
+  }
+
+  // Two closed ones, for the archive the board's tab counts.
+  for (const summary of ['Nieudane kopie zapasowe', 'Wolne logowanie do portalu']) {
+    await call('post', `/teams/${teamId}/problems`, {
+      summary,
+      reason: '',
+      solution: '',
+      stage: 'act',
+      responsible_employee_id: employee(LEADER),
+      due_on: null,
+      metric_id: null,
     });
   }
 

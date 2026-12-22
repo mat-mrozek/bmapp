@@ -14,7 +14,7 @@ import { renderWithLanguage } from '../test/render';
 import { en } from '../i18n/en';
 import { pl } from '../i18n/pl';
 
-const fallback = { to: '/teams', label: en.board.back };
+const fallback = { to: '/teams', label: en.back.teams };
 
 function renderAt(state: unknown, language: 'en' | 'pl' = 'en') {
   return renderWithLanguage(
@@ -70,6 +70,6 @@ describe('BackLink', () => {
   ])('falls back to the default with %s', async (_, state) => {
     await renderAt(state);
 
-    expect(screen.getByRole('link', { name: en.board.back })).toHaveAttribute('href', '/teams');
+    expect(screen.getByRole('link', { name: en.back.teams })).toHaveAttribute('href', '/teams');
   });
 });
