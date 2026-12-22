@@ -1,4 +1,4 @@
-// PSEI Design System – motyw Angular Material (M3) 0.14.0
+// PSEI Design System – motyw Angular Material (M3) 0.14.1
 // Wygenerowane z tokenów DS i komponentów w Figmie. Przetestowane na @angular/material 22.2.3.
 // Wymaga załadowanego ds.desktop.css albo ds.mobile.css: wszystkie wartości idą przez var(--ds-*),
 // więc platformę (Desktop / Mobile) przełącza bundle CSS, a nie motyw.
@@ -752,8 +752,8 @@ html {
 html .mat-mdc-dialog-title { margin: 0; } // html: MatDialog ustawia margin: 0 0 1px tym samym selektorem i ładuje się później
 // MDC dokłada przed tytułem linię bazową 40 px; w DS tytuł zaczyna się od paddingu 24
 .mat-mdc-dialog-container .mat-mdc-dialog-title::before { display: none; }
-// scrim: dark/opacity/36 pod dialogiem
-.cdk-overlay-dark-backdrop { background: v('dark-opacity-36'); }
+// scrim: token scrim (ciemny w obu motywach) pod dialogiem i bottomSheet
+.cdk-overlay-dark-backdrop { background: v('scrim'); }
 
 // ---------- alert (komponent ds-alert; Angular Material go nie ma) ----------
 .ds-alert {

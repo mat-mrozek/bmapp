@@ -1,5 +1,5 @@
 /**
- * PSEI Design System – ikony własne (spoza Material Icons) dla Angular Material 0.14.0. Wygenerowane z Figmy, nie edytuj ręcznie.
+ * PSEI Design System – ikony własne (spoza Material Icons) dla Angular Material 0.14.1. Wygenerowane z Figmy, nie edytuj ręcznie.
  * providers: [provideDsIcons()], potem <mat-icon svgIcon="psei:round-helicopter"></mat-icon> (nazwa jak w Figmie).
  * Ikony rejestrowane jako literał SVG: bez HttpClient i bez zależności od ścieżki assets/ w aplikacji.
  */

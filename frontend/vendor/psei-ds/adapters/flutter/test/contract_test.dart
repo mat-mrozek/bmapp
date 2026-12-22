@@ -1,4 +1,4 @@
-// Test kontraktu psei_ds (Flutter) 0.14.0: pomiary widgetów z motywem DsTheme względem Figmy (tryb Mobile).
+// Test kontraktu psei_ds (Flutter) 0.14.1: pomiary widgetów z motywem DsTheme względem Figmy (tryb Mobile).
 // Odpowiednik tests/contract.py dla React i Angulara. Uruchom: `flutter test` w adapters/flutter.
 // Wartości oczekiwane = wymiary i tokeny z komponentów w Figmie (w komentarzu: komponent / wariant).
 import 'package:flutter_test/flutter_test.dart';
@@ -229,7 +229,7 @@ void main() {
       expect(t.shape, const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))));
       expect(t.dragHandleSize, const Size(32, 4));
       expect(t.dragHandleColor, c.neutralOpacity36);
-      expect(t.modalBarrierColor, c.darkOpacity36); // scrim
+      expect(t.modalBarrierColor, c.scrim);
       expect(t.showDragHandle, isFalse); // uchwyt Fluttera ma 48 px; w treści DsSheetHandle (pas 24)
       await pump(tester, const DsSheetHandle());
       expect(sizeOf(tester, find.byType(DsSheetHandle)).height, 24);

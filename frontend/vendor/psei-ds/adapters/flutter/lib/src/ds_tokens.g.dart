@@ -1,4 +1,4 @@
-// PSEI Design System – tokeny dla Fluttera 0.14.0 (2026-12-21), platforma: Mobile.
+// PSEI Design System – tokeny dla Fluttera 0.14.1 (2026-12-22), platforma: Mobile.
 // Wygenerowane z Figmy (9QacDwhimRKFB3KenbBS3G) przez psei-ds-tools/generators/gen_flutter.py. Nie edytuj ręcznie.
 
 // ignore_for_file: public_member_api_docs
@@ -100,10 +100,13 @@ class DsColors extends ThemeExtension<DsColors> {
     required this.primarySolidPressed,
     required this.primaryStatesOnMainHover,
     required this.primaryStatesOnMainPressed,
+    required this.scrim,
     required this.secondaryContrastText,
     required this.secondaryDark,
     required this.secondaryLight,
     required this.secondaryMain,
+    required this.shadowAmbient,
+    required this.shadowKey,
     required this.successBorder,
     required this.successContrastText,
     required this.successDark,
@@ -356,6 +359,8 @@ class DsColors extends ThemeExtension<DsColors> {
   final Color primaryStatesOnMainHover;
   /// `primary/states/onMain/pressed` = primary/contrastText × opacity/12 (#ffffff1f)
   final Color primaryStatesOnMainPressed;
+  /// `scrim` = Alias/scrim (#4656675c)
+  final Color scrim;
   /// `secondary/contrastText` = Alias/onColor/secondary (#ffffff)
   final Color secondaryContrastText;
   /// `secondary/dark` = Alias/secondary/700 (#001d3c)
@@ -364,6 +369,10 @@ class DsColors extends ThemeExtension<DsColors> {
   final Color secondaryLight;
   /// `secondary/main` = Alias/secondary/500 (#003064)
   final Color secondaryMain;
+  /// `shadow/ambient` = Alias/shadow/ambient (#4656671f)
+  final Color shadowAmbient;
+  /// `shadow/key` = Alias/shadow/key (#46566714)
+  final Color shadowKey;
   /// `success/border` = Alias/success/400 (#5fc370)
   final Color successBorder;
   /// `success/contrastText` = Alias/onColor/success (#ffffff)
@@ -600,10 +609,13 @@ class DsColors extends ThemeExtension<DsColors> {
     primarySolidPressed: Color(0xFF092646),
     primaryStatesOnMainHover: Color(0x14FFFFFF),
     primaryStatesOnMainPressed: Color(0x1FFFFFFF),
+    scrim: Color(0x5C465667),
     secondaryContrastText: Color(0xFFFFFFFF),
     secondaryDark: Color(0xFF001D3C),
     secondaryLight: Color(0xFFCCD6E0),
     secondaryMain: Color(0xFF003064),
+    shadowAmbient: Color(0x1F465667),
+    shadowKey: Color(0x14465667),
     successBorder: Color(0xFF5FC370),
     successContrastText: Color(0xFFFFFFFF),
     successDark: Color(0xFF216C2E),
@@ -769,10 +781,13 @@ class DsColors extends ThemeExtension<DsColors> {
     Color? primarySolidPressed,
     Color? primaryStatesOnMainHover,
     Color? primaryStatesOnMainPressed,
+    Color? scrim,
     Color? secondaryContrastText,
     Color? secondaryDark,
     Color? secondaryLight,
     Color? secondaryMain,
+    Color? shadowAmbient,
+    Color? shadowKey,
     Color? successBorder,
     Color? successContrastText,
     Color? successDark,
@@ -936,10 +951,13 @@ class DsColors extends ThemeExtension<DsColors> {
       primarySolidPressed: primarySolidPressed ?? this.primarySolidPressed,
       primaryStatesOnMainHover: primaryStatesOnMainHover ?? this.primaryStatesOnMainHover,
       primaryStatesOnMainPressed: primaryStatesOnMainPressed ?? this.primaryStatesOnMainPressed,
+      scrim: scrim ?? this.scrim,
       secondaryContrastText: secondaryContrastText ?? this.secondaryContrastText,
       secondaryDark: secondaryDark ?? this.secondaryDark,
       secondaryLight: secondaryLight ?? this.secondaryLight,
       secondaryMain: secondaryMain ?? this.secondaryMain,
+      shadowAmbient: shadowAmbient ?? this.shadowAmbient,
+      shadowKey: shadowKey ?? this.shadowKey,
       successBorder: successBorder ?? this.successBorder,
       successContrastText: successContrastText ?? this.successContrastText,
       successDark: successDark ?? this.successDark,
@@ -1110,10 +1128,13 @@ class DsColors extends ThemeExtension<DsColors> {
       primarySolidPressed: Color.lerp(primarySolidPressed, other.primarySolidPressed, t)!,
       primaryStatesOnMainHover: Color.lerp(primaryStatesOnMainHover, other.primaryStatesOnMainHover, t)!,
       primaryStatesOnMainPressed: Color.lerp(primaryStatesOnMainPressed, other.primaryStatesOnMainPressed, t)!,
+      scrim: Color.lerp(scrim, other.scrim, t)!,
       secondaryContrastText: Color.lerp(secondaryContrastText, other.secondaryContrastText, t)!,
       secondaryDark: Color.lerp(secondaryDark, other.secondaryDark, t)!,
       secondaryLight: Color.lerp(secondaryLight, other.secondaryLight, t)!,
       secondaryMain: Color.lerp(secondaryMain, other.secondaryMain, t)!,
+      shadowAmbient: Color.lerp(shadowAmbient, other.shadowAmbient, t)!,
+      shadowKey: Color.lerp(shadowKey, other.shadowKey, t)!,
       successBorder: Color.lerp(successBorder, other.successBorder, t)!,
       successContrastText: Color.lerp(successContrastText, other.successContrastText, t)!,
       successDark: Color.lerp(successDark, other.successDark, t)!,
@@ -1315,9 +1336,9 @@ abstract final class DsPlatform {
   static const double radiusControlInner = 9999;
   /// `radius/inset` = Shape/borderRadius/lg → 12 px
   static const double radiusInset = 12;
-  /// `shadow/card/ambient` = Semantic/dark/opacity/12 (#4656671f)
+  /// `shadow/card/ambient` = Semantic/shadow/ambient (#4656671f)
   static const Color shadowCardAmbient = Color(0x1F465667);
-  /// `shadow/card/key` = Semantic/dark/opacity/8 (#46566714)
+  /// `shadow/card/key` = Semantic/shadow/key (#46566714)
   static const Color shadowCardKey = Color(0x14465667);
 }
 
@@ -1529,13 +1550,13 @@ abstract final class DsTypography {
 abstract final class DsElevation {
   /// `elevation/level0`: 0 0 4 0 shadow/card/key, 0 0 2 0 shadow/card/ambient (x y blur spread kolor)
   static const List<BoxShadow> level0 = <BoxShadow>[BoxShadow(color: Color(0x14465667), offset: Offset(0, 0), blurRadius: 2.598, spreadRadius: 0), BoxShadow(color: Color(0x1F465667), offset: Offset(0, 0), blurRadius: 0.866, spreadRadius: 0)];
-  /// `elevation/level1`: 0 0 6 0 dark/opacity/8, 0 0 4 0 dark/opacity/12 (x y blur spread kolor)
+  /// `elevation/level1`: 0 0 6 0 shadow/key, 0 0 4 0 shadow/ambient (x y blur spread kolor)
   static const List<BoxShadow> level1 = <BoxShadow>[BoxShadow(color: Color(0x14465667), offset: Offset(0, 0), blurRadius: 4.33, spreadRadius: 0), BoxShadow(color: Color(0x1F465667), offset: Offset(0, 0), blurRadius: 2.598, spreadRadius: 0)];
-  /// `elevation/level2`: 0 0 9 0 dark/opacity/8, 0 0 6 0 dark/opacity/12 (x y blur spread kolor)
+  /// `elevation/level2`: 0 0 9 0 shadow/key, 0 0 6 0 shadow/ambient (x y blur spread kolor)
   static const List<BoxShadow> level2 = <BoxShadow>[BoxShadow(color: Color(0x14465667), offset: Offset(0, 0), blurRadius: 6.928, spreadRadius: 0), BoxShadow(color: Color(0x1F465667), offset: Offset(0, 0), blurRadius: 4.33, spreadRadius: 0)];
-  /// `elevation/level3`: 0 0 12 0 dark/opacity/8, 0 0 8 0 dark/opacity/12 (x y blur spread kolor)
+  /// `elevation/level3`: 0 0 12 0 shadow/key, 0 0 8 0 shadow/ambient (x y blur spread kolor)
   static const List<BoxShadow> level3 = <BoxShadow>[BoxShadow(color: Color(0x14465667), offset: Offset(0, 0), blurRadius: 9.526, spreadRadius: 0), BoxShadow(color: Color(0x1F465667), offset: Offset(0, 0), blurRadius: 6.062, spreadRadius: 0)];
-  /// `elevation/level4`: 0 0 24 0 dark/opacity/8, 0 0 16 0 dark/opacity/12 (x y blur spread kolor)
+  /// `elevation/level4`: 0 0 24 0 shadow/key, 0 0 16 0 shadow/ambient (x y blur spread kolor)
   static const List<BoxShadow> level4 = <BoxShadow>[BoxShadow(color: Color(0x14465667), offset: Offset(0, 0), blurRadius: 19.919, spreadRadius: 0), BoxShadow(color: Color(0x1F465667), offset: Offset(0, 0), blurRadius: 12.99, spreadRadius: 0)];
 }
 

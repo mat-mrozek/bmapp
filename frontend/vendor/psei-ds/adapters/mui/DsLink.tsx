@@ -1,5 +1,5 @@
 /**
- * PSEI Design System – link 0.14.0: samodzielny odnośnik nawigacyjny (komponent `link` z Figmy).
+ * PSEI Design System – link 0.14.1: samodzielny odnośnik nawigacyjny (komponent `link` z Figmy).
  * typography/button/small (12 px SemiBold, jak button small), kolor {style}/main, hover {style}/solid/hover, bez podkreślenia;
  * iconStart 20, iconEnd 16, odstęp spacing/1, wysokość 20; disabled = krycie opacity/36; loading = obracająca się ikona zamiast etykiety.
  * Link w treści akapitu (podkreślony, text/link) i tableLink to zwykły MUI <Link> — nie ten komponent.

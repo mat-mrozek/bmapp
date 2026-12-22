@@ -1,5 +1,5 @@
 /**
- * PSEI Design System – formaty dat dla Angular Material 0.14.0 (mat-datepicker, mat-timepicker).
+ * PSEI Design System – formaty dat dla Angular Material 0.14.1 (mat-datepicker, mat-timepicker).
  * Format DS: data DD.MM.RRRR, godzina GG:MM (24 h), data z godziną „DD.MM.RRRR, GG:MM”.
  * Adapter: date-fns z polskim locale (tydzień od poniedziałku, polskie nazwy miesięcy).
  * Wymaga: @angular/material-date-fns-adapter i date-fns. Przetestowane na Angular Material 22.2.3 + date-fns 4.4.

@@ -1,5 +1,5 @@
 /**
- * PSEI Design System – navGroup 0.14.0: rozwijana grupa w sidebarze (MUI ListItemButton + Collapse).
+ * PSEI Design System – navGroup 0.14.1: rozwijana grupa w sidebarze (MUI ListItemButton + Collapse).
  * Nagłówek tylko rozwija i zwija (nie nawiguje). Dzieci: ListItemButton bez ikony, wcięte do etykiety nagłówka.
  * Gdy aktywna strona jest w zwiniętej grupie, nagłówek jest selected (przekaż active).
  *

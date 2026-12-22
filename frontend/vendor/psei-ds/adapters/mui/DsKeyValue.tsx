@@ -1,5 +1,5 @@
 /**
- * PSEI Design System – keyValueRow 0.14.0: wiersze klucz–wartość w podsumowaniach i szczegółach rekordu.
+ * PSEI Design System – keyValueRow 0.14.1: wiersze klucz–wartość w podsumowaniach i szczegółach rekordu.
  * Lista definicji (dl / dt / dd), dzięki czemu czytnik ekranu odczytuje parę klucz–wartość.
  * Klucz labelLarge text/secondary po lewej, wartość labelLargeStrong text/primary do prawej; długie wartości się zawijają.
  * Linia border/subtle nad każdym wierszem oprócz pierwszego. Pusta wartość → „Brak” w text/tertiary (muted).

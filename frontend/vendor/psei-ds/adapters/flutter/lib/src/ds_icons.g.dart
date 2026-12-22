@@ -1,4 +1,4 @@
-// PSEI Design System – tokeny dla Fluttera 0.14.0 (2026-12-21), platforma: Mobile.
+// PSEI Design System – tokeny dla Fluttera 0.14.1 (2026-12-22), platforma: Mobile.
 // Wygenerowane z Figmy (9QacDwhimRKFB3KenbBS3G) przez psei-ds-tools/generators/gen_flutter.py. Nie edytuj ręcznie.
 
 import 'package:flutter/widgets.dart';

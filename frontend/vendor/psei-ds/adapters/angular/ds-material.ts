@@ -1,5 +1,5 @@
 /**
- * PSEI Design System – Angular Material (M3) 0.14.0: dyrektywy osi DS, breadcrumbs i providery.
+ * PSEI Design System – Angular Material (M3) 0.14.1: dyrektywy osi DS, breadcrumbs i providery.
  * Przetestowane na Angular 22.2.3 / Angular Material 22.2.3. Style: ds-material.scss.
  *
  * Osie z Figmy, których Angular Material nie ma, idą przez dyrektywy ustawiające atrybuty data-ds-*:

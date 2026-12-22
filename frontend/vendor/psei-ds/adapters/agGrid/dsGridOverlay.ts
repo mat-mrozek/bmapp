@@ -1,5 +1,5 @@
 /**
- * PSEI Design System – tableOverlay 0.14.0: komunikat w miejscu wierszy AG Grid (loading, noData, noResults, error).
+ * PSEI Design System – tableOverlay 0.14.1: komunikat w miejscu wierszy AG Grid (loading, noData, noResults, error).
  * Komponent w czystym JS (interfejs IOverlayComp), więc ten sam plik działa w React i w Angularze. Style: dsGrid.css.
  *
  *   React:   <AgGridReact overlayComponent={DsGridOverlay} activeOverlay={error ? DsGridErrorOverlay : undefined} … />

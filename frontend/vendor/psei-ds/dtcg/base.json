@@ -3240,6 +3240,23 @@
         }
       }
     },
+    "scrim": {
+      "$type": "color",
+      "$value": "#4656675c",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Alias",
+          "variable": "scrim",
+          "codeSyntax": {
+            "WEB": "var(--ds-alias-scrim)"
+          },
+          "composite": {
+            "color": "{alias.dark.400}",
+            "opacity": "{opacity.36}"
+          }
+        }
+      }
+    },
     "secondary": {
       "100": {
         "$type": "color",
@@ -3276,6 +3293,42 @@
             "variable": "secondary/700",
             "codeSyntax": {
               "WEB": "var(--ds-alias-secondary-700)"
+            }
+          }
+        }
+      }
+    },
+    "shadow": {
+      "ambient": {
+        "$type": "color",
+        "$value": "#4656671f",
+        "$extensions": {
+          "com.figma": {
+            "collection": "Alias",
+            "variable": "shadow/ambient",
+            "codeSyntax": {
+              "WEB": "var(--ds-alias-shadow-ambient)"
+            },
+            "composite": {
+              "color": "{alias.dark.400}",
+              "opacity": "{opacity.12}"
+            }
+          }
+        }
+      },
+      "key": {
+        "$type": "color",
+        "$value": "#46566714",
+        "$extensions": {
+          "com.figma": {
+            "collection": "Alias",
+            "variable": "shadow/key",
+            "codeSyntax": {
+              "WEB": "var(--ds-alias-shadow-key)"
+            },
+            "composite": {
+              "color": "{alias.dark.400}",
+              "opacity": "{opacity.8}"
             }
           }
         }
@@ -5695,6 +5748,19 @@
       }
     }
   },
+  "scrim": {
+    "$type": "color",
+    "$value": "{alias.scrim}",
+    "$extensions": {
+      "com.figma": {
+        "collection": "Semantic",
+        "variable": "scrim",
+        "codeSyntax": {
+          "WEB": "var(--ds-scrim)"
+        }
+      }
+    }
+  },
   "secondary": {
     "contrastText": {
       "$type": "color",
@@ -5744,6 +5810,34 @@
           "variable": "secondary/main",
           "codeSyntax": {
             "WEB": "var(--ds-secondary-main)"
+          }
+        }
+      }
+    }
+  },
+  "shadow": {
+    "ambient": {
+      "$type": "color",
+      "$value": "{alias.shadow.ambient}",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Semantic",
+          "variable": "shadow/ambient",
+          "codeSyntax": {
+            "WEB": "var(--ds-shadow-ambient)"
+          }
+        }
+      }
+    },
+    "key": {
+      "$type": "color",
+      "$value": "{alias.shadow.key}",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Semantic",
+          "variable": "shadow/key",
+          "codeSyntax": {
+            "WEB": "var(--ds-shadow-key)"
           }
         }
       }
@@ -8761,14 +8855,14 @@
           "offsetY": "0px",
           "blur": "6px",
           "spread": "0px",
-          "color": "{dark.opacity.8}"
+          "color": "{shadow.key}"
         },
         {
           "offsetX": "0px",
           "offsetY": "0px",
           "blur": "4px",
           "spread": "0px",
-          "color": "{dark.opacity.12}"
+          "color": "{shadow.ambient}"
         }
       ]
     },
@@ -8780,14 +8874,14 @@
           "offsetY": "0px",
           "blur": "9px",
           "spread": "0px",
-          "color": "{dark.opacity.8}"
+          "color": "{shadow.key}"
         },
         {
           "offsetX": "0px",
           "offsetY": "0px",
           "blur": "6px",
           "spread": "0px",
-          "color": "{dark.opacity.12}"
+          "color": "{shadow.ambient}"
         }
       ]
     },
@@ -8799,14 +8893,14 @@
           "offsetY": "0px",
           "blur": "12px",
           "spread": "0px",
-          "color": "{dark.opacity.8}"
+          "color": "{shadow.key}"
         },
         {
           "offsetX": "0px",
           "offsetY": "0px",
           "blur": "8px",
           "spread": "0px",
-          "color": "{dark.opacity.12}"
+          "color": "{shadow.ambient}"
         }
       ]
     },
@@ -8818,14 +8912,14 @@
           "offsetY": "0px",
           "blur": "24px",
           "spread": "0px",
-          "color": "{dark.opacity.8}"
+          "color": "{shadow.key}"
         },
         {
           "offsetX": "0px",
           "offsetY": "0px",
           "blur": "16px",
           "spread": "0px",
-          "color": "{dark.opacity.12}"
+          "color": "{shadow.ambient}"
         }
       ]
     }

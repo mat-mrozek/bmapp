@@ -1,4 +1,4 @@
-# Adapter Flutter 0.14.0 (pakiet Dart `psei_ds`)
+# Adapter Flutter 0.14.1 (pakiet Dart `psei_ds`)
 
 Tokeny, typografia, cienie, ikony własne i motyw (`ThemeData`) Design Systemu PSEI dla aplikacji mobilnych we Flutterze (Android i iOS). Platforma jest stała: **Mobile** (promienie pigułek, cień kart bez obrysu). Tokeny są generowane z Figmy tym samym zrzutem co CSS dla webu. Motyw powstał na podstawie komponentów w Figmie (Specs oraz odczyt wymiarów, paddingów i tokenów wariantów), nie samych tokenów.
 
@@ -69,8 +69,8 @@ Container(
 | `switch` | `Switch` (kolory z DS, wymiary Material: patrz „Znane różnice”) |
 | `paper` | `DecoratedBox(decoration: DsDecorations.paper(level: n))`. Nie `Card`: cień `Material.elevation` nie odda cieni DS |
 | `card` (klikalna) | `Card` z `InkWell` w środku (surface/default, promień 16), a cień przez `DsDecorations.paper()` na otaczającym `DecoratedBox` |
-| `dialog` | `AlertDialog` (342 na ekranie 390, padding 24, odstęp 16, tytuł h2 (do 0.13.x h6, ta sama wartość 20), treść body/medium `text/secondary`); scrim `dark/opacity/36`. Akcje: `TextButton` + `FilledButton(style: DsButtonStyle.of(size: DsButtonSize.medium))` |
-| `bottomSheet` | `showModalBottomSheet` (górne rogi 16, scrim `dark/opacity/36`); `DsSheetHandle()` jako pierwsze dziecko treści, gdy arkusz ma uchwyt |
+| `dialog` | `AlertDialog` (342 na ekranie 390, padding 24, odstęp 16, tytuł h2 (do 0.13.x h6, ta sama wartość 20), treść body/medium `text/secondary`); kolor `scrim`. Akcje: `TextButton` + `FilledButton(style: DsButtonStyle.of(size: DsButtonSize.medium))` |
+| `bottomSheet` | `showModalBottomSheet` (górne rogi 16, kolor `scrim`); `DsSheetHandle()` jako pierwsze dziecko treści, gdy arkusz ma uchwyt |
 | `snackbar` | `SnackBar` (floating, `surface/inverse`, promień 12, 16 od krawędzi); akcja `inverse/subtle` |
 | `linearProgress` | `LinearProgressIndicator` (4 px, `primary/opacity/12` + `primary/main`) |
 | `divider` | `Divider` (`border/subtle`, 1 px); w listach `Divider(color: c.borderDefault, indent: 16)` |

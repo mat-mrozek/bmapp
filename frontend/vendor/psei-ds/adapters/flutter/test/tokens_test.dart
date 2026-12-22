@@ -1,4 +1,4 @@
-// PSEI Design System – tokeny dla Fluttera 0.14.0 (2026-12-21), platforma: Mobile.
+// PSEI Design System – tokeny dla Fluttera 0.14.1 (2026-12-22), platforma: Mobile.
 // Wygenerowane z Figmy (9QacDwhimRKFB3KenbBS3G) przez psei-ds-tools/generators/gen_flutter.py. Nie edytuj ręcznie.
 
 // Kontrola krzyżowa: wartości oczekiwane pochodzą z resolved/tokens.mobile.json (generator CSS),
@@ -99,10 +99,13 @@ void main() {
     expect(DsColors.light.primarySolidPressed, const Color(0xFF092646));
     expect(DsColors.light.primaryStatesOnMainHover, const Color(0x14FFFFFF));
     expect(DsColors.light.primaryStatesOnMainPressed, const Color(0x1FFFFFFF));
+    expect(DsColors.light.scrim, const Color(0x5C465667));
     expect(DsColors.light.secondaryContrastText, const Color(0xFFFFFFFF));
     expect(DsColors.light.secondaryDark, const Color(0xFF001D3C));
     expect(DsColors.light.secondaryLight, const Color(0xFFCCD6E0));
     expect(DsColors.light.secondaryMain, const Color(0xFF003064));
+    expect(DsColors.light.shadowAmbient, const Color(0x1F465667));
+    expect(DsColors.light.shadowKey, const Color(0x14465667));
     expect(DsColors.light.successBorder, const Color(0xFF5FC370));
     expect(DsColors.light.successContrastText, const Color(0xFFFFFFFF));
     expect(DsColors.light.successDark, const Color(0xFF216C2E));

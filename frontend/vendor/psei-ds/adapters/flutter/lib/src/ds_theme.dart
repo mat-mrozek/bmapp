@@ -1,4 +1,4 @@
-// PSEI Design System – motyw dla Fluttera (material_ui), paczka psei-ds 0.14.0.
+// PSEI Design System – motyw dla Fluttera (material_ui), paczka psei-ds 0.14.1.
 // Źródło ręczne w psei-ds-tools/flutter/lib/src/ds_theme.dart; w paczce tylko kopia, nie edytuj jej.
 //
 // Wymiary i tokeny pochodzą z komponentów w Figmie (warianty w trybie Platform: Mobile) i ich Specs,
@@ -150,7 +150,7 @@ abstract final class DsTheme {
         showDragHandle: false,
         dragHandleColor: c.neutralOpacity36,
         dragHandleSize: const Size(DsShape.spacing8, DsShape.spacing1),
-        modalBarrierColor: c.darkOpacity36,
+        modalBarrierColor: c.scrim,
         constraints: const BoxConstraints(maxWidth: double.infinity),
       ),
       snackBarTheme: SnackBarThemeData(
