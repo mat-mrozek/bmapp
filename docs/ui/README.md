@@ -18,10 +18,10 @@ Obraz jest kopią. Jeśli różni się od Figmy, rację ma Figma, a obraz trzeba
 | `wpisz-wyniki-korekta-light.png` | 66:2697 | 74:5713 | Wpisz wyniki: korekta administratora | j.w. | j.w. |
 | `wpisz-wyniki-komplet-light.png` | 67:3674 | 74:6195 | Wpisz wyniki: wszystko wpisane | j.w. | j.w. |
 | `wpisz-wyniki-bez-wskaznikow-light.png` | 67:4502 | 74:6673 | Wpisz wyniki: zespół bez wskaźników | j.w. | j.w. |
-| `prezentacja-wskazniki-light.png` | 72:3676 | 74:6795 | Tryb prezentacji: wskaźniki | — | nowy |
-| `prezentacja-wymaga-uwagi-light.png` | 72:4415 | 74:7107 | Tryb prezentacji: filtr „Wymaga uwagi” | — | nowy |
-| `prezentacja-problemy-zadania-light.png` | 72:4735 | 74:7308 | Tryb prezentacji: problemy i zadania | — | nowy |
-| `prezentacja-pulse-check-light.png` | 74:4502 | 74:7698 | Tryb prezentacji: Pulse Check | — | nowy |
+| `prezentacja-wskazniki-light.png` | 72:3676 | 74:6795 | Tryb prezentacji: wskaźniki | `/teams/:teamId/presentation` | `/teams/:teamId/presentation` |
+| `prezentacja-wymaga-uwagi-light.png` | 72:4415 | 74:7107 | Tryb prezentacji: filtr „Wymaga uwagi” | `/teams/:teamId/presentation` | `/teams/:teamId/presentation` |
+| `prezentacja-problemy-zadania-light.png` | 72:4735 | 74:7308 | Tryb prezentacji: problemy i zadania | `/teams/:teamId/presentation` | `/teams/:teamId/presentation` |
+| `prezentacja-pulse-check-light.png` | 74:4502 | 74:7698 | Tryb prezentacji: Pulse Check | `/teams/:teamId/presentation` | `/teams/:teamId/presentation` |
 | `wszystkie-zespoly-light.png` | 177:9923 | 177:11404 | Wszystkie zespoły | `/my-teams`, `/team-metrics`, `/teams` | `/teams` (propozycja `single-team-list`) |
 
 Ramki Dark bez pliku PNG są tylko w Figmie. Wersje Dark mają te same wymiary i układ, a różnią się tylko trybem kolekcji Alias.

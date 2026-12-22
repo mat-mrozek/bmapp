@@ -17,7 +17,11 @@ Nazwy właściwości w kodzie są takie same jak w Figmie, bez przyrostka `Text`
 | `recordingCardContent` | 68:3932 | jak `recordingRow` + `saveStateVisible`, `saveStateText`; `kind`: number / rag | To samo co `recordingRow`, jako karta na telefonie (390 px). Etap 8. | `Paper` |
 | `declarationsBand` | 10:261 | `size`: full / compact / mobile | Pas deklaracji z poprzedniej rundy. Na desktopie zastąpiony przez `declarationsStrip`; wariant `mobile` zostaje na telefonie do decyzji korporacji. | — |
 
-W kodzie od etapu 3 (zmiana `redesign-dashboard`, 22.12.2026): `DeclarationsStrip.tsx`, `TopBar.tsx`, `PdcaStage.tsx`, `TeamSummaryRow.tsx` i `SectionHeader.tsx` w `frontend/src/ds/local/`. Liczby wzorców są w [normie interfejsu](../interfejs.md), w sekcji „Wzorce”.
+W kodzie od etapu 3 (zmiana `redesign-dashboard`, 22.12.2026): `DeclarationsStrip.tsx`, `TopBar.tsx`, `PdcaStage.tsx`, `TeamSummaryRow.tsx` i `SectionHeader.tsx` w `frontend/src/ds/local/`.
+
+Od etapu 4 (zmiana `board-tiles-and-presentation`): `PresentationBar.tsx`, `MetricCardContent.tsx` z `StatusChip.tsx` i `Sparkline.tsx`; do tego wspólne `Disclosure.tsx` (sekcja zwijana), `DataTable.tsx` (tabela do czytania) i `tabCaption.tsx` (etykieta zakładki z ikoną).
+
+Liczby wzorców są w [normie interfejsu](../interfejs.md), w sekcji „Wzorce”.
 
 ## Wzorce, które nie są komponentami
 

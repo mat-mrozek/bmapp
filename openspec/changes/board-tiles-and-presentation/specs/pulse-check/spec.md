@@ -2,7 +2,7 @@
 
 ### Requirement: Names can be hidden for screen sharing
 
-The system SHALL offer, on a team's board and in its presentation mode, a switch that hides who answered and who owes data. While it is on, the pulse check answers SHALL be labelled "Person 1", "Person 2" and so on, the missing members SHALL be reported only as a number, the readiness panel SHALL name no one and offer no addresses, and the tiles and the problem and task lists SHALL not show who is responsible. The switch SHALL stay on across the board's views and meetings, into the presentation mode and back, until the board is left, SHALL NOT be remembered, and SHALL change only the viewer's own screen.
+The system SHALL offer, on a team's board and in its presentation mode, a switch that hides who answered and who owes data. While it is on, the pulse check answers SHALL be labelled "Person 1", "Person 2" and so on, the missing members SHALL be reported only as a number, the readiness panel SHALL name no one and offer no addresses, the board's header SHALL leave out the leader, and the tiles and the problem and task lists SHALL not show who is responsible. The switch SHALL stay on across the board's views and meetings, into the presentation mode and back, until the board is left, SHALL NOT be remembered, and SHALL change only the viewer's own screen.
 
 #### Scenario: Names are hidden
 
@@ -12,7 +12,7 @@ The system SHALL offer, on a team's board and in its presentation mode, a switch
 #### Scenario: Hidden names stay hidden across views
 
 - **WHEN** a member turns on hiding names in the pulse check view, switches to the metrics and back, then moves to the next meeting
-- **THEN** no answer, missing member, metric owner or responsible member is named at any point
+- **THEN** no leader, answer, missing member, metric owner or responsible member is named at any point
 
 #### Scenario: The readiness panel and the item lists name no one
 
