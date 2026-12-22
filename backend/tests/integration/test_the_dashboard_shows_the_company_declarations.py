@@ -21,31 +21,10 @@ def test_the_declarations_are_the_companys(client: TestClient) -> None:
         "Pasja",
         "Współdziałanie",
     ]
-    assert [value["icon"] for value in declarations["values"]] == [
-        "effectiveness",
-        "innovation",
-        "passion",
-        "collaboration",
-    ]
-    strategy = declarations["strategy"]
-    assert strategy["horizon"]["pl"] == "Do 2030 roku"
-    assert [statement["pl"] for statement in strategy["statements"]] == [
-        "PSE Innowacje uzyska zdolność do wdrażania nowych rozwiązań biznesowych "
-        "w nie więcej niż trzy miesiące.",
-    ]
     assert [
-        (group["horizon"]["pl"], [item["pl"] for item in group["items"]])
-        for group in declarations["goals"]
-    ] == [
-        (
-            "Do 2030 roku",
-            [
-                "Time to market: TTM ≤ 3 miesiące",
-                "Satysfakcja klienta: NPS 50+",
-                "Satysfakcja pracowników: eNPS 35+",
-            ],
-        ),
-    ]
+        (group["year"], [item["pl"] for item in group["items"]]) for group in declarations["goals"]
+    ] == [(2030, ["TTM ≤ 3 miesiące", "NPS 50+", "eNPS 35+"])]
+    assert set(declarations) == {"mission", "vision", "values", "goals"}
 
 
 def test_the_declarations_are_translated(client: TestClient) -> None:
@@ -61,5 +40,8 @@ def test_the_declarations_are_translated(client: TestClient) -> None:
         "Passion",
         "Collaboration",
     ]
-    assert declarations["strategy"]["horizon"]["en"] == "By 2030"
-    assert [group["horizon"]["en"] for group in declarations["goals"]] == ["By 2030"]
+    assert [item["en"] for group in declarations["goals"] for item in group["items"]] == [
+        "TTM ≤ 3 months",
+        "NPS 50+",
+        "eNPS 35+",
+    ]

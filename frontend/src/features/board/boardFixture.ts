@@ -14,6 +14,7 @@ import type {
 import type { TeamDetail } from '../../api/teams';
 import type { PulseAnswerRead, PulseRating, PulseResults, PulseStatus } from '../../api/pulse';
 import type { ItemState, ProblemRead, TaskRead } from '../../api/items';
+import { dashboardSummary } from '../dashboard/dashboardFixture';
 
 export const TEAM_ID = 'team-1';
 export const LEADER = 'anna@example.com';
@@ -458,6 +459,8 @@ export function serveBoard(fetchMock: ReturnType<typeof vi.fn>, fixtures: Fixtur
         jsonResponse([threshold({ id: 'th-sep', effective_from: '2026-09-01' }), threshold()]),
       );
     }
+    // The header every page carries reads the dashboard summary.
+    if (url.endsWith('/dashboard')) return Promise.resolve(jsonResponse(dashboardSummary()));
     return Promise.resolve(jsonResponse(TEAM));
   });
 }

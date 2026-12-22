@@ -154,4 +154,4 @@ def test_an_item_stays_assigned_after_its_responsible_person_leaves_the_team(
     dashboard = dashboard_of(client_as(VIEWER))
 
     assert [item["id"] for item in dashboard["assigned_items"]] == [task["id"]]
-    assert dashboard["funnel"]["scope_teams"] == 0
+    assert dashboard["teams"] == []

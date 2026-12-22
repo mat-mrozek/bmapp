@@ -10,7 +10,7 @@ import uuid
 import pytest
 
 from app.models import WeeklySchedule
-from app.services.dashboard import DECLARATIONS, OpenedMeeting, identify, team_initials, upcoming
+from app.services.dashboard import OpenedMeeting, identify, team_initials, upcoming
 from app.services.meetings import to_instant
 
 #: A Monday.
@@ -43,12 +43,6 @@ def test_a_teams_badge_comes_from_its_name(name: str, initials: str) -> None:
     assert team_initials(name) == initials
 
 
-def test_each_value_has_its_own_pictogram() -> None:
-    icons = [value.icon for value in DECLARATIONS.values]
-
-    assert icons == ["effectiveness", "innovation", "passion", "collaboration"]
-
-
 class TestUpcoming:
     """Which of a team's meetings from today on are listed, or what is proposed."""
 
@@ -62,7 +56,8 @@ class TestUpcoming:
         plan = upcoming([today, next_week, later], WEDNESDAYS, MONDAY)
 
         assert plan.opened == [today, next_week]
-        assert plan.proposed is None
+        # The schedule's next free date after the listed meetings: Wednesday 21.
+        assert plan.proposed == (datetime.date(2026, 10, 21), datetime.time(13, 0))
         assert plan.next_meeting_at == today.starts_at
 
     def test_without_one_today_the_first_after_today_is_listed(self) -> None:

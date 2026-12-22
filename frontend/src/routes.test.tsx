@@ -1,18 +1,18 @@
 /**
  * The route table and the shell every page renders inside.
  * See "The application opens at the dashboard", "Every page carries the
- * navigation menu" and "Configuration groups the configuration pages" in
- * specs/dashboard/spec.md.
+ * navigation menu" and "The Teams menu" in specs/dashboard/spec.md.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AppRoutes } from './routes';
 import { renderWithLanguage } from './test/render';
 import { AddressProbe } from './test/AddressProbe';
 import { en } from './i18n/en';
 import { pl } from './i18n/pl';
-import { dashboardSummary } from './features/dashboard/dashboardFixture';
+import { TEAM, dashboardSummary } from './features/dashboard/dashboardFixture';
+import { PERSONAL_TEAMS } from './features/personal/personalFixture';
 
 const fetchMock = vi.fn();
 
@@ -33,22 +33,15 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-const nav = () => screen.getByRole('navigation', { name: en.nav.label });
-const configuration = () => within(nav()).getByRole('button', { name: en.nav.configuration });
-
-/** Open the Configuration group and choose one of its pages. */
-async function chooseConfiguration(name: string) {
-  await userEvent.click(configuration());
-  await userEvent.click(within(nav()).getByRole('link', { name }));
-}
+const nav = () => screen.getByRole('navigation', { name: en.topBar.navLabel });
+const tab = (name: string) => within(nav()).getByRole('tab', { name: new RegExp(name) });
+const greeting = () => screen.findByRole('heading', { level: 1, name: /^Hello, / });
 
 describe('the route table', () => {
   it('The root address shows the dashboard', async () => {
     await renderWithLanguage(<AppRoutes completeSignIn={async () => true} />, 'en', { route: '/' });
 
-    expect(
-      await screen.findByRole('heading', { name: en.dashboard.heroTitle }),
-    ).toBeInTheDocument();
+    expect(await greeting()).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: en.teams.heading })).not.toBeInTheDocument();
   });
 
@@ -58,7 +51,7 @@ describe('the route table', () => {
     });
 
     expect(await screen.findByRole('heading', { name: en.teams.heading })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: en.dashboard.heroTitle })).not.toBeInTheDocument();
+    expect(tab(en.topBar.teams)).toHaveAttribute('aria-current', 'page');
   });
 
   it("shows a team's members page at its own address", async () => {
@@ -83,28 +76,8 @@ describe('the route table', () => {
     });
 
     expect(await screen.findByRole('heading', { name: 'Members of Platform' })).toBeInTheDocument();
-    // A team's own pages belong to that team, not to the register of teams.
-    expect(configuration()).not.toHaveAttribute('aria-current');
-  });
-
-  it('the metric types page is under Configuration', async () => {
-    await renderWithLanguage(
-      <>
-        <AppRoutes completeSignIn={async () => true} />
-        <AddressProbe />
-      </>,
-      'en',
-      { route: '/' },
-    );
-    await screen.findByRole('heading', { name: en.dashboard.heroTitle });
-
-    await chooseConfiguration(en.nav.metricTypes);
-
-    expect(
-      await screen.findByRole('heading', { name: en.metricTypes.heading }),
-    ).toBeInTheDocument();
-    expect(configuration()).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByTestId('address')).toHaveTextContent(/^\/metric-types$/);
+    // A team's own pages are under Teams.
+    expect(tab(en.topBar.teams)).toHaveAttribute('aria-current', 'page');
   });
 
   it('the old address leads to the new page', async () => {
@@ -128,27 +101,7 @@ describe('the route table', () => {
       route: '/nothing-here',
     });
 
-    expect(
-      await screen.findByRole('heading', { name: en.dashboard.heroTitle }),
-    ).toBeInTheDocument();
-  });
-
-  it('The teams page keeps its own address', async () => {
-    await renderWithLanguage(
-      <>
-        <AppRoutes completeSignIn={async () => true} />
-        <AddressProbe />
-      </>,
-      'en',
-      { route: '/' },
-    );
-    await screen.findByRole('heading', { name: en.dashboard.heroTitle });
-
-    await chooseConfiguration(en.nav.teams);
-
-    expect(await screen.findByRole('heading', { name: en.teams.heading })).toBeInTheDocument();
-    expect(configuration()).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByTestId('address')).toHaveTextContent(/^\/teams$/);
+    expect(await greeting()).toBeInTheDocument();
   });
 
   it('navigates back to the dashboard', async () => {
@@ -157,25 +110,22 @@ describe('the route table', () => {
     });
     await screen.findByRole('heading', { name: en.teams.heading });
 
-    await userEvent.click(within(nav()).getByRole('link', { name: en.nav.dashboard }));
+    await userEvent.click(tab(en.topBar.dashboard));
 
-    expect(
-      await screen.findByRole('heading', { name: en.dashboard.heroTitle }),
-    ).toBeInTheDocument();
+    expect(await greeting()).toBeInTheDocument();
   });
 });
 
 describe('the dashboard destination', () => {
   it('The dashboard is named in the active language', async () => {
     await renderWithLanguage(<AppRoutes completeSignIn={async () => true} />, 'en', { route: '/' });
-    expect(within(nav()).getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/');
+    expect(tab('Dashboard')).toHaveAttribute('href', '/');
 
-    await userEvent.click(screen.getByRole('button', { name: en.language.switchToPl }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Account/ }));
+    await userEvent.click(screen.getByRole('menuitem', { name: en.language.switchToPl }));
 
-    const polishNav = await screen.findByRole('navigation', { name: pl.nav.label });
-    expect(within(polishNav).getByRole('link', { name: 'Pulpit' })).toHaveAttribute('href', '/');
-
-    await userEvent.click(screen.getByRole('button', { name: pl.language.switchToEn }));
+    const polishNav = await screen.findByRole('navigation', { name: pl.topBar.navLabel });
+    expect(within(polishNav).getByRole('tab', { name: /Pulpit/ })).toHaveAttribute('href', '/');
   });
 });
 
@@ -183,25 +133,16 @@ describe('the header', () => {
   it('is on the dashboard and on the team page alike', async () => {
     await renderWithLanguage(<AppRoutes completeSignIn={async () => true} />, 'en', { route: '/' });
     expect(nav()).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: en.language.switchToPl })).toBeInTheDocument();
     // Each test starts on a system that asks for the light theme.
     expect(screen.getByRole('button', { name: en.theme.switchToDark })).toBeInTheDocument();
+    expect(screen.getByTestId('declarations-strip')).toBeInTheDocument();
 
-    await chooseConfiguration(en.nav.teams);
+    await userEvent.click(tab(en.topBar.teams));
+    await userEvent.click(screen.getByRole('menuitem', { name: en.topBar.allTeams }));
 
+    expect(await screen.findByRole('heading', { name: en.teams.heading })).toBeInTheDocument();
     expect(nav()).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: en.language.switchToPl })).toBeInTheDocument();
-  });
-
-  it('marks the destination currently being shown', async () => {
-    await renderWithLanguage(<AppRoutes completeSignIn={async () => true} />, 'en', {
-      route: '/teams',
-    });
-
-    expect(configuration()).toHaveAttribute('aria-current', 'page');
-    expect(within(nav()).getByRole('link', { name: en.nav.dashboard })).not.toHaveAttribute(
-      'aria-current',
-    );
+    expect(screen.getByTestId('declarations-strip')).toBeInTheDocument();
   });
 
   it('shows the identity of the signed-in person, with a way out of the session', async () => {
@@ -214,7 +155,7 @@ describe('the header', () => {
     expect(account).toHaveTextContent('Jan Kowalski');
     await userEvent.click(account);
     expect(screen.getByText('jan.kowalski@pse.pl')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: en.auth.signOut })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: en.auth.signOut })).toBeInTheDocument();
   });
 
   it('offers the sign-in and no identity when nobody is signed in', async () => {
@@ -228,6 +169,7 @@ describe('the header', () => {
       within(screen.getByRole('banner')).getByRole('button', { name: en.auth.signIn }),
     ).toBeInTheDocument();
     expect(screen.queryByText('jan.kowalski@pse.pl')).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: en.topBar.navLabel })).not.toBeInTheDocument();
   });
 });
 
@@ -235,68 +177,41 @@ describe('the navigation menu', () => {
   it('The top-level destinations', async () => {
     await renderWithLanguage(<AppRoutes completeSignIn={async () => true} />, 'en', { route: '/' });
 
-    const entries = [
-      ...within(nav()).getAllByRole('link'),
-      ...within(nav()).getAllByRole('button'),
-    ].map((node) => node.textContent);
-    expect(entries).toEqual([
-      en.nav.dashboard,
-      en.nav.myTeams,
-      en.nav.myMeetings,
-      en.nav.myPulse,
-      en.nav.configuration,
-    ]);
+    expect(
+      within(nav())
+        .getAllByRole('tab')
+        .map((node) => node.textContent),
+    ).toEqual([en.topBar.dashboard, en.topBar.teams]);
+    expect(tab(en.topBar.dashboard)).toHaveAttribute('aria-current', 'page');
+    for (const gone of [en.nav.myTeams, en.nav.myMeetings, en.nav.myPulse, en.nav.configuration]) {
+      expect(within(nav()).queryByText(gone)).not.toBeInTheDocument();
+    }
     expect(within(nav()).queryByText(/archive/i)).not.toBeInTheDocument();
   });
 
-  it('Configuration reveals its destinations', async () => {
-    await renderWithLanguage(<AppRoutes completeSignIn={async () => true} />, 'en', { route: '/' });
-    expect(configuration()).toHaveAttribute('aria-expanded', 'false');
-    expect(within(nav()).queryByRole('link', { name: en.nav.teams })).not.toBeInTheDocument();
-
-    await userEvent.click(configuration());
-
-    expect(configuration()).toHaveAttribute('aria-expanded', 'true');
-    for (const name of [en.nav.teams, en.nav.teamMetrics, en.nav.metricTypes]) {
-      expect(within(nav()).getByRole('link', { name })).toBeInTheDocument();
-    }
-    expect(within(nav()).queryByRole('link', { name: /global metrics/i })).not.toBeInTheDocument();
-
-    await userEvent.click(configuration());
-
-    expect(configuration()).toHaveAttribute('aria-expanded', 'false');
-    expect(within(nav()).queryByRole('link', { name: en.nav.teams })).not.toBeInTheDocument();
-  });
-
-  // Escape, an outside click and one menu closing the other are the browser's
-  // own popover behaviour; e2e/navigation.spec.ts proves them on Chromium.
-
-  it('A change of page closes the Configuration group', async () => {
-    await renderWithLanguage(<AppRoutes completeSignIn={async () => true} />, 'en', { route: '/' });
-    await userEvent.click(configuration());
-    expect(configuration()).toHaveAttribute('aria-expanded', 'true');
-
-    // The page changes by a means other than the group: a link elsewhere.
-    await userEvent.click(within(nav()).getByRole('link', { name: en.nav.myMeetings }));
+  it('Administration is offered to administrators', async () => {
+    await renderWithLanguage(
+      <>
+        <AppRoutes completeSignIn={async () => true} />
+        <AddressProbe />
+      </>,
+      'en',
+      { route: '/', auth: { isAdmin: true } },
+    );
+    await greeting();
 
     expect(
-      await screen.findByRole('heading', { name: en.personal.meetingsHeading }),
+      within(nav())
+        .getAllByRole('tab')
+        .map((node) => node.textContent),
+    ).toEqual([en.topBar.dashboard, en.topBar.teams, en.topBar.administration]);
+    await userEvent.click(tab(en.topBar.administration));
+
+    expect(
+      await screen.findByRole('heading', { name: en.metricTypes.heading }),
     ).toBeInTheDocument();
-    expect(configuration()).toHaveAttribute('aria-expanded', 'false');
-    expect(within(nav()).queryByRole('link', { name: en.nav.teams })).not.toBeInTheDocument();
-  });
-
-  it('Choosing a destination closes the Configuration group, even the page shown', async () => {
-    await renderWithLanguage(<AppRoutes completeSignIn={async () => true} />, 'en', {
-      route: '/teams',
-    });
-    await screen.findByRole('heading', { name: en.teams.heading });
-
-    // The page already shown: no change of address to fold the group away.
-    await chooseConfiguration(en.nav.teams);
-
-    expect(configuration()).toHaveAttribute('aria-expanded', 'false');
-    expect(within(nav()).queryByRole('link', { name: en.nav.teams })).not.toBeInTheDocument();
+    expect(screen.getByTestId('address')).toHaveTextContent(/^\/metric-types$/);
+    expect(tab(en.topBar.administration)).toHaveAttribute('aria-current', 'page');
   });
 
   it('A personal page keeps its own address', async () => {
@@ -306,20 +221,89 @@ describe('the navigation menu', () => {
         <AddressProbe />
       </>,
       'en',
-      { route: '/' },
+      { route: '/my-meetings' },
     );
-    await screen.findByRole('heading', { name: en.dashboard.heroTitle });
-
-    await userEvent.click(within(nav()).getByRole('link', { name: en.nav.myMeetings }));
 
     expect(
       await screen.findByRole('heading', { name: en.personal.meetingsHeading }),
     ).toBeInTheDocument();
     expect(screen.getByTestId('address')).toHaveTextContent(/^\/my-meetings$/);
-    expect(within(nav()).getByRole('link', { name: en.nav.myMeetings })).toHaveAttribute(
-      'aria-current',
-      'page',
+    expect(tab(en.topBar.dashboard)).toHaveAttribute('aria-current', 'page');
+  });
+
+  it("The menu lists the viewer's teams", async () => {
+    fetchMock.mockImplementation((url: string) =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () =>
+          String(url).includes('/dashboard')
+            ? dashboardSummary({
+                teams: [TEAM, { ...TEAM, id: 'zdr', name: 'Zespół Danych i Raportowania' }],
+              })
+            : [],
+      } as Response),
     );
+    await renderWithLanguage(
+      <>
+        <AppRoutes completeSignIn={async () => true} />
+        <AddressProbe />
+      </>,
+      'en',
+      { route: '/' },
+    );
+    await greeting();
+    expect(tab(en.topBar.teams)).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.click(tab(en.topBar.teams));
+
+    // The open menu is modal, so the rest of the page is hidden from the tree.
+    expect(screen.getByRole('tab', { name: /Teams/, hidden: true })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    const menu = screen.getByRole('menu');
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Zespół Platformy Cyfrowej', 'Zespół Danych i Raportowania', en.topBar.allTeams]);
+    // Each team leads to its board.
+    expect(
+      within(menu).getByRole('menuitem', { name: 'Zespół Danych i Raportowania' }),
+    ).toHaveAttribute('href', '/teams/zdr');
+  });
+
+  it('All teams leads to the team list', async () => {
+    await renderWithLanguage(
+      <>
+        <AppRoutes completeSignIn={async () => true} />
+        <AddressProbe />
+      </>,
+      'en',
+      { route: '/' },
+    );
+    await greeting();
+
+    await userEvent.click(tab(en.topBar.teams));
+    await userEvent.click(screen.getByRole('menuitem', { name: en.topBar.allTeams }));
+
+    expect(await screen.findByRole('heading', { name: en.teams.heading })).toBeInTheDocument();
+    expect(screen.getByTestId('address')).toHaveTextContent(/^\/teams$/);
+    expect(tab(en.topBar.teams)).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('closes the Teams menu when the page changes', async () => {
+    await renderWithLanguage(<AppRoutes completeSignIn={async () => true} />, 'en', { route: '/' });
+    await greeting();
+    await userEvent.click(tab(en.topBar.teams));
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('menuitem', { name: en.topBar.allTeams }));
+
+    await screen.findByRole('heading', { name: en.teams.heading });
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+    expect(tab(en.topBar.teams)).toHaveAttribute('aria-expanded', 'false');
   });
 
   it.each([
@@ -348,7 +332,7 @@ describe("the back links of a team's pages", () => {
     fetchMock.mockImplementation((url: string) => {
       const path = String(url);
       let body: unknown = [];
-      if (path.endsWith('/dashboard')) body = dashboardSummary();
+      if (path.endsWith('/dashboard')) body = dashboardSummary({ teams: PERSONAL_TEAMS });
       else if (path.endsWith('/teams/platform-core')) body = TEAM;
       else if (path.endsWith('/meetings')) body = { schedule: null, meetings: [] };
       return Promise.resolve({ ok: true, status: 200, json: async () => body } as Response);

@@ -16,7 +16,8 @@ router = APIRouter(prefix="/dashboard", tags=["dashboard"])
     description=(
         "Everything the landing page shows as data, for the signed-in caller: the "
         "company declarations, the caller's teams and their board meetings from "
-        "today on, the problem and task funnel of those teams, and the items the "
+        "today on with the metrics the caller owns at each, each team's problems "
+        "and tasks, and the items the "
         "caller is responsible for. Read-only: a meeting the schedule proposes is "
         "returned without a `meeting_id`, not opened."
     ),

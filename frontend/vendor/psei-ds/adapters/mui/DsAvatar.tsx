@@ -1,5 +1,5 @@
 /**
- * PSEI Design System – avatar 0.14.0: MUI Avatar z rozmiarami DS, inicjałami, fallbackiem i badge.
+ * PSEI Design System – avatar 0.14.1: MUI Avatar z rozmiarami DS, inicjałami, fallbackiem i badge.
  * Fallback jak w Spec: zdjęcie (src) → inicjały z name → ikona (domyślnie person).
  * shape="circular" dla osób, "rounded" dla obiektów i organizacji. W listItem używaj size="medium" (40).
  *

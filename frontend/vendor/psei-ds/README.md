@@ -1,4 +1,4 @@
-# PSEI Design System – tokeny i adaptery 0.14.0
+# PSEI Design System – tokeny i adaptery 0.14.1
 
 Wersja robocza (pre-1.0) z 21.12.2026, wygenerowana z pliku Figmy `9QacDwhimRKFB3KenbBS3G`. Co się zmieniło: `RELEASE-NOTES.md` (z tabelą migracji).
 **Nazwy tokenów mogą się jeszcze zmienić przed 1.0.** Źródłem prawdy pozostaje Figma.
@@ -27,7 +27,7 @@ Fonty: Plus Jakarta Sans (400, 500, 600, 700) i JetBrains Mono (400), np. z Goog
 
 ## Zasady użycia
 
-1. **Używaj tylko tokenów publicznych:** Semantic (`--ds-surface-*`, `--ds-text-*`, `--ds-border-*`, role kolorów), Shape (`--ds-spacing-*`, `--ds-borderRadius-*`, `--ds-size-control-*`, `--ds-opacity-*`, `--ds-focusRing-*`), Platform (`--ds-radius-*`, `--ds-borderWidth-card`, `--ds-shadow-card-*`), Table Density (`--ds-table-*`), Nesting (`--ds-radius-surface`), Typography i `--ds-elevation-*`.
+1. **Używaj tylko tokenów publicznych:** Semantic (`--ds-surface-*`, `--ds-text-*`, `--ds-border-*`, `--ds-scrim`, `--ds-shadow-key`, `--ds-shadow-ambient`, role kolorów), Shape (`--ds-spacing-*`, `--ds-borderRadius-*`, `--ds-size-control-*`, `--ds-opacity-*`, `--ds-focusRing-*`), Platform (`--ds-radius-*`, `--ds-borderWidth-card`, `--ds-shadow-card-*`), Table Density (`--ds-table-*`), Nesting (`--ds-radius-surface`), Typography i `--ds-elevation-*`.
 2. **Nie używaj** `--ds-primitive-*`, `--ds-alias-*`, `--ds-scale-*`. To warstwa, z której zbudowane są tokeny publiczne. Zmiana rampy kolorów zmieni je bez ostrzeżenia, a w trybie ciemnym `--ds-alias-*` mają zupełnie inne wartości.
 3. Nazwa w CSS = ścieżka zmiennej w Figmie, `/` → `-`, camelCase bez zmian: `surface/sunken` → `--ds-surface-sunken`. Ta sama nazwa jest wpisana w Figmie w polu Code syntax (Web), więc Dev Mode i Figma MCP pokazują dokładnie to, co jest w CSS.
 4. Gęstość tabel: domyślnie `medium`. Dla widoków analitycznych ustaw `data-ds-table-density="small"` na kontenerze tabeli.
@@ -51,8 +51,9 @@ Dlaczego atrybut na `<html>`, a nie klasa albo `@media (prefers-color-scheme)`:
 
 Podpięcie: React `dsThemeWithDark` + `useColorScheme()` (`adapters/mui/README.md`), Angular `DsColorSchemeService` + skrypt w `index.html` (`adapters/angular/README.md`). **Aplikacja tylko w jasnym motywie nie robi nic:** `dsTheme` i Angular bez usługi zachowują się jak w 0.13.x, niezależnie od ustawień systemu.
 
+**Cienie i scrim (od 0.14.1)** są ciemne w obu motywach: `--ds-scrim` (tło pod oknem) i `--ds-shadow-key` / `--ds-shadow-ambient` (z nich zbudowane są `--ds-elevation-*` i `--ds-shadow-card-*`). Własny cień bierz z `--ds-elevation-*`, własne tło modalne z `--ds-scrim`. Nie buduj ich z `--ds-dark-*`: rola `dark` to kolor treści, więc w Dark jest jasna. Nakładki stanu (`*/opacity/8|12`) właśnie dlatego w Dark rozjaśniają i tak ma być.
+
 Wartości Dark, które w Figmie czekają jeszcze na decyzję DS (kod odtwarza je wiernie, test kontraktu to potwierdza):
-- Cienie (`elevation/*`) i scrim idą przez `dark/opacity/*`, a `dark/main` w Dark jest jasny: zamiast cienia jest jasna poświata, tło pod dialogiem jest rozjaśnione.
 - `surface/inverse` w Dark jest jasne, a `inverse/*` i `state/onColor/*` zostają białe: elementy `inverse` / `tone=onColor` na `surface/inverse` (akcja snackbara, sidebar) mają w Dark za mały kontrast.
 - `charts/*` nie ma w paczce (tokeny wykresów w 0.16.0).
 
@@ -93,7 +94,7 @@ Dzięki temu zakazy z `CLAUDE.md` („nie edytuj paczki”, „nie dodawaj token
 
 ## Znane braki (do zamknięcia przed 1.0)
 
-- Wartości Dark do decyzji w Figmie: cienie i scrim, `inverse/*` na `surface/inverse` (sekcja „Tryb ciemny”).
+- Wartości Dark do decyzji w Figmie: `inverse/*` na `surface/inverse` (sekcja „Tryb ciemny”).
 - Tokeny i zasady wykresów (0.16.0).
 - Flutter bez trybu ciemnego.
 - `sidebar` zwinięty (`collapsed=true`) bez adaptera.

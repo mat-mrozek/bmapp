@@ -45,23 +45,23 @@ def test_prose_carries_both_languages(client: TestClient) -> None:
     """Scenario: Prose carries both languages."""
     declarations = dashboard_of(client)["declarations"]
 
-    strategy = declarations["strategy"]
     texts = [
         declarations["mission"],
         declarations["vision"],
         *(value["name"] for value in declarations["values"]),
-        strategy["horizon"],
-        *strategy["statements"],
-        *(group["horizon"] for group in declarations["goals"]),
-        *(item for group in declarations["goals"] for item in group["items"]),
     ]
-    assert len(texts) == 2 + 4 + 1 + 1 + 1 + 3
-    for text in texts:
+    goals = [item for group in declarations["goals"] for item in group["items"]]
+    assert len(texts) == 2 + 4
+    assert len(goals) == 3
+    for text in [*texts, *goals]:
         assert set(text) == {"en", "pl"}, text
         assert text["en"].strip(), text
         assert text["pl"].strip(), text
-        # A catalogue wired to itself would otherwise pass the checks above.
+    # A catalogue wired to itself would otherwise pass the checks above. The
+    # goals are partly names ("NPS 50+") that read the same in both languages.
+    for text in [*texts, goals[0]]:
         assert text["en"] != text["pl"], text
+    assert all(isinstance(group["year"], int) for group in declarations["goals"])
 
 
 def test_states_are_returned_as_codes(viewer: Any) -> None:
@@ -70,17 +70,10 @@ def test_states_are_returned_as_codes(viewer: Any) -> None:
         ("Platform", "leader"),
         ("Payments", "member"),
     }
-    assert {value["icon"] for value in viewer["declarations"]["values"]} == {
-        "effectiveness",
-        "passion",
-        "innovation",
-        "collaboration",
-    }
-    assert [stage["stage"] for stage in viewer["funnel"]["stages"]] == [
-        "open",
-        "in_progress",
-        "archived",
-    ]
+    assert all(set(value) == {"name"} for value in viewer["declarations"]["values"])
+    for meeting in viewer["meetings"]:
+        for metric in meeting["own_metrics"]:
+            assert metric["value_domain"] in {"number", "rag"}
     assert {(item["kind"], item["stage"]) for item in viewer["assigned_items"]} == {
         ("problem", "plan"),
         ("task", "not_started"),

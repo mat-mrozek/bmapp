@@ -28,13 +28,12 @@ describe('ThemeToggle', () => {
 
     expect(themeOf()).toBe('dark');
     expect(screen.getByRole('button', { name: en.theme.switchToLight })).toBeInTheDocument();
-    expect(screen.getByText(en.theme.light)).toBeInTheDocument();
   });
 
   it('reports the active theme to assistive technology', async () => {
     await renderWithLanguage(<ThemeToggle />, 'en');
 
-    expect(screen.getByText(en.theme.currentDark)).toBeInTheDocument();
+    expect(screen.getByRole('button', { description: en.theme.currentDark })).toBeInTheDocument();
   });
 
   it('switches to the light theme', async () => {
@@ -44,7 +43,7 @@ describe('ThemeToggle', () => {
 
     expect(themeOf()).toBe('light');
     expect(screen.getByRole('button', { name: en.theme.switchToDark })).toBeInTheDocument();
-    expect(screen.getByText(en.theme.currentLight)).toBeInTheDocument();
+    expect(screen.getByRole('button', { description: en.theme.currentLight })).toBeInTheDocument();
   });
 
   it('switches back to the dark theme', async () => {

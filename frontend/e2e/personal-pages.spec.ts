@@ -5,10 +5,11 @@ import { ADMIN_EMAIL, signInAs } from './auth';
 import { addDays, apiAs, uniqueSuffix } from './api';
 
 /*
- * The pages the navigation names after what a person does: their teams, their
- * meetings and their pulse check, and the way into a team's metric settings
- * under Configuration. A member of two teams, one of which they have already
- * answered the pulse check for, reaches each from the header.
+ * The personal pages: a person's teams, meetings and pulse check, and the way
+ * into a team's metric settings. Since redesign-dashboard the header names
+ * only Dashboard and Teams; these pages keep their own addresses. A member of
+ * two teams, one of which they have already answered the pulse check for,
+ * opens each at its address.
  */
 
 test('a member of two teams reaches their teams, meetings and pulse checks', async ({
@@ -31,11 +32,10 @@ test('a member of two teams reaches their teams, meetings and pulse checks', asy
   await asMember.answerPulse(beta.id, betaNext.id, { rating: 4 });
 
   await signInAs(page, member);
-  await page.goto('/');
-  const nav = page.getByRole('navigation', { name: en.nav.label });
+  // The personal pages keep their addresses; the header no longer names them.
+  await page.goto('/my-teams');
 
   // My teams: both, each with the way to its board, meetings, members and metrics.
-  await nav.getByRole('link', { name: en.nav.myTeams }).click();
   await expect(page).toHaveURL(/\/my-teams$/);
   const alphaRow = page.getByRole('listitem').filter({ hasText: `E2E Alpha ${suffix}` });
   await expect(alphaRow.getByRole('link', { name: `Board of E2E Alpha ${suffix}` })).toBeVisible();
@@ -45,7 +45,7 @@ test('a member of two teams reaches their teams, meetings and pulse checks', asy
   await expect(page.getByRole('listitem').filter({ hasText: `E2E Beta ${suffix}` })).toBeVisible();
 
   // My meetings: the coming ones of both teams, soonest first, apart from the past.
-  await nav.getByRole('link', { name: en.nav.myMeetings }).click();
+  await page.goto('/my-meetings');
   const upcoming = page.getByRole('region', { name: en.meetings.upcomingHeading });
   const upcomingLinks = upcoming.getByRole('link');
   await expect(upcomingLinks.filter({ hasText: suffix })).toHaveCount(2);
@@ -60,7 +60,7 @@ test('a member of two teams reaches their teams, meetings and pulse checks', asy
   ).toHaveCount(1);
 
   // My pulse check: Alpha not yet answered, Beta answered and changeable.
-  await nav.getByRole('link', { name: en.nav.myPulse }).click();
+  await page.goto('/my-pulse');
   const alphaPulse = page.getByRole('region', { name: `E2E Alpha ${suffix}` });
   const betaPulse = page.getByRole('region', { name: `E2E Beta ${suffix}` });
   await expect(betaPulse.getByRole('link', { name: /^Change the answer/ })).toBeVisible();
@@ -73,10 +73,8 @@ test('a member of two teams reaches their teams, meetings and pulse checks', asy
     new RegExp(`/teams/${alpha.id}\\?meeting=${alphaNext.id}&view=pulse&mode=answer`),
   );
 
-  // Team metrics, under Configuration: the member's own teams first.
-  await nav.getByRole('button', { name: en.nav.configuration }).click();
-  await nav.getByRole('link', { name: en.nav.teamMetrics }).click();
-  await expect(page).toHaveURL(/\/team-metrics$/);
+  // Team metrics, at its own address: the member's own teams first.
+  await page.goto('/team-metrics');
   await page.getByRole('link', { name: `E2E Alpha ${suffix}` }).click();
   await expect(page).toHaveURL(new RegExp(`/teams/${alpha.id}/metrics$`));
 });

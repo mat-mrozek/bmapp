@@ -1,3 +1,67 @@
+# psei-ds 0.14.1 (22.12.2026): notatki wydania
+
+Poprawka trybu Dark z 0.14.0: okno przyciemnia stronę, a cienie są ciemne w obu motywach. **Jasny motyw bez zmian** (każda dotychczasowa wartość tokenu ta sama), API bez zmian.
+
+**Test kontraktu: 890/890** (676 pomiarów w jasnym, 214 pomiarów koloru w trybie Dark), importy 38/38.
+
+## Co trzeba zrobić w aplikacji
+
+- **Aplikacja tylko w jasnym motywie, AG Grid, Flutter (HSEQ Mobile):** nic. Wygląd bez zmian.
+- **Aplikacja z trybem Dark:** podmiana paczki. Lokalne obejścia scrimu i cieni usuń.
+
+| Projekt | Zmiana | Kod |
+|---|---|---|
+| BMAPP | scrim w Dark przejęty przez DS | podmiana `frontend/vendor/psei-ds/`; usunięcie `--bmapp-scrim` (`frontend/src/ds/tokens.css`) i `MuiBackdrop` (`frontend/src/ds/overrides.ts`); O-09 w `docs/ds-odstepstwa.md` → „zamknięte (psei-ds 0.14.1)” |
+
+## Zmiany
+
+| Data | Komponent / token / reguła | Co się zmieniło | Adaptery |
+|---|---|---|---|
+| 22.12 | `scrim`, `shadow/key`, `shadow/ambient` (Semantic, wartości Light / Dark w Alias) | nowe tokeny niezależne od roli `dark`; podpięte w `scrim`, `elevation/level1–4` i `shadow/card/*` (Mobile) | MUI `MuiBackdrop`, Angular `.cdk-overlay-dark-backdrop`, Flutter `modalBarrierColor` (ta sama wartość) |
+
+| Token | Light (jak dotąd) | Dark (0.14.0) | Dark (0.14.1) |
+|---|---|---|---|
+| `scrim` | `dark/400` × 36 % | `midBlue/200` × 36 % (rozjaśniał) | `navy/900` × 56 % |
+| `shadow/key` | `dark/400` × 8 % | `midBlue/200` × 8 % (poświata) | `navy/900` × 36 % |
+| `shadow/ambient` | `dark/400` × 12 % | `midBlue/200` × 12 % (poświata) | `navy/900` × 52 % |
+
+**Dlaczego nowe tokeny, a nie inne wartości `dark/opacity/*`:** rola `dark` to kolor treści i w Dark musi być jasna, bo te same tokeny są nakładką stanu (hover karty, checkboxa, chipa) i tłem soft. Scrim i cień to inna rola: mają być ciemne zawsze. Jeden token nie obsłuży obu.
+
+**Dlaczego `navy/900`, a nie czerń** (propozycja z notatek 0.14.0): powierzchnie Dark są granatowe, a czysta czerń dawałaby na nich szarą, brudną krawędź. Krycie cienia dobrane na planszy porównawczej w Figmie: 16 / 36 % ginęło na level1, 52 / 72 % dawało czarną obwódkę.
+
+**Zostaje na `dark/opacity/*`:** `stateLayer` w button, checkbox, radio, chip i card, tło soft i licznik w chip, tor i suwak `scrollbar`.
+
+## Test kontraktu
+
+- 20 nowych pomiarów: 10 w jasnym i te same 10 w Dark, po 5 na framework: tło pod oknem, cień okna (level4), menu (level3), `card` i `paper` (level0). Sprawdzają dokładny kolor i krycie obu warstw, nie tylko rozmiar rozmycia.
+- Cień karty jest mierzony z bundlem Mobile (nowy dopisek `@mobile` przy stronie), bo na Desktop jest z założenia przezroczysty.
+- **Kontrola negatywna:** paczka 0.14.0 mierzona wartościami 0.14.1 daje 879/890. Spada wszystkie 10 nowych pomiarów Dark i jeden starszy (cień menu w MUI, który dotąd sprawdzał samo rozmycie). Jasny motyw przechodzi w całości.
+- **Flutter:** `flutter test` nie był uruchomiony (brak Fluttera w środowisku wydania). Zmiana to nazwa stałej (`darkOpacity36` → `scrim`) o tej samej wartości.
+
+## Narzędzia (`psei-ds-tools` 0.14.1)
+
+- `tests/contract.py`: `COLOR_IS`, `SHADOW_IS`, strona z dopiskiem `@mobile`, zmienna `DS_EXPECT_PKG` (oczekiwane wartości z innej paczki niż mierzona, do kontroli negatywnej).
+- Generatory bez zmian: nowe tokeny przeszły istniejącą ścieżką Alias → Semantic.
+
+## Poza wydaniem (otwarte)
+
+- Dark: `inverse/*` i `state/onColor/*` na jasnym `surface/inverse` (akcja snackbara, zaznaczenie w sidebarze, białe przyciski i chipy `inverse` na mobile). Osobna decyzja.
+- Opis `shadow/card/*` i Specs mówią „Mobile = level1”, a styl `elevation/level0` ma rozmycie 4 / 2 px (level1: 6 / 4). Kod idzie za stylem, więc bez wpływu na paczkę; do wyrównania opis albo styl.
+- Pozostałe punkty jak w 0.14.0 niżej.
+
+## Diff tokenów
+
+Desktop: tylko 3 nowe tokeny publiczne (i ich warstwa Alias). Mobile, poza nowymi:
+
+| Platforma | Tryb | Token | Było | Jest | Rodzaj |
+|---|---|---|---|---|---|
+| mobile | dark | `--ds-shadow-card-ambient` | #a2bfdf1f | #000a1485 | zmiana |
+| mobile | dark | `--ds-shadow-card-key` | #a2bfdf14 | #000a145c | zmiana |
+
+Aliasy: `elevation/level1–4` i `shadow/card/*` (Mobile) wskazują `shadow/key` i `shadow/ambient` zamiast `dark/opacity/8` i `dark/opacity/12`. Usunięte tokeny: 0.
+
+---
+
 # psei-ds 0.14.0 (21.12.2026): notatki wydania
 
 Pierwsze wydanie pod aplikację, która wdraża DS w kodzie od zera (BMAPP, React 19 + MUI, motyw jasny i ciemny). Zawiera wszystko, co weszło do Figmy DS po 0.13.1: nową skalę typografii, tryb Dark i zmiany w sześciu komponentach. Do tego dwie poprawki adapterów z listy otwartych (MUI `DsNavGroup` w `Drawer`, chevron `navGroup` w Angularze) i jedną znalezioną przy pomiarach (wyśrodkowanie twoLine w Angularze).

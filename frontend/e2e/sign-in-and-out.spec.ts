@@ -36,7 +36,7 @@ function account(page: Page, name: string) {
 /** Sign out through the account menu. */
 async function signOut(page: Page, name: string) {
   await account(page, name).click();
-  await header(page).getByRole('button', { name: en.auth.signOut }).click();
+  await page.getByRole('menuitem', { name: en.auth.signOut }).click();
 }
 
 /** The administrator is not an employee: the name comes from the email. */
@@ -50,11 +50,11 @@ test('the signed-in person is named in the header, with a way out', async ({ pag
   const trigger = account(page, ADMIN_NAME);
   await expect(trigger).toBeVisible();
   await expect(trigger).toContainText(ADMIN_NAME);
-  await expect(header(page).getByText(ADMIN_EMAIL, { exact: true })).toBeHidden();
+  await expect(page.getByRole('menu').getByText(ADMIN_EMAIL, { exact: true })).toBeHidden();
 
   await trigger.click();
-  await expect(header(page).getByText(ADMIN_EMAIL, { exact: true })).toBeVisible();
-  await expect(header(page).getByRole('button', { name: en.auth.signOut })).toBeVisible();
+  await expect(page.getByRole('menu').getByText(ADMIN_EMAIL, { exact: true })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: en.auth.signOut })).toBeVisible();
 });
 
 test('the dashboard loads its summary for the signed-in person', async ({ page }) => {
@@ -64,7 +64,7 @@ test('the dashboard loads its summary for the signed-in person', async ({ page }
 
   // The summary arrived, which means the request carried a token the API
   // accepted: without one it would have been refused with 401.
-  await expect(page.getByRole('heading', { name: en.dashboard.heroTitle })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^Hello, / })).toBeVisible();
   await expect(account(page, ADMIN_NAME)).toBeVisible();
 });
 
@@ -129,7 +129,7 @@ test('signing in through the window shows the person in the header', async ({ pa
 
   await expect(loginWindow(page)).toBeHidden();
   await expect(account(page, ADMIN_NAME)).toBeVisible();
-  await expect(page.getByRole('heading', { name: en.dashboard.heroTitle })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^Hello, / })).toBeVisible();
 });
 
 test('a refusal is shown in the window', async ({ page }) => {
@@ -292,20 +292,22 @@ test('a short new password is refused in the window', async ({ page, request }) 
 });
 
 /*
- * Requirement: the header's menus close the way people expect. The account
- * menu is a native popover: the browser closes it and draws it in the top
- * layer, which only a browser proves.
+ * Requirement: the Teams and account menus close the way people expect. The
+ * account menu is MUI's: it closes on an outside click and on Escape and is
+ * drawn above the page, which only a browser proves.
  */
 
 test('A click outside closes the account menu', async ({ page }) => {
   await signInAs(page, ADMIN_EMAIL);
   await page.goto('/');
   const trigger = account(page, ADMIN_NAME);
-  const signOutButton = header(page).getByRole('button', { name: en.auth.signOut });
+  const signOutButton = page.getByRole('menuitem', { name: en.auth.signOut });
   await trigger.click();
   await expect(signOutButton).toBeVisible();
 
-  await page.getByRole('heading', { name: en.dashboard.heroTitle }).click();
+  // The menu hides the page from assistive technology, so the click goes to a
+  // point on it, as a person's would.
+  await page.mouse.click(700, 600);
 
   await expect(signOutButton).toBeHidden();
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
@@ -315,14 +317,10 @@ test('Escape closes the account menu', async ({ page }) => {
   await signInAs(page, ADMIN_EMAIL);
   await page.goto('/');
   const trigger = account(page, ADMIN_NAME);
-  const signOutButton = header(page).getByRole('button', { name: en.auth.signOut });
+  const signOutButton = page.getByRole('menuitem', { name: en.auth.signOut });
   await trigger.click();
   // The content arrives with the toggle event, a moment after the click.
   await expect(signOutButton).toBeVisible();
-  // Focus inside the menu, so its return to the trigger is the browser's doing.
-  // The first control in it is the choice to follow the system's theme.
-  await page.keyboard.press('Tab');
-  await expect(header(page).getByRole('checkbox', { name: en.theme.followSystem })).toBeFocused();
 
   await page.keyboard.press('Escape');
 
@@ -345,8 +343,8 @@ test('An open menu is not covered', async ({ page, request }) => {
 
   await account(page, ADMIN_NAME).click();
 
-  const email = header(page).getByText(ADMIN_EMAIL, { exact: true });
-  const signOutButton = header(page).getByRole('button', { name: en.auth.signOut });
+  const email = page.getByRole('menu').getByText(ADMIN_EMAIL, { exact: true });
+  const signOutButton = page.getByRole('menuitem', { name: en.auth.signOut });
   await expect(email).toBeVisible();
   await expect(signOutButton).toBeVisible();
   // Whatever is drawn at the middle of each is the element itself, nothing

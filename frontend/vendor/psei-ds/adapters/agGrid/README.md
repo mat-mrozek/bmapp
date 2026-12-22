@@ -1,4 +1,4 @@
-# Adapter AG Grid 0.14.0
+# Adapter AG Grid 0.14.1
 
 Jedna konfiguracja Theming API dla obu zespołów. `dsGridTheme.ts` importuje wyłącznie z `ag-grid-community`, więc ten sam plik działa w React i w Angularze. Przetestowane na AG Grid 36.2.0 (Community + Enterprise) w Chromium. Podgląd: `preview.png`.
 

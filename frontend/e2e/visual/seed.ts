@@ -4,7 +4,10 @@
  *
  * Dates are relative to the day of the run: the next meeting is five days
  * ahead, as on the Figma dashboard ("in 5 days"), with six weekly meetings
- * behind it. Seeding is skipped when the team already exists, so the script
+ * behind it. Seven metrics, as on the Figma board: five of the team's own,
+ * the RAG status of project PC-2026-07, which the leader owns and has not
+ * recorded yet, and one of the product Portal klienta; two have a value at
+ * the next meeting. Seeding is skipped when the team already exists, so the script
  * can be run again against the same database.
  */
 import { expect, type APIRequestContext } from '@playwright/test';
@@ -96,7 +99,11 @@ function today(): string {
 export async function seedSampleTeam(request: APIRequestContext): Promise<string> {
   const token = await devSignIn(request, ADMIN_EMAIL);
   const headers = { Authorization: `Bearer ${token}` };
-  async function call<T>(method: 'get' | 'post' | 'put', path: string, data?: unknown): Promise<T> {
+  async function call<T>(
+    method: 'get' | 'post' | 'put' | 'patch',
+    path: string,
+    data?: unknown,
+  ): Promise<T> {
     const response = await request[method](`/api${path}`, { headers, data });
     expect(response.ok(), `${method.toUpperCase()} ${path}: ${await response.text()}`).toBe(true);
     const text = await response.text();
@@ -157,6 +164,38 @@ export async function seedSampleTeam(request: APIRequestContext): Promise<string
     });
   }
 
+  const project = await call<{ id: string }>('post', `/teams/${teamId}/projects`, {
+    code: 'PC-2026-07',
+    name: 'Portal klienta – wdrożenie',
+    manager_email: LEADER,
+    start_date: addDays(today(), -60),
+    end_date: addDays(today(), 120),
+  });
+  const ragType = (await call<{ id: string; name: string }[]>('get', '/metric-types')).find(
+    (type) => type.name === 'RAG Status',
+  );
+  expect(ragType, 'the standard RAG Status type').toBeTruthy();
+  await call('post', `/teams/${teamId}/metrics`, {
+    metric_type_id: ragType?.id,
+    name: 'Status projektu',
+    project_id: project.id,
+    owner_employee_id: employee(LEADER),
+    hidden: false,
+  });
+  const product = await call<{ id: string }>('post', `/teams/${teamId}/products`, {
+    name: 'Portal klienta',
+    owner_email: 'ola.zielinska@example.com',
+  });
+  await call('post', `/teams/${teamId}/metrics`, {
+    name: 'NPS portalu',
+    unit: 'pkt',
+    decimals: 0,
+    direction: 'higher_is_better',
+    product_id: product.id,
+    owner_employee_id: employee('ola.zielinska@example.com'),
+    hidden: false,
+  });
+
   // Six weekly meetings behind the next one; their values are corrections
   // by the administrator, since a past meeting can no longer be edited.
   for (let week = 6; week >= 1; week--) {
@@ -177,6 +216,10 @@ export async function seedSampleTeam(request: APIRequestContext): Promise<string
   const { id: next } = await call<{ id: string }>('post', `/teams/${teamId}/meetings`, {
     date: nextMeeting,
     time: '09:30',
+  });
+  // The leader hosts it, as drawn ("Prowadzisz").
+  await call('patch', `/teams/${teamId}/meetings/${next}`, {
+    host_employee_id: employee(LEADER),
   });
   for (const [index, metric] of METRICS.entries()) {
     if (metric.next === undefined) continue;

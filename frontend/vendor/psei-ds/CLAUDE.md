@@ -2,13 +2,13 @@
 
 Ten plik opisuje, jak budować UI na Design Systemie PSEI w aplikacjach React (MUI) i Angular (Angular Material). Czytaj go przed każdą zmianą w interfejsie. Aplikacje Flutter: zasady z sekcji 1 i 4 obowiązują tak samo, podpięcie i mapowanie w `adapters/flutter/README.md`.
 
-**Status:** paczka `psei-ds` 0.14.0 (21.12.2026), etap przed 1.0. Nazwy tokenów i adaptery mogą się jeszcze zmienić.
+**Status:** paczka `psei-ds` 0.14.1 (22.12.2026), etap przed 1.0. Nazwy tokenów i adaptery mogą się jeszcze zmienić.
 **Źródło prawdy:** Figma, plik `9QacDwhimRKFB3KenbBS3G`. Przy rozbieżności między kodem a komponentem w Figmie rację ma Figma.
 
 ## 1. Zasady, których nie łamiesz
 
 1. **Tylko tokeny publiczne.** Kolory, odstępy, promienie, obrysy, cienie i typografia wyłącznie przez `var(--ds-*)` albo przez motyw z adaptera. Żadnych hexów, `rgb()`, liczb w px ani wartości z palet MUI / Angular Material wpisanych ręcznie.
-2. **Nigdy `--ds-primitive-*`, `--ds-alias-*`, `--ds-scale-*`.** To warstwa wewnętrzna. Komponenty używają tylko tokenów Semantic, Shape, Platform, Table Density, Nesting (`--ds-radius-surface`), Typography i `--ds-elevation-*`.
+2. **Nigdy `--ds-primitive-*`, `--ds-alias-*`, `--ds-scale-*`.** To warstwa wewnętrzna. Komponenty używają tylko tokenów Semantic, Shape, Platform, Table Density, Nesting (`--ds-radius-surface`), Typography i `--ds-elevation-*`. Cień to `--ds-elevation-*`, tło pod oknem `--ds-scrim`; nigdy z `--ds-dark-*` (w trybie ciemnym jasne).
 3. **Nie edytuj plików z paczki** (`css/`, `dtcg/`, `resolved/`, `adapters/`). Są generowane z Figmy i zostaną nadpisane. Potrzebujesz czegoś, czego DS nie ma albo co w DS jest błędne: legalna droga wyjścia z sekcji 6a (jedno miejsce w kodzie + wpis w rejestrze odstępstw). Nie zatrzymuj pracy i nie łataj po cichu.
 4. **Nie dodawaj nowych tokenów w kodzie.** Brakujący token to pytanie do DS, nie zmienna w aplikacji. Wymiar spoza skali (np. szerokość sidebara 256) to stała komponentu, nie token.
 5. **Komponenty spoza listy „zweryfikowane” (sekcja 5) nie są gotowe.** Domyślny wygląd MUI / Angular Material w kolorach DS to nie jest DS. Postępuj według sekcji 6, nie zgaduj.
@@ -129,7 +129,7 @@ Kolumna „Figma” to identyfikator węzła zestawu komponentu, „Spec” to i
 | `alert` | 1625:294 | 2387:2062 | `Alert` (`standard` = soft, `filled`, `outlined`) + `AlertTitle`; rząd przycisków: `DsAlertActions` | `ds-alert` (komponent własny) + `[dsAlertActions]` |
 | `snackbar` | 1625:295 | 2387:2090 | `Snackbar` (akcja: `Button color="inverse" variant="text" size="small"`) | `MatSnackBar` |
 | `dialog` | 1628:153 | 2387:2107 | `Dialog` + `DialogTitle`, `DialogContent(Text)`, `DialogActions` | `MatDialog` + `mat-dialog-title`, `mat-dialog-content`, `mat-dialog-actions` |
-| `scrim` | 1628:154 | brak | `Backdrop` (`dark/opacity/36`, automatycznie pod dialogiem) | `.cdk-overlay-dark-backdrop` (automatycznie) |
+| `scrim` | 1628:154 | brak | `Backdrop` (`--ds-scrim`, automatycznie pod dialogiem) | `.cdk-overlay-dark-backdrop` (`--ds-scrim`, automatycznie) |
 | `navSubheader` | 2198:691 | 2387:280 | `ListSubheader` w `List` (bez sticky; w `Drawer` kolor `text/inverseSecondary`) | `div matSubheader` w `mat-nav-list` |
 | `navGroup` | 2198:814 | 2387:309 | `DsNavGroup` (`ListItemButton` + `Collapse`, `aria-expanded`); dzieci `ListItemButton` bez ikony | `ds-nav-group` (`cdk-accordion`); dzieci `a mat-list-item` bez ikony |
 | `breadcrumbCollapsed` | 1222:39 | 2387:124 | automatycznie w `Breadcrumbs` (`maxItems={5}`) | automatycznie w `ds-breadcrumbs` |
@@ -194,7 +194,7 @@ Odstępstwo bez wpisu w rejestrze to błąd, nie skrót. Brak dostępu do Figmy 
 - Logo `pse_logo` (znak podstawowy) jest w `assets/`: `pseLogo.white.svg` na ciemnym tle (sidebar w jasnym motywie), `pseLogo.default.svg` na jasnym (także sidebar w trybie Dark, bo `surface/inverse` jest wtedy jasne; przykład w `shell`). Wysokość w sidebarze 48 px, szerokość automatyczna; nie zmieniaj kolorów ani proporcji, to znak z Systemu Identyfikacji Wizualnej. Inne warianty (godło, spółki zależne) są w bibliotece PSE w Figmie.
 - Sidebar ma wysokość okna (`Drawer permanent` / `mat-sidenav`), a nie wysokość całej strony.
 - AG Grid 36 renderuje numer strony w paginacji jako pole do wpisania; `dsGrid.css` nadaje mu wygląd tekstu.
-- **Tryb Dark, wartości do decyzji w Figmie** (kod jest z nimi zgodny, nie poprawiaj lokalnie bez wpisu w rejestrze): cienie i scrim jako jasna poświata (`dark/opacity/*`), elementy `inverse` / `tone=onColor` na jasnym w Dark `surface/inverse` (np. akcja snackbara) z za małym kontrastem.
+- **Tryb Dark, wartości do decyzji w Figmie** (kod jest z nimi zgodny, nie poprawiaj lokalnie bez wpisu w rejestrze): elementy `inverse` / `tone=onColor` na jasnym w Dark `surface/inverse` (np. akcja snackbara) z za małym kontrastem.
 - `sidebar` zwinięty (`collapsed=true`, `showToggle`) jest w Figmie, w adapterach jeszcze nie.
 - Ikony menu kolumny (⋮) w nagłówkach tabel: `tableSpec` mówi, że przy floating filters są włączone, ekran `flights (DS)` ich nie ma. Do rozstrzygnięcia przed 1.0; na razie zostaw domyślnie.
 

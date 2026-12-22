@@ -1357,6 +1357,23 @@
         }
       }
     },
+    "scrim": {
+      "$type": "color",
+      "$value": "#4656675c",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Alias",
+          "variable": "scrim",
+          "codeSyntax": {
+            "WEB": "var(--ds-alias-scrim)"
+          },
+          "composite": {
+            "color": "{alias.dark.400}",
+            "opacity": "{opacity.36}"
+          }
+        }
+      }
+    },
     "secondary": {
       "100": {
         "$type": "color",
@@ -1393,6 +1410,42 @@
             "variable": "secondary/700",
             "codeSyntax": {
               "WEB": "var(--ds-alias-secondary-700)"
+            }
+          }
+        }
+      }
+    },
+    "shadow": {
+      "ambient": {
+        "$type": "color",
+        "$value": "#4656671f",
+        "$extensions": {
+          "com.figma": {
+            "collection": "Alias",
+            "variable": "shadow/ambient",
+            "codeSyntax": {
+              "WEB": "var(--ds-alias-shadow-ambient)"
+            },
+            "composite": {
+              "color": "{alias.dark.400}",
+              "opacity": "{opacity.12}"
+            }
+          }
+        }
+      },
+      "key": {
+        "$type": "color",
+        "$value": "#46566714",
+        "$extensions": {
+          "com.figma": {
+            "collection": "Alias",
+            "variable": "shadow/key",
+            "codeSyntax": {
+              "WEB": "var(--ds-alias-shadow-key)"
+            },
+            "composite": {
+              "color": "{alias.dark.400}",
+              "opacity": "{opacity.8}"
             }
           }
         }

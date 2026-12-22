@@ -1,5 +1,5 @@
 /**
- * PSEI Design System – ikony własne (spoza Material Icons) 0.14.0. Wygenerowane z Figmy (icons/custom), nie edytuj ręcznie.
+ * PSEI Design System – ikony własne (spoza Material Icons) 0.14.1. Wygenerowane z Figmy (icons/custom), nie edytuj ręcznie.
  * Użycie jak ikon z @mui/icons-material: <PseiRoundHelicopterIcon fontSize="small" />. Kolor = currentColor.
  */
 import { createSvgIcon } from '@mui/material/utils';

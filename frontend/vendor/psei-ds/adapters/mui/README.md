@@ -1,4 +1,4 @@
-# Adapter MUI 0.14.0
+# Adapter MUI 0.14.1
 
 Motyw `dsTheme` i komponent `DsIconButton` dla zespołu React. Zbudowane z komponentów w Figmie (Specs i odczyt wymiarów, paddingów, odstępów, stylów tekstu i tokenów), nie tylko z tokenów. Przetestowane na `@mui/material` 9.5.0 i React 19.3: kompilacja na oficjalnych typach, odtworzenie ekranów z Playground (`flights (DS)`, `logBook (DS)`, komunikaty, pola wyboru) i test kontraktu (pomiary wymiarów i kolorów komponentów względem Figmy, także w stanie hover). Od 0.14.0 każdy pomiar koloru także w trybie Dark. Podglądy: `preview.flights.png`, `preview.logbook.png` i `preview.*.dark.png`; kod w `examples/react/` (wspólna rama aplikacji w `examples/react/shell.tsx`).
 
@@ -98,7 +98,7 @@ const { mode, setMode } = useColorScheme();   // mode: 'system' | 'light' | 'dar
 | `snackbar` | `Snackbar` (domyślnie dół, środek, 5 s; promień `radius/inset`); akcja `Button color="inverse" variant="text" size="small"` |
 | ikony własne (`psei:*`, np. `psei:round-helicopter`) | `adapters/mui/dsIcons.tsx`: `<PseiRoundHelicopterIcon />` (jak `@mui/icons-material`, kolor `currentColor`); SVG w `assets/icons/psei/` |
 | `dialog` actions=horizontal / vertical | `Dialog` + `DialogTitle` (styl `headings/h2`) / `DialogContent` / `DialogActions`; vertical: `sx={{ flexDirection: 'column-reverse', alignItems: 'stretch' }}` |
-| `scrim` | `Backdrop` (`dark/opacity/36`) |
+| `scrim` | `Backdrop` (`--ds-scrim`; od 0.14.1 ciemny w obu motywach) |
 | `breadcrumbs` / `breadcrumbItem` link, current | `Breadcrumbs` + `Link` / ostatni element jako tekst z `aria-current="page"` |
 | style tekstu `headings/display`, `headings/h1`–`h6` (od 0.14.0: 32, 24 / 20 / 18 / 16 / 14 / 12, SemiBold, 140 %) | `display` (rozszerzenie), `h1`–`h6`. Wybieraj według roli: tytuł ekranu `h1`, tytuł okna `h2`, tytuł sekcji w karcie `h3`, duża liczba `display`. Element HTML przez `component` (np. `<Typography variant="h3" component="h2">`) |
 | `body/compact`, `body/compactStrong` (14, od 0.14.0) | `bodyCompact`, `bodyCompactStrong` (rozszerzenia) |
@@ -144,6 +144,5 @@ Przetestowane na `@mui/x-date-pickers` 9.15.0 i dayjs 1.11.23. Plik jest osobny,
 
 Adapter odtwarza tokeny z Figmy 1:1 (test kontraktu w obu motywach). Kilka wartości Dark w Figmie wymaga jeszcze decyzji DS; do tego czasu kod wygląda tak jak Figma:
 
-- **Cienie (`elevation/*`) i scrim** idą przez `dark/opacity/*`, a `dark/main` w Dark jest jasny (`midBlue/200`): zamiast cienia jest jasna poświata, a tło pod dialogiem jest rozjaśnione zamiast przyciemnione.
 - **`inverse/*` i `state/onColor/*` nie odwracają się, a `surface/inverse` tak** (w Dark jest jasne). Przyciski `color="inverse"` i kontrolki `tone=onColor` na `surface/inverse` są w Dark białe na jasnym tle (np. akcja snackbara), a sidebar jest jasny (logo: wariant `default`, przykład w `examples/react/shell.tsx`).
 - `charts/*`: bez tokenów w paczce (w 0.16.0).

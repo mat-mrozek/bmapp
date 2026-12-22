@@ -1,4 +1,4 @@
-/* PSEI Design System – tokens 0.14.0 (2026-12-21) – platform: Mobile
+/* PSEI Design System – tokens 0.14.1 (2026-12-22) – platform: Mobile
    Wygenerowane z Figmy (9QacDwhimRKFB3KenbBS3G). Nie edytuj ręcznie.
    Publiczne API: tokeny bez prefiksu primitive/alias/scale. Warstwa wewnętrzna jest tylko do budowy publicznej. */
 
@@ -251,9 +251,12 @@
   --ds-alias-primary-A200: var(--ds-primitive-midBlue-A200);
   --ds-alias-primary-A400: var(--ds-primitive-midBlue-A400);
   --ds-alias-primary-A700: var(--ds-primitive-midBlue-A700);
+  --ds-alias-scrim: color-mix(in srgb, var(--ds-alias-dark-400) calc(var(--ds-opacity-36) * 100%), transparent);
   --ds-alias-secondary-100: var(--ds-primitive-navy-100);
   --ds-alias-secondary-500: var(--ds-primitive-navy-500);
   --ds-alias-secondary-700: var(--ds-primitive-navy-700);
+  --ds-alias-shadow-ambient: color-mix(in srgb, var(--ds-alias-dark-400) calc(var(--ds-opacity-12) * 100%), transparent);
+  --ds-alias-shadow-key: color-mix(in srgb, var(--ds-alias-dark-400) calc(var(--ds-opacity-8) * 100%), transparent);
   --ds-alias-state-focused: color-mix(in srgb, var(--ds-alias-primary-700) calc(var(--ds-opacity-12) * 100%), transparent);
   --ds-alias-state-hover: color-mix(in srgb, var(--ds-alias-primary-700) calc(var(--ds-opacity-8) * 100%), transparent);
   --ds-alias-state-pressed: color-mix(in srgb, var(--ds-alias-primary-700) calc(var(--ds-opacity-12) * 100%), transparent);
@@ -425,10 +428,13 @@
   --ds-primary-solid-pressed: var(--ds-alias-primary-800);
   --ds-primary-states-onMain-hover: color-mix(in srgb, var(--ds-primary-contrastText) calc(var(--ds-opacity-8) * 100%), transparent);
   --ds-primary-states-onMain-pressed: color-mix(in srgb, var(--ds-primary-contrastText) calc(var(--ds-opacity-12) * 100%), transparent);
+  --ds-scrim: var(--ds-alias-scrim);
   --ds-secondary-contrastText: var(--ds-alias-onColor-secondary);
   --ds-secondary-dark: var(--ds-alias-secondary-700);
   --ds-secondary-light: var(--ds-alias-secondary-100);
   --ds-secondary-main: var(--ds-alias-secondary-500);
+  --ds-shadow-ambient: var(--ds-alias-shadow-ambient);
+  --ds-shadow-key: var(--ds-alias-shadow-key);
   --ds-success-border: var(--ds-alias-success-400);
   --ds-success-contrastText: var(--ds-alias-onColor-success);
   --ds-success-dark: var(--ds-alias-success-700);
@@ -615,8 +621,8 @@
   --ds-radius-control: var(--ds-borderRadius-full);
   --ds-radius-controlInner: var(--ds-borderRadius-full);
   --ds-radius-inset: var(--ds-borderRadius-lg);
-  --ds-shadow-card-ambient: var(--ds-dark-opacity-12);
-  --ds-shadow-card-key: var(--ds-dark-opacity-8);
+  --ds-shadow-card-ambient: var(--ds-shadow-ambient);
+  --ds-shadow-card-key: var(--ds-shadow-key);
   /* Table Density – medium (domyślny; inne tryby przez data-ds-table-density na kontenerze) */
   --ds-table-cellPaddingX: var(--ds-spacing-4);
   --ds-table-cellPaddingY: var(--ds-spacing-3);
@@ -630,10 +636,10 @@
   --ds-radius-surface: var(--ds-radius-card);
   /* Elevation */
   --ds-elevation-level0: 0px 0px 4px 0px var(--ds-shadow-card-key), 0px 0px 2px 0px var(--ds-shadow-card-ambient);
-  --ds-elevation-level1: 0px 0px 6px 0px var(--ds-dark-opacity-8), 0px 0px 4px 0px var(--ds-dark-opacity-12);
-  --ds-elevation-level2: 0px 0px 9px 0px var(--ds-dark-opacity-8), 0px 0px 6px 0px var(--ds-dark-opacity-12);
-  --ds-elevation-level3: 0px 0px 12px 0px var(--ds-dark-opacity-8), 0px 0px 8px 0px var(--ds-dark-opacity-12);
-  --ds-elevation-level4: 0px 0px 24px 0px var(--ds-dark-opacity-8), 0px 0px 16px 0px var(--ds-dark-opacity-12);
+  --ds-elevation-level1: 0px 0px 6px 0px var(--ds-shadow-key), 0px 0px 4px 0px var(--ds-shadow-ambient);
+  --ds-elevation-level2: 0px 0px 9px 0px var(--ds-shadow-key), 0px 0px 6px 0px var(--ds-shadow-ambient);
+  --ds-elevation-level3: 0px 0px 12px 0px var(--ds-shadow-key), 0px 0px 8px 0px var(--ds-shadow-ambient);
+  --ds-elevation-level4: 0px 0px 24px 0px var(--ds-shadow-key), 0px 0px 16px 0px var(--ds-shadow-ambient);
 }
 
 /* Gęstość tabeli: ustaw na kontenerze tabeli (np. wrapper AG Grid). */
@@ -762,9 +768,12 @@
   --ds-alias-primary-A200: var(--ds-primitive-midBlue-A100);
   --ds-alias-primary-A400: var(--ds-primitive-midBlue-A200);
   --ds-alias-primary-A700: var(--ds-primitive-midBlue-A200);
+  --ds-alias-scrim: color-mix(in srgb, var(--ds-primitive-navy-900) calc(var(--ds-opacity-56) * 100%), transparent);
   --ds-alias-secondary-100: var(--ds-primitive-navy-700);
   --ds-alias-secondary-500: var(--ds-primitive-navy-200);
   --ds-alias-secondary-700: var(--ds-primitive-navy-100);
+  --ds-alias-shadow-ambient: color-mix(in srgb, var(--ds-primitive-navy-900) calc(var(--ds-opacity-52) * 100%), transparent);
+  --ds-alias-shadow-key: color-mix(in srgb, var(--ds-primitive-navy-900) calc(var(--ds-opacity-36) * 100%), transparent);
   --ds-alias-state-focused: color-mix(in srgb, var(--ds-primitive-mono-white) calc(var(--ds-opacity-12) * 100%), transparent);
   --ds-alias-state-hover: color-mix(in srgb, var(--ds-primitive-mono-white) calc(var(--ds-opacity-8) * 100%), transparent);
   --ds-alias-state-pressed: color-mix(in srgb, var(--ds-primitive-mono-white) calc(var(--ds-opacity-12) * 100%), transparent);
@@ -907,10 +916,13 @@
   --ds-primary-solid-pressed: var(--ds-alias-primary-800);
   --ds-primary-states-onMain-hover: color-mix(in srgb, var(--ds-primary-contrastText) calc(var(--ds-opacity-8) * 100%), transparent);
   --ds-primary-states-onMain-pressed: color-mix(in srgb, var(--ds-primary-contrastText) calc(var(--ds-opacity-12) * 100%), transparent);
+  --ds-scrim: var(--ds-alias-scrim);
   --ds-secondary-contrastText: var(--ds-alias-onColor-secondary);
   --ds-secondary-dark: var(--ds-alias-secondary-700);
   --ds-secondary-light: var(--ds-alias-secondary-100);
   --ds-secondary-main: var(--ds-alias-secondary-500);
+  --ds-shadow-ambient: var(--ds-alias-shadow-ambient);
+  --ds-shadow-key: var(--ds-alias-shadow-key);
   --ds-success-border: var(--ds-alias-success-400);
   --ds-success-contrastText: var(--ds-alias-onColor-success);
   --ds-success-dark: var(--ds-alias-success-700);
@@ -983,11 +995,11 @@
   --ds-warning-solid-pressed: var(--ds-alias-warning-700);
   --ds-warning-states-onMain-hover: color-mix(in srgb, var(--ds-warning-contrastText) calc(var(--ds-opacity-8) * 100%), transparent);
   --ds-warning-states-onMain-pressed: color-mix(in srgb, var(--ds-warning-contrastText) calc(var(--ds-opacity-12) * 100%), transparent);
-  --ds-shadow-card-ambient: var(--ds-dark-opacity-12);
-  --ds-shadow-card-key: var(--ds-dark-opacity-8);
+  --ds-shadow-card-ambient: var(--ds-shadow-ambient);
+  --ds-shadow-card-key: var(--ds-shadow-key);
   --ds-elevation-level0: 0px 0px 4px 0px var(--ds-shadow-card-key), 0px 0px 2px 0px var(--ds-shadow-card-ambient);
-  --ds-elevation-level1: 0px 0px 6px 0px var(--ds-dark-opacity-8), 0px 0px 4px 0px var(--ds-dark-opacity-12);
-  --ds-elevation-level2: 0px 0px 9px 0px var(--ds-dark-opacity-8), 0px 0px 6px 0px var(--ds-dark-opacity-12);
-  --ds-elevation-level3: 0px 0px 12px 0px var(--ds-dark-opacity-8), 0px 0px 8px 0px var(--ds-dark-opacity-12);
-  --ds-elevation-level4: 0px 0px 24px 0px var(--ds-dark-opacity-8), 0px 0px 16px 0px var(--ds-dark-opacity-12);
+  --ds-elevation-level1: 0px 0px 6px 0px var(--ds-shadow-key), 0px 0px 4px 0px var(--ds-shadow-ambient);
+  --ds-elevation-level2: 0px 0px 9px 0px var(--ds-shadow-key), 0px 0px 6px 0px var(--ds-shadow-ambient);
+  --ds-elevation-level3: 0px 0px 12px 0px var(--ds-shadow-key), 0px 0px 8px 0px var(--ds-shadow-ambient);
+  --ds-elevation-level4: 0px 0px 24px 0px var(--ds-shadow-key), 0px 0px 16px 0px var(--ds-shadow-ambient);
 }

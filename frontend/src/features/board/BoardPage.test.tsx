@@ -5,7 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Link, Route, Routes, useLocation } from 'react-router';
+import { type InitialEntry, Link, Route, Routes, useLocation } from 'react-router';
 import { BoardPage, defaultMeeting } from './BoardPage';
 import { renderWithLanguage } from '../../test/render';
 import { isPopoverOpen } from '../../test/popoverStub';
@@ -65,7 +65,7 @@ afterEach(() => {
 async function renderBoard(
   language: Language = 'en',
   auth: { email?: string; isAdmin?: boolean } = { email: MEMBER },
-  route = `/teams/${TEAM_ID}`,
+  route: InitialEntry = `/teams/${TEAM_ID}`,
 ) {
   await renderWithLanguage(
     <Routes>
@@ -1333,5 +1333,24 @@ describe('"Assigned to me" belongs to the visit', () => {
     await renderWithAddress(reloaded);
     expect(toggle()).toHaveAttribute('aria-pressed', 'false');
     expect(await tasksShown()).toHaveLength(2);
+  });
+
+  it("The dashboard's All my items turns it on", async () => {
+    await renderBoard(
+      'en',
+      { email: MEMBER },
+      {
+        pathname: `/teams/${TEAM_ID}`,
+        state: { from: { screen: 'dashboard', path: '/' }, mine: true },
+      },
+    );
+
+    expect(toggle()).toHaveAttribute('aria-pressed', 'true');
+    expect(await tasksShown()).toHaveLength(1);
+
+    // A reload drops the location state, and with it the filter.
+    cleanup();
+    await renderWithAddress('');
+    expect(toggle()).toHaveAttribute('aria-pressed', 'false');
   });
 });

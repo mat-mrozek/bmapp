@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { THEME_ATTRIBUTE } from '../src/theme/themes';
-import { signInAs } from './auth';
+import { ADMIN_EMAIL, signInAs } from './auth';
+import { apiAs, uniqueSuffix } from './api';
 
 const resolved = JSON.parse(
   readFileSync(resolve(process.cwd(), 'vendor/psei-ds/resolved/tokens.desktop.json'), 'utf8'),
@@ -30,10 +31,15 @@ async function loadedFamilies(page: Page): Promise<string[]> {
   });
 }
 
-test("Text is set in the design system's typefaces", async ({ page }) => {
+test("Text is set in the design system's typefaces", async ({ page, request }) => {
+  // A team's members, where the leader's mark is a code-like label; the
+  // dashboard has none.
+  const admin = await apiAs(request, ADMIN_EMAIL);
+  const name = `E2E Typefaces ${uniqueSuffix()}`;
+  const team = await admin.registerTeam(name, `e2e.typefaces.${uniqueSuffix()}@example.com`);
   await signInAs(page);
-  await page.goto('/');
-  await expect(page.locator('[aria-controls="account-menu"]')).toBeVisible();
+  await page.goto(`/teams/${team.id}/members`);
+  await expect(page.getByRole('heading', { name: `Members of ${name}` })).toBeVisible();
 
   const fonts = await page.evaluate(() => {
     const families = [...document.querySelectorAll('body *')]
@@ -43,7 +49,7 @@ test("Text is set in the design system's typefaces", async ({ page }) => {
   });
 
   expect(fonts.body.split(',')[0]?.replaceAll('"', '')).toBe('Plus Jakarta Sans');
-  // Code-like values (identifiers, figures in the old labels) are monospace.
+  // Code-like values (identifiers, the leader's mark) are monospace.
   expect(fonts.used.sort()).toEqual(['JetBrains Mono', 'Plus Jakarta Sans']);
   const loaded = await loadedFamilies(page);
   expect(loaded).toContain('Plus Jakarta Sans');
@@ -65,5 +71,41 @@ for (const theme of ['light', 'dark'] as const) {
     }));
     expect(painted.page).toBe(dsColour(theme, '--ds-surface-page'));
     expect(painted.scheme).toBe(theme);
+  });
+}
+
+/*
+ * Requirement: an open dialog dims the page. The backdrop is composed over the
+ * page's colour and the two are compared by relative luminance.
+ */
+for (const theme of ['light', 'dark'] as const) {
+  test(`The page is dimmed in either theme (${theme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await signInAs(page);
+    await page.goto('/');
+    await page.getByTestId('declarations-strip').click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+
+    const { seen, behind } = await page.evaluate(() => {
+      /** [r, g, b, a] in 0–1 from `rgb()`, `rgba()` or `color(srgb …)`. */
+      const parse = (colour: string): number[] => {
+        const numbers = (colour.match(/[\d.]+/g) ?? []).map(Number);
+        const [r = 0, g = 0, b = 0, a = 1] = numbers;
+        const scale = colour.startsWith('color(') ? 1 : 255;
+        return [r / scale, g / scale, b / scale, a];
+      };
+      const luminance = ([r = 0, g = 0, b = 0]: number[]) => {
+        const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+      };
+      const backdrop = document.querySelector('.MuiBackdrop-root:not(.MuiBackdrop-invisible)')!;
+      const pageColour = parse(getComputedStyle(document.body).backgroundColor);
+      const scrim = parse(getComputedStyle(backdrop).backgroundColor);
+      const alpha = scrim[3] ?? 0;
+      const composed = [0, 1, 2].map((i) => scrim[i]! * alpha + pageColour[i]! * (1 - alpha));
+      return { seen: luminance(composed), behind: luminance(pageColour) };
+    });
+
+    expect(seen).toBeLessThan(behind);
   });
 }

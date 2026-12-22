@@ -112,6 +112,7 @@ def test_a_proposed_date_is_listed_as_not_yet_opened(
         "pulse_answers": None,
         "members": None,
         "owing": None,
+        "own_metrics": [],
     }
 
 

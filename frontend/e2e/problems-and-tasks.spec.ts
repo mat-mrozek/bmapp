@@ -104,9 +104,9 @@ test('a member keeps a problem and its task to the archive in Polish', async ({
 
   // The dashboard lists it as assigned to the member.
   await page.goto('/');
-  const assigned = page.getByRole('region', { name: pl.itemsTile.assignedHeading });
+  const assigned = page.getByRole('region', { name: pl.assigned.heading });
   await expect(assigned.getByRole('link', { name: taskSummary })).toBeVisible();
-  await expect(assigned).toContainText(pl.items.overdue);
+  await expect(assigned).toContainText(pl.assigned.overdue);
 
   // Back at the board, the ball steps the task on to `check`.
   await page.goto(`/teams/${team.id}`);
@@ -172,19 +172,18 @@ test('a member keeps a problem and its task to the archive in Polish', async ({
   await page.reload();
   await expect(row).toBeVisible();
 
-  // The dashboard no longer lists it, and its funnel counts it as archived.
+  // The dashboard no longer lists it, and the team's row counts it as closed.
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: pl.itemsTile.heading })).toBeVisible();
-  await expect(assigned.getByText(pl.itemsTile.empty)).toBeVisible();
+  await expect(assigned.getByText(pl.assigned.empty)).toBeVisible();
   await expect(assigned.getByRole('link', { name: taskSummary })).toBeHidden();
-  const funnel = page.getByRole('region', { name: pl.itemsTile.heading });
-  const stage = (name: string) => funnel.getByRole('listitem').filter({ hasText: name });
-  await expect(stage(pl.itemsTile.stage_archived)).toContainText(
-    pl.itemsTile.split.replace('{{problems}}', '0').replace('{{tasks}}', '1'),
+  const teamRow = page
+    .getByRole('region', { name: pl.teamRows.heading })
+    .getByTestId('team-summary-row')
+    .filter({ hasText: `E2E Items ${suffix}` });
+  await expect(teamRow).toContainText(
+    pl.teamRows.active.replace('{{notStarted}}', '1').replace('{{inProgress}}', '0'),
   );
-  await expect(stage(pl.itemsTile.stage_open)).toContainText(
-    pl.itemsTile.split.replace('{{problems}}', '1').replace('{{tasks}}', '0'),
-  );
+  await expect(teamRow).toContainText(`1${pl.teamRows.closed}`);
 
   // A stranger reads the lists and the archive, with nothing to operate.
   await signInAs(page, stranger);

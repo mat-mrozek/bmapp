@@ -1,10 +1,10 @@
 /**
  * Requirement (dashboard): the dashboard identifies the signed-in person - by
- * display name and initials in the header, the email in the account menu.
+ * display name in the header, the email in the account menu.
  * See design D8 of add-dev-accounts-and-employee-names.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AccountControl } from './AccountControl';
 import { AuthContext } from '../features/auth/AuthProvider';
@@ -38,17 +38,16 @@ describe('the account control', () => {
     });
 
     const trigger = account('Jan Kowalski');
-    expect(trigger).toHaveTextContent('JK');
     expect(trigger).toHaveTextContent('Jan Kowalski');
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText('jan.kowalski@example.com')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: en.auth.signOut })).not.toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: en.auth.signOut })).not.toBeInTheDocument();
 
     await userEvent.click(trigger);
 
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('jan.kowalski@example.com')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: en.auth.signOut })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: en.auth.signOut })).toBeInTheDocument();
   });
 
   it('Stored names give the initials', async () => {
@@ -56,7 +55,8 @@ describe('the account control', () => {
       auth: { email: 'adam.walek@example.com', displayName: 'Adam Wałek', initials: 'AW' },
     });
 
-    expect(account('Adam Wałek')).toHaveTextContent('AWAdam Wałek');
+    // The header names the person; the initials travel in the summary.
+    expect(account('Adam Wałek')).toHaveTextContent(/^Adam Wałek$/);
   });
 
   it('signs out from its menu', async () => {
@@ -78,13 +78,13 @@ describe('the account control', () => {
     );
 
     await userEvent.click(account('Jan Kowalski'));
-    await userEvent.click(screen.getByRole('button', { name: en.auth.signOut }));
+    await userEvent.click(screen.getByRole('menuitem', { name: en.auth.signOut }));
 
     expect(signOut).toHaveBeenCalledOnce();
   });
 
-  // Escape and an outside click are the browser's own popover behaviour;
-  // e2e/sign-in-and-out.spec.ts proves them on Chromium.
+  // An outside click is MUI's menu behaviour; e2e/navigation.spec.ts proves
+  // it on Chromium.
 
   it('aria-expanded follows the menu', async () => {
     await renderWithLanguage(<AccountControl />, 'en', {
@@ -94,15 +94,15 @@ describe('the account control', () => {
     await userEvent.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
-    // However the browser closes it, the panel's toggle event folds it away.
-    document.getElementById('account-menu')!.hidePopover();
+    await userEvent.keyboard('{Escape}');
 
     expect(await screen.findByRole('button', { name: /^Account/ })).toHaveAttribute(
       'aria-expanded',
       'false',
     );
-    expect(screen.queryByText('jan.kowalski@example.com')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: en.auth.signOut })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole('menuitem', { name: en.auth.signOut })).not.toBeInTheDocument(),
+    );
   });
 
   it('names the account in Polish', async () => {
@@ -112,7 +112,7 @@ describe('the account control', () => {
 
     await userEvent.click(account('Jan Kowalski', pl.auth.accountLabel));
 
-    expect(screen.getByRole('button', { name: pl.auth.signOut })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: pl.auth.signOut })).toBeInTheDocument();
   });
 
   it('offers the sign-in and no identity when nobody is signed in', async () => {
@@ -136,7 +136,7 @@ describe('the account control', () => {
     );
     expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe('light');
     await userEvent.click(account('Jan Kowalski'));
-    const follow = screen.getByRole('checkbox', { name: en.theme.followSystem });
+    const follow = screen.getByRole('menuitemcheckbox', { name: en.theme.followSystem });
     expect(follow).not.toBeChecked();
 
     await userEvent.click(follow);
@@ -153,12 +153,29 @@ describe('the account control', () => {
       auth: { email: 'jan.kowalski@example.com' },
     });
     await userEvent.click(account('Jan Kowalski', pl.auth.accountLabel));
-    const follow = screen.getByRole('checkbox', { name: pl.theme.followSystem });
+    const follow = screen.getByRole('menuitemcheckbox', { name: pl.theme.followSystem });
     expect(follow).toBeChecked();
 
     await userEvent.click(follow);
 
     expect(follow).not.toBeChecked();
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
+  });
+
+  // Requirement (localization): A user can change the language.
+  it('The toggle is in the account menu', async () => {
+    await renderWithLanguage(<AccountControl />, 'en', {
+      auth: { email: 'jan.kowalski@example.com' },
+    });
+    expect(
+      screen.queryByRole('menuitem', { name: en.language.switchToPl }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(account('Jan Kowalski'));
+
+    const items = [...screen.getByRole('menu').querySelectorAll('[role^="menuitem"]')].map(
+      (item) => item.getAttribute('aria-label') ?? item.textContent,
+    );
+    expect(items).toEqual([en.theme.followSystem, en.language.switchToPl, en.auth.signOut]);
   });
 });

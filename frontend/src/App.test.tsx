@@ -1,6 +1,7 @@
 /**
- * The app-level scenarios: the language toggle is on the page whatever it
- * shows, and changing language does not throw away work in progress.
+ * The app-level scenarios: the language toggle, in the account menu, is on the
+ * page whatever it shows, and changing language does not throw away work in
+ * progress.
  * See "A user can change the language" in specs/localization/spec.md.
  *
  * Rendered at /teams, which is where the form these scenarios need lives now
@@ -15,6 +16,7 @@ import { changeLanguage } from './i18n';
 import { en } from './i18n/en';
 import { pl } from './i18n/pl';
 import type { Team } from './api/teams';
+import { dashboardSummary } from './features/dashboard/dashboardFixture';
 
 function team(name: string): Team {
   return {
@@ -28,6 +30,23 @@ function team(name: string): Team {
 
 const fetchMock = vi.fn();
 
+/** Every request answers `body`, except the dashboard summary the header reads. */
+function answer(body: unknown) {
+  fetchMock.mockImplementation((url: string) =>
+    Promise.resolve({
+      ok: true,
+      status: 200,
+      json: async () => (String(url).endsWith('/dashboard') ? dashboardSummary() : body),
+    } as Response),
+  );
+}
+
+/** Switch the language from the account menu. */
+async function switchLanguage(name: string) {
+  await userEvent.click(screen.getByRole('button', { name: /^(Account|Konto)/ }));
+  await userEvent.click(screen.getByRole('menuitem', { name }));
+}
+
 beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock);
   fetchMock.mockReset();
@@ -40,23 +59,20 @@ afterEach(() => {
 
 describe('App', () => {
   it('shows the language toggle above the page', async () => {
-    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => [] } as Response);
+    answer([]);
 
     await renderWithLanguage(<AppRoutes completeSignIn={async () => true} />, 'en', {
       route: '/teams',
       auth: { isAdmin: true },
     });
 
-    expect(screen.getByRole('button', { name: en.language.switchToPl })).toBeInTheDocument();
     expect(await screen.findByText(en.teams.empty)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /^Account/ }));
+    expect(screen.getByRole('menuitem', { name: en.language.switchToPl })).toBeInTheDocument();
   });
 
   it('retranslates the whole page when the language changes, with no reload', async () => {
-    fetchMock.mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => [team('Platform')],
-    } as Response);
+    answer([team('Platform')]);
 
     await renderWithLanguage(<AppRoutes completeSignIn={async () => true} />, 'en', {
       route: '/teams',
@@ -64,24 +80,20 @@ describe('App', () => {
     });
     await screen.findByRole('listitem');
 
-    await userEvent.click(screen.getByRole('button', { name: en.language.switchToPl }));
+    await switchLanguage(en.language.switchToPl);
 
     expect(await screen.findByRole('heading', { name: pl.teams.heading })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: pl.teams.register })).toBeInTheDocument();
     expect(screen.queryByText(en.teams.heading)).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: pl.language.switchToEn }));
+    await switchLanguage(pl.language.switchToEn);
 
     expect(await screen.findByRole('heading', { name: en.teams.heading })).toBeInTheDocument();
     expect(screen.queryByText(pl.teams.heading)).not.toBeInTheDocument();
   });
 
   it('keeps typed text and the loaded list across a language change', async () => {
-    fetchMock.mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => [team('Platform')],
-    } as Response);
+    answer([team('Platform')]);
 
     await renderWithLanguage(<AppRoutes completeSignIn={async () => true} />, 'en', {
       route: '/teams',

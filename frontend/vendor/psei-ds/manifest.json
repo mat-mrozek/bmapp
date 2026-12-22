@@ -50,7 +50,7 @@
         "adapters/flutter/fonts/"
       ],
       "platform": "Mobile (rozwiązany w generatorze)",
-      "testedWith": "analiza statyczna i flutter test nie uruchomione w środowisku wydania 0.14.0 (brak Fluttera); ostatnia analiza statyczna: Flutter 3.50, material_ui 1.12.0, Dart 3.14.2 (0.13.x)"
+      "testedWith": "analiza statyczna i flutter test nie uruchomione w środowisku wydań 0.14.0 i 0.14.1 (brak Fluttera); ostatnia analiza statyczna: Flutter 3.50, material_ui 1.12.0, Dart 3.14.2 (0.13.x)"
     }
   },
   "examples": [
@@ -63,6 +63,7 @@
     "assets/icons/psei/round-helicopter.svg"
   ],
   "changelog": {
+    "0.14.1": "Poprawka trybu Dark: scrim i cienie ciemne w obu motywach. Nowe tokeny scrim, shadow/key, shadow/ambient (Light jak dotąd, Dark navy/900 × 56 / 36 / 52 %); elevation/level1–4 i shadow/card/* zbudowane z nich; MUI MuiBackdrop i Angular .cdk-overlay-dark-backdrop na --ds-scrim. Jasny motyw i API bez zmian. Test kontraktu 890/890 (214 pomiarów w Dark). Szczegóły: RELEASE-NOTES.md.",
     "0.14.0": "Nowa skala typografii (display 32, h1–h6 24/20/18/16/14/12 SemiBold 140 %, body/compact 14; zmiana łamiąca, tabela migracji w RELEASE-NOTES.md). Tryb Dark: blok [data-ds-theme=\"dark\"] w ds.*.css (Alias Dark + ponowna deklaracja tokenów zależnych), dtcg/theme.light|dark.json, resolved klucz dark; MUI dsThemeWithDark / dsThemeWithPickersAndDark (colorSchemes, atrybut data-ds-theme), dsTheme bez zmian (tylko jasny); Angular DsColorSchemeService + DS_COLOR_SCHEME_SCRIPT, theme-type color-scheme; AG Grid browserColorScheme inherit. Komponenty: listItem size=small (MUI dense, Angular ds-list-small), toggleButton iconStyle i kciuk surface/raised / primary/subtle, tab iconEnd, link bez podkreślenia (hover), tytuły dialog/avatar h2. Poprawki: MUI DsNavGroup w Drawer, Angular chevron navGroup tone=default, Angular twoLine wyśrodkowany. Pominięte: charts/* (0.16.0). Test kontraktu 870/870 (204 pomiary w Dark).",
     "0.13.1": "Patch adaptera Angular Material: reguły o specyficzności stylów komponentów Materiala przegrywały (style komponentu wstrzykiwane później). Sidebar: pozycje co 52 px (gap spacing/1), padding navItem 12, ikona matListItemMeta primary/contrastText na surface/inverse. Menu: <mat-divider> bez marginesów 8 px, kolor border/subtle. Do tego: dialog bez dodatkowego 1 px pod tytułem, dateCalendar z gapem spacing/2 pod nagłówkiem, listItem threeLine w mat-action-list / mat-selection-list z wyśrodkowanym leading. Tokeny, MUI i Flutter bez zmian. Szczegóły: RELEASE-NOTES.md.",
     "0.13.0": "Kontekst tła tone=onPage: toggleButtonGroup ma tone default / onPage (Figma: onColor → onPage, segment toggleButton z osią tone). Adaptery MUI i Angular wybierają wygląd z kontekstu tła: w paper / card / dialog / menu tor surface/sunken i kciuk biały z elevation/level1, na tle strony tor surface/default z obrysem border/default i kciuk soft primary/opacity/12 (disabled wybrany surface/sunken). Atrybut data-ds-tone=\"default\" | \"onPage\" na własnych kontenerach. Wybrany disabled segment bez cienia (jak w Figmie). Tokeny bez zmian. Szczegóły: RELEASE-NOTES.md.",
@@ -82,8 +83,8 @@
     "0.1.0": "Pierwszy eksport tokenów."
   },
   "name": "psei-ds-tokens",
-  "version": "0.14.0",
-  "date": "2026-12-21",
+  "version": "0.14.1",
+  "date": "2026-12-22",
   "status": "pre-1.0, roboczy – nazwy mogą się zmienić",
   "source": {
     "figmaFileKey": "9QacDwhimRKFB3KenbBS3G",
@@ -91,9 +92,9 @@
   },
   "counts": {
     "Primitive": 143,
-    "Alias": 158,
+    "Alias": 161,
     "Scale": 28,
-    "Semantic": 165,
+    "Semantic": 168,
     "Shape": 52,
     "Typography": 53,
     "Platform": 8,

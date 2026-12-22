@@ -1,6 +1,6 @@
 name: psei_ds
 description: PSEI Design System dla Fluttera – tokeny, typografia, cienie, ikony własne i motyw (ThemeData) z Figmy.
-version: 0.14.0
+version: 0.14.1
 publish_to: none
 
 environment:

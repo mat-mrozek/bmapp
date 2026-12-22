@@ -87,7 +87,7 @@ describe('the signed-out panel', () => {
 
     // The account control names the person; signing out is in its menu.
     await userEvent.click(screen.getByRole('button', { name: 'Account: Bartek' }));
-    await userEvent.click(screen.getByRole('button', { name: en.auth.signOut }));
+    await userEvent.click(screen.getByRole('menuitem', { name: en.auth.signOut }));
     const requests = fetchMock.mock.calls.length;
 
     expect(boardHeading()).not.toBeInTheDocument();

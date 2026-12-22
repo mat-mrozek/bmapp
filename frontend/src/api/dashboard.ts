@@ -23,9 +23,8 @@ export interface LocalizedText {
 }
 
 export type TeamRole = 'leader' | 'deputy' | 'member';
-export type FunnelStageCode = 'open' | 'in_progress' | 'archived';
 export type ItemKind = 'problem' | 'task';
-export type ValueIcon = 'effectiveness' | 'passion' | 'innovation' | 'collaboration';
+export type ValueDomain = 'number' | 'rag';
 
 export interface CurrentUser {
   email: string;
@@ -38,19 +37,11 @@ export interface CurrentUser {
 /** One of the company's values, by name. */
 export interface Value {
   name: LocalizedText;
-  /** Which pictogram the value is drawn with. */
-  icon: ValueIcon;
 }
 
-/** The strategic declaration: the horizon it looks to, and what it says. */
-export interface Strategy {
-  horizon: LocalizedText;
-  statements: LocalizedText[];
-}
-
-/** The goals set for one horizon. */
+/** The goals set for one year; the catalogues word the headings around it. */
 export interface GoalGroup {
-  horizon: LocalizedText;
+  year: number;
   items: LocalizedText[];
 }
 
@@ -58,7 +49,6 @@ export interface Declarations {
   mission: LocalizedText;
   vision: LocalizedText;
   values: Value[];
-  strategy: Strategy;
   goals: GoalGroup[];
 }
 
@@ -66,6 +56,14 @@ export interface Declarations {
 export interface DashboardSchedule {
   weekday: number;
   start_time: string;
+}
+
+/** A team's problems and tasks; overdue ones are active ones past their due date. */
+export interface TeamItems {
+  not_started: number;
+  in_progress: number;
+  overdue: number;
+  closed: number;
 }
 
 export interface DashboardTeam {
@@ -79,6 +77,22 @@ export interface DashboardTeam {
    * else the date the schedule proposes, else none.
    */
   next_meeting_at: string | null;
+  /** How many members the team has now. */
+  members: number;
+  items: TeamItems;
+}
+
+/** An active metric the viewer owns on a meeting's team's board. */
+export interface OwnMetric {
+  id: string;
+  name: string;
+  /** The code of the project it belongs to: an identifier, set in the code typeface. */
+  project_code: string | null;
+  /** The name of the product it belongs to. */
+  product_name: string | null;
+  value_domain: ValueDomain;
+  /** Whether it has a value at the meeting. */
+  recorded: boolean;
 }
 
 /** One current or upcoming board meeting of one of the viewer's teams. */
@@ -108,18 +122,8 @@ export interface DashboardMeeting {
   members: number | null;
   /** People still owing a metric value or a pulse answer, each counted once. None when proposed. */
   owing: number | null;
-}
-
-export interface FunnelStage {
-  stage: FunnelStageCode;
-  problems: number;
-  tasks: number;
-}
-
-export interface Funnel {
-  /** How many of the user's teams the figures are counted across. */
-  scope_teams: number;
-  stages: FunnelStage[];
+  /** The viewer's own active metrics, in board order; empty when proposed. */
+  own_metrics: OwnMetric[];
 }
 
 export interface AssignedItem {
@@ -146,7 +150,6 @@ export interface DashboardSummary {
   teams: DashboardTeam[];
   /** By start, soonest first. */
   meetings: DashboardMeeting[];
-  funnel: Funnel;
   assigned_items: AssignedItem[];
 }
 

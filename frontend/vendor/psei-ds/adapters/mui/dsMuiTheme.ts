@@ -1,6 +1,6 @@
 /**
- * PSEI Design System – motyw MUI 0.14.0
- * Wygenerowane z tokenów DS (psei-ds 0.14.0). Nie edytuj ręcznie, zmień tokeny i wygeneruj ponownie.
+ * PSEI Design System – motyw MUI 0.14.1
+ * Wygenerowane z tokenów DS (psei-ds 0.14.1). Nie edytuj ręcznie, zmień tokeny i wygeneruj ponownie.
  * Przetestowane na @mui/material 9.5.0 + React 19.
  *
  * Wymaga załadowanego ds.desktop.css albo ds.mobile.css. Ten sam motyw działa na obu platformach:
@@ -1307,8 +1307,8 @@ export const dsThemeOptions: Parameters<typeof createTheme>[0] = {
       // actions=horizontal: do prawej, odstęp 8; actions=vertical: sx={{ flexDirection: 'column-reverse', alignItems: 'stretch' }}
       styleOverrides: { root: { padding: `${v('spacing-2')} 0 0`, gap: v('spacing-2'), '& > :not(style) ~ :not(style)': { marginLeft: 0 } } },
     },
-    // scrim: dark/opacity/36 pod dialogiem (i każdym modalem)
-    MuiBackdrop: { styleOverrides: { root: { '&:not(.MuiBackdrop-invisible)': { backgroundColor: v('dark-opacity-36') } } } },
+    // scrim: token scrim (ciemny w obu motywach) pod dialogiem i każdym modalem
+    MuiBackdrop: { styleOverrides: { root: { '&:not(.MuiBackdrop-invisible)': { backgroundColor: v('scrim') } } } },
   },
 };
 

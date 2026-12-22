@@ -1,6 +1,6 @@
 /**
- * PSEI Design System – motyw AG Grid (Theming API) 0.14.0
- * Wygenerowane z tokenów DS (psei-ds 0.14.0). Nie edytuj ręcznie, zmień tokeny i wygeneruj ponownie.
+ * PSEI Design System – motyw AG Grid (Theming API) 0.14.1
+ * Wygenerowane z tokenów DS (psei-ds 0.14.1). Nie edytuj ręcznie, zmień tokeny i wygeneruj ponownie.
  * Jedna konfiguracja dla React i Angular: ten plik importuje tylko z 'ag-grid-community'.
  *
  * Wymaga załadowanego ds.desktop.css (kolory i fonty idą przez var(--ds-*)).

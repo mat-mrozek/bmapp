@@ -85,7 +85,7 @@
     "card": {
       "ambient": {
         "$type": "color",
-        "$value": "{dark.opacity.12}",
+        "$value": "{shadow.ambient}",
         "$extensions": {
           "com.figma": {
             "collection": "Platform",
@@ -98,7 +98,7 @@
       },
       "key": {
         "$type": "color",
-        "$value": "{dark.opacity.8}",
+        "$value": "{shadow.key}",
         "$extensions": {
           "com.figma": {
             "collection": "Platform",

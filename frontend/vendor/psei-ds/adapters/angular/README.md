@@ -1,4 +1,4 @@
-# Adapter Angular Material (M3) 0.14.0
+# Adapter Angular Material (M3) 0.14.1
 
 Motyw `_ds-material.scss` i plik `ds-material.ts` (dyrektywy osi DS, `dsBreadcrumbs`, `provideDsMaterial()`) dla zespołu Angular. Zbudowane z komponentów w Figmie, tą samą metodą co adapter MUI. Przetestowane na Angular 22.2.3 i Angular Material 22.2.3: build aplikacji bez błędów i ostrzeżeń, odtworzenie ekranów `flights (DS)` i `logBook (DS)` oraz test kontraktu (pomiary komponentów względem Figmy) (`preview.flights.png`, `preview.logbook.png`, od 0.14.0 także `preview.*.dark.png`; kod w `examples/angular/`). Od 0.14.0 każdy pomiar koloru także w trybie Dark. Angular 22 wymaga Node.js 22.22.3+ albo 24.15+.
 
@@ -30,7 +30,7 @@ Ten sam skrypt jest w `ds-material.ts` jako stała `DS_COLOR_SCHEME_SCRIPT`. Apl
 
 - **Tylko na `<html>`.** Tokeny Angular Material są deklarowane na `html` i tam rozwiązują `var(--ds-*)`; atrybut na kontenerze przełączy tylko treść na tokenach `--ds-*`, nie komponenty Materiala.
 - **`theme-type: color-scheme`** (od 0.14.0, było `light`): role M3, których DS nie nadpisuje, idą przez `light-dark()` i przełączają się razem z `color-scheme`. Bez tego w trybie Dark zostałyby jasne.
-- Wartości Dark, które w Figmie wymagają jeszcze decyzji (cienie, scrim, `inverse/*` na jasnym `surface/inverse`): jak w README adaptera MUI, sekcja „Tryb Dark”.
+- Wartości Dark, które w Figmie wymagają jeszcze decyzji (`inverse/*` na jasnym `surface/inverse`): jak w README adaptera MUI, sekcja „Tryb Dark”.
 
 ## Checkbox i radio: jak uzyskano rozmiary
 
@@ -95,7 +95,7 @@ Mechanizm stanów M3 (półprzezroczysta warstwa w kolorze treści) to dokładni
 | ikony własne (`psei:*`) | `provideDsIcons()` + `<mat-icon svgIcon="psei:round-helicopter">` (nazwa jak w Figmie; literał SVG, bez HttpClient) |
 | `dialog` actions=horizontal / vertical | `MatDialog` + `mat-dialog-title` (styl `headings/h2`) / `mat-dialog-content` / `mat-dialog-actions`; vertical: klasa `ds-dialog-actions-vertical` |
 | style tekstu (od 0.14.0: `headings/display` 32, `h1`–`h6` 24 / 20 / 18 / 16 / 14 / 12, `body/compact` 14) | klasy z `css/typography.css`: `ds-typography-headings-display`, `ds-typography-headings-h1`, …, `ds-typography-body-compact`, `ds-typography-body-compactStrong`. Wybieraj według roli: tytuł ekranu h1, tytuł okna h2, tytuł sekcji w karcie h3 |
-| `scrim` | tło `.cdk-overlay-dark-backdrop` (`dark/opacity/36`) |
+| `scrim` | tło `.cdk-overlay-dark-backdrop` (`--ds-scrim`; od 0.14.1 ciemne w obu motywach). Własna `backdropClass` wyłącza tę regułę: ustaw wtedy `background: var(--ds-scrim)` |
 
 ## Znane różnice względem Figmy
 
