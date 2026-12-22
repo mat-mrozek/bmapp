@@ -1,136 +1,56 @@
 /*
- * The application's original tokens, in both themes: the styling of the pages
- * that have not moved to the PSEI design system yet (adopt-psei-design-system,
- * design decision 7). Removed when the last page has moved. The page
- * background and the typefaces already come from the design system.
+ * The base styles of the pages that have not moved to the PSEI design system
+ * yet. Their colours, corners and typefaces are the design system's, by these
+ * names, so the old stylesheets follow both of its themes with no palette of
+ * their own; only the type and spacing scales below are still the original
+ * ones. Removed when the last page has moved.
  *
- * The palettes come from the landing page mockup in mockups/. Two deliberate
- * departures from it, both recorded in the change's design.md:
- *
- *   - the smallest type is 11px, not 10px: several of those labels are the
- *     only thing naming a figure, and 10px at a secondary ink colour is not
- *     comfortable to read;
- *   - `--line-control` exists alongside `--line`. The mockup draws every
- *     border with one hairline. That is fine for a card edge, which is
- *     decorative, but a control has to be identifiable at 3:1, so buttons,
- *     inputs and anything else you can operate use the stronger token.
- *
- * Every colour is defined in both blocks. A token defined in only one theme
- * is a token that disappears in the other.
+ * A name goes when nothing reads it. contrast.test.ts holds every colour here
+ * to a design-system token and audits the pairs these pages draw.
  */
 
 html[data-ds-theme='dark'] {
   color-scheme: dark;
-
-  /* The page background is the design system's on every page already. */
-  --bg: var(--ds-surface-page);
-  --panel: #121a22;
-  --panel-2: #18222c;
-  --raise: rgba(255, 255, 255, 0.045);
-
-  --line: rgba(255, 255, 255, 0.09);
-  --line-2: rgba(255, 255, 255, 0.16);
-  --line-control: rgba(255, 255, 255, 0.42);
-
-  --ink: #e9eef4;
-  --ink-2: #aab6c3;
-  --ink-3: #9aa6b3;
-
-  --accent: oklch(0.72 0.11 250);
-  --accent-solid: oklch(0.5 0.14 255);
-  --on-accent-solid: #ffffff;
-  --good: oklch(0.75 0.14 150);
-  --warn: oklch(0.79 0.14 70);
-  --bad: oklch(0.72 0.15 25);
-
-  /* A metric's status: a dot, a line, or a badge's border and text. Colour is
-     never the only signal - the status is always in words too - but a mark
-     still has to be seen at 3:1, and a badge's text read at 4.5:1 on its tint. */
-  --status-green: oklch(0.75 0.14 150);
-  --status-amber: oklch(0.79 0.14 70);
-  --status-red: oklch(0.72 0.15 25);
-  /* The tile badge's colour when there is no number or no threshold. */
-  --status-none: #9aa6b3;
-  /* A badge's background: a faint tint of its status colour over the tile. */
-  --status-green-tint: oklch(0.75 0.14 150 / 0.14);
-  --status-amber-tint: oklch(0.79 0.14 70 / 0.14);
-  --status-red-tint: oklch(0.72 0.15 25 / 0.14);
-  --status-none-tint: rgba(154, 166, 179, 0.14);
-
-  --tile-configure: oklch(0.62 0.14 255);
-  --tile-prepare: oklch(0.65 0.14 170);
-  --tile-conduct: oklch(0.65 0.15 40);
-  --tile-browse: oklch(0.62 0.14 305);
-  --stage-open: oklch(0.62 0.17 25);
-  --stage-progress: oklch(0.72 0.15 80);
-  --stage-archived: oklch(0.68 0.14 150);
-
-  /* The PDCA ball: a ring filled a quarter per stage, solid once closed. The
-     stage is always named in words beside it; the marks are held to 3:1. */
-  --pdca-ring: #8fb0d4;
-  --pdca-done: oklch(0.75 0.14 150);
-
-  --tint: 10%;
-  --tint-2: 18%;
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
 html[data-ds-theme='light'] {
   color-scheme: light;
-
-  --bg: var(--ds-surface-page);
-  --panel: #ffffff;
-  --panel-2: #f1efe9;
-  --raise: rgba(20, 24, 28, 0.03);
-
-  --line: rgba(20, 24, 28, 0.11);
-  --line-2: rgba(20, 24, 28, 0.2);
-  --line-control: rgba(20, 24, 28, 0.52);
-
-  --ink: #14181c;
-  --ink-2: #4b555e;
-  --ink-3: #59636b;
-
-  --accent: oklch(0.48 0.16 258);
-  --accent-solid: oklch(0.48 0.16 258);
-  --on-accent-solid: #ffffff;
-  --good: oklch(0.46 0.13 150);
-  --warn: oklch(0.45 0.12 60);
-  --bad: oklch(0.5 0.18 25);
-
-  --status-green: oklch(0.46 0.13 150);
-  --status-amber: oklch(0.45 0.12 60);
-  --status-red: oklch(0.5 0.18 25);
-  --status-none: #59636b;
-  --status-green-tint: oklch(0.46 0.13 150 / 0.1);
-  --status-amber-tint: oklch(0.45 0.12 60 / 0.1);
-  --status-red-tint: oklch(0.5 0.18 25 / 0.1);
-  --status-none-tint: rgba(89, 99, 107, 0.1);
-
-  --tile-configure: oklch(0.62 0.14 255);
-  --tile-prepare: oklch(0.65 0.14 170);
-  --tile-conduct: oklch(0.65 0.15 40);
-  --tile-browse: oklch(0.62 0.14 305);
-  --stage-open: oklch(0.62 0.17 25);
-  --stage-progress: oklch(0.72 0.15 80);
-  --stage-archived: oklch(0.68 0.14 150);
-
-  --pdca-ring: oklch(0.5 0.11 255);
-  --pdca-done: oklch(0.46 0.13 150);
-
-  --tint: 12%;
-  --tint-2: 26%;
-  --shadow: 0 1px 2px rgba(20, 24, 28, 0.06);
 }
 
 :root {
-  /* The design system's typefaces, on the pages that have not moved yet too. */
+  --bg: var(--ds-surface-page);
+  --panel: var(--ds-surface-default);
+  /* A panel inside a panel: a table's header row, a form opened in a card. */
+  --panel-2: var(--ds-surface-sunken);
+
+  --line: var(--ds-border-default);
+  --line-control: var(--ds-border-strong);
+
+  --ink: var(--ds-text-primary);
+  --ink-2: var(--ds-text-secondary);
+
+  --accent: var(--ds-primary-main);
+  --warn: var(--ds-text-warning);
+  --bad: var(--ds-text-error);
+
+  /* A status as a mark: a dot, a bar, a gauge. Its word is always beside it. */
+  --status-green: var(--ds-success-main);
+  --status-amber: var(--ds-warning-main);
+  --status-red: var(--ds-error-main);
+  /* A status written as a word in its colour. */
+  --status-green-text: var(--ds-text-success);
+  --status-amber-text: var(--ds-text-warning);
+  --status-red-text: var(--ds-text-error);
+
   --font-sans: var(--ds-fontFamily), system-ui, sans-serif;
   --font-mono: var(--ds-fontFamilyCode), ui-monospace, monospace;
 
-  /* The mockup's 10px floor is raised to 11px. Nothing sits below it. */
+  --r-sm: var(--ds-radius-control);
+  --r-md: var(--ds-radius-card);
+  --r-lg: var(--ds-borderRadius-xl);
+  --r-pill: var(--ds-borderRadius-full);
+
   --fs-2xs: 0.6875rem;
-  --fs-xs: 0.71875rem;
   --fs-sm: 0.78125rem;
   --fs-base: 0.84375rem;
   --fs-md: 0.9375rem;
@@ -145,14 +65,6 @@ html[data-ds-theme='light'] {
   --sp-4: 16px;
   --sp-5: 20px;
   --sp-6: 26px;
-  --sp-7: 32px;
-
-  --r-sm: 7px;
-  --r-md: 11px;
-  --r-lg: 16px;
-  --r-pill: 24px;
-
-  --page-max: 1420px;
 }
 
 * {
@@ -186,6 +98,7 @@ dialog:modal {
 
 dialog::backdrop {
   overflow: hidden;
+  background: var(--ds-scrim);
   overscroll-behavior: contain;
 }
 

@@ -33,7 +33,7 @@
 
 .choice input {
   margin-top: 0.2em;
-  accent-color: var(--accent-solid);
+  accent-color: var(--accent);
 }
 
 .choiceHint {

@@ -224,7 +224,12 @@ export function BoardPage() {
       </Button>
     ) : (
       <Button
-        variant={recording === 'edit' ? 'contained' : 'outlined'}
+        // One filled action on the page: with the pulse form open, it is its submit.
+        variant={
+          recording === 'edit' && !(view === 'pulse' && mode === 'answer')
+            ? 'contained'
+            : 'outlined'
+        }
         size="medium"
         startIcon={recording === 'readOnly' ? <ListAltRoundedIcon /> : <EditRoundedIcon />}
         onClick={() => setSearch({ meeting: shown.id, mode: 'record' })}

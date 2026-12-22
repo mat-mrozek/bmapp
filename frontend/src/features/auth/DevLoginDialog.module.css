@@ -7,15 +7,11 @@
 .dialog {
   width: min(26rem, calc(100vw - 2 * var(--sp-4)));
   padding: 0;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--r-lg);
   background: var(--panel);
   color: var(--ink);
-  box-shadow: var(--shadow);
-}
-
-.dialog::backdrop {
-  background: rgb(0 0 0 / 55%);
+  box-shadow: var(--ds-elevation-level4);
 }
 
 .form {
@@ -47,7 +43,7 @@
   padding: 8px var(--sp-3);
   border: 1px solid var(--line-control);
   border-radius: var(--r-sm);
-  background: var(--panel-2);
+  background: var(--panel);
   color: var(--ink);
   font: inherit;
 }

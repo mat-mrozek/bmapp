@@ -24,18 +24,15 @@ const EXEMPT = [/^ds\//, /^test\//, /\.test\.tsx?$/];
  * no longer matches, so the list stays exact.
  */
 const LEGACY: Readonly<Record<string, number>> = {
-  'components/Modal.module.css': 1,
   // The language toggle's flags: pictures of flags, not interface colours.
   'components/flags.tsx': 7,
-  'features/auth/DevLoginDialog.module.css': 2,
+  'features/auth/DevLoginDialog.module.css': 1,
   'features/board/pulse/pulse.module.css': 2,
   'features/meetings/meetings.module.css': 1,
   'features/metrics/CreateMetricDialog.module.css': 1,
   'features/projectsAndProducts/DetailPage.module.css': 1,
   'features/projectsAndProducts/ProjectsAndProductsPage.module.css': 1,
   'features/teams/teams.module.css': 4,
-  'styles/controls.module.css': 4,
-  'styles/theme.css': 66,
 };
 
 function filesUnder(directory: string): string[] {

@@ -34,14 +34,20 @@ async function loadedFamilies(page: Page): Promise<string[]> {
 }
 
 test("Text is set in the design system's typefaces", async ({ page, request }) => {
-  // A team's members, where the leader's mark is a code-like label; the
-  // dashboard has none.
+  // A team's projects, where a project's code is an identifier.
   const admin = await apiAs(request, ADMIN_EMAIL);
   const name = `E2E Typefaces ${uniqueSuffix()}`;
   const team = await admin.registerTeam(name, `e2e.typefaces.${uniqueSuffix()}@example.com`);
+  const { code } = await admin.addProject(team.id, {
+    code: `TF-${uniqueSuffix()}`,
+    name: 'Typefaces',
+    manager_email: ADMIN_EMAIL,
+    start_date: organizationToday(),
+    end_date: addDays(organizationToday(), 30),
+  });
   await signInAs(page);
-  await page.goto(`/teams/${team.id}/members`);
-  await expect(page.getByRole('heading', { name: `Members of ${name}` })).toBeVisible();
+  await page.goto(`/teams/${team.id}/projects-and-products`);
+  await expect(page.getByText(code)).toHaveCSS('font-family', /^"?JetBrains Mono/);
 
   const fonts = await page.evaluate(() => {
     const families = [...document.querySelectorAll('body *')]
@@ -51,7 +57,7 @@ test("Text is set in the design system's typefaces", async ({ page, request }) =
   });
 
   expect(fonts.body.split(',')[0]?.replaceAll('"', '')).toBe('Plus Jakarta Sans');
-  // Code-like values (identifiers, the leader's mark) are monospace.
+  // Identifiers alone are monospace.
   expect(fonts.used.sort()).toEqual(['JetBrains Mono', 'Plus Jakarta Sans']);
   const loaded = await loadedFamilies(page);
   expect(loaded).toContain('Plus Jakarta Sans');
