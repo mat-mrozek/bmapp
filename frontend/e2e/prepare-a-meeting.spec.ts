@@ -235,28 +235,15 @@ test('the host checks readiness and chases who still owes data', async ({
   await expect(row).toContainText(fill(en.upcoming.owing_other, { count: '3' }));
   await expect(row).not.toContainText('@');
   await row.getByRole('link', { name: en.upcoming.readiness }).click();
-  await expect(page).toHaveURL(/#readiness$/);
+  await expect(page).toHaveURL(/\/recording\?meeting=/);
 
-  // 4. The panel, scrolled into view, lists the remaining gaps and who owes them.
-  // Check readiness opens the panel expanded, though it is collapsed by default.
-  const panel = page.locator('#readiness');
-  await expect(panel).toBeInViewport();
-  const summary = panel.getByRole('button', {
-    name: fill(en.readiness.owing_other, { count: '3' }),
-  });
-  await expect(summary).toHaveAttribute('aria-expanded', 'true');
-  await expect(panel.getByText(fill(en.readiness.owing_other, { count: '3' }))).toBeVisible();
-  const missing = panel.getByRole('region', { name: en.readiness.metricsHeading });
-  await expect(missing.getByRole('listitem').filter({ hasText: 'Lead time' })).toContainText(
-    displayName(other),
-  );
-  await expect(missing.getByRole('listitem').filter({ hasText: 'Open bugs' })).toContainText(
-    en.readiness.noOwner,
-  );
-  const unanswered = panel.getByRole('region', { name: en.readiness.pulseHeading });
-  await expect(unanswered.getByRole('listitem')).toHaveText([
-    displayName(host),
-    displayName(leader),
+  // 4. The recording view says who owes what, the most values first.
+  const panel = page.getByRole('region', { name: fill(en.readiness.owing_other, { count: '3' }) });
+  await expect(panel.getByRole('listitem')).toHaveText([
+    `${displayName(other)} · 1 value`,
+    `${displayName(host)} (you) · Pulse Check`,
+    `${displayName(leader)} · Pulse Check`,
+    'No owner · 1 value',
   ]);
 
   // 5. The addresses go to the clipboard, each once, in email order.
@@ -275,28 +262,20 @@ test('the host checks readiness and chases who still owes data', async ({
   await expect(main).not.toContainText('@');
   await expect(main).not.toContainText(NAMED);
   await expect(panel.getByRole('button', { name: en.readiness.copy })).toBeHidden();
-  await expect(panel).toContainText(fill(en.readiness.unanswered_other, { count: '2' }));
+  await expect(panel.getByRole('listitem')).toHaveText(['2 values, 2 Pulse Check answers']);
 
+  // The switch goes along to the board and its views.
+  await page.getByRole('link', { name, exact: true }).click();
+  await expect(hide).toBeChecked();
   await page.getByRole('tab', { name: /^Pulse Check/ }).click();
   await expect(page.getByRole('region', { name: en.pulse.view, exact: true })).toBeVisible();
   await expect(main).not.toContainText('@');
   await expect(main).not.toContainText(NAMED);
-
-  // Back on the metrics view the address no longer names the panel, so it is
-  // collapsed again until the host opens it.
   await page.getByRole('tab', { name: en.teamHeader.board, exact: true }).click();
-  await expect(panel).toBeVisible();
-  await expect(summary).toHaveAttribute('aria-expanded', 'false');
-  await summary.click();
-  await expect(summary).toHaveAttribute('aria-expanded', 'true');
-  await expect(panel.getByText(fill(en.readiness.unanswered_other, { count: '2' }))).toBeVisible();
-  await expect(main).not.toContainText('@');
-  await expect(main).not.toContainText(NAMED);
 
-  // Last week's meeting: past, so no panel, and still no name.
+  // Last week's meeting: still no name.
   await page.getByRole('button', { name: en.board.previousMeeting }).click();
   await expect(page).toHaveURL(/[?&]meeting=/);
-  await expect(panel).toBeHidden();
   await expect(page.getByText('Chase the data')).toBeVisible();
   await expect(main).not.toContainText('@');
   await expect(main).not.toContainText(NAMED);

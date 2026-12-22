@@ -137,7 +137,7 @@ The system SHALL return, for a metric, every meeting of its team in date order. 
 
 ### Requirement: The board page
 
-The system SHALL present a team's board at the team's own address. It SHALL show one meeting's metrics as tiles under the board's groups, in the board's order, with the ungrouped metrics last under a heading of their own and a group that shows no metric left out, each tile with its value, its status badge, its two change indicators and sparkline. A metric hidden on the board SHALL have no tile, and a group whose metrics are all hidden SHALL be left out. It SHALL move between the team's meetings, opening at its first meeting dated today or later, or else its latest. All text SHALL be in the active language.
+The system SHALL present a team's board at the team's own address. It SHALL show one meeting's metrics as tiles under the board's groups, in the board's order, with the ungrouped metrics last under a heading of their own and a group that shows no metric left out. A metric hidden on the board SHALL have no tile, and a group whose metrics are all hidden SHALL be left out. It SHALL move between the team's meetings, opening at its first meeting dated today or later, or else its latest. While the board loads it SHALL show placeholders, and when it cannot be loaded it SHALL say so and offer to try again. All text SHALL be in the active language.
 
 #### Scenario: The board opens on the coming meeting
 
@@ -168,6 +168,16 @@ The system SHALL present a team's board at the team's own address. It SHALL show
 
 - **WHEN** a board's group holds only hidden metrics
 - **THEN** the board shows no heading for that group
+
+#### Scenario: A board that cannot be loaded can be tried again
+
+- **WHEN** the meeting's board cannot be loaded and the viewer chooses "Try again" once the server answers
+- **THEN** the board first says it could not be loaded, and then shows the tiles
+
+#### Scenario: A team without meetings
+
+- **WHEN** the board of a team that has opened no meeting is displayed
+- **THEN** it says the team has no meetings yet and links to the meetings page, shows the problems and tasks, and offers neither recording values nor the presentation mode
 
 ### Requirement: The recording view
 
@@ -235,7 +245,7 @@ The system SHALL present, for a meeting that can be edited, a table listing ever
 
 ### Requirement: The metric detail
 
-The system SHALL present, for a metric, a trend chart over the team's meetings. The chart SHALL show each number coloured by its status, the threshold in force as a stepped line or band, and the target value in force, where the version has one, as a stepped line of its own. The detail SHALL also list the recorded values with their comments, the threshold history and the correction log.
+The system SHALL present, for a metric, a trend chart over the team's meetings. The chart SHALL show each number coloured by its status, the threshold in force as a stepped line or band, and the target value in force, where the version has one, as a stepped line of its own. The detail SHALL open with the metric's status at the meeting shown and what it is judged by: the full definition of the threshold in force, or for a RAG metric what its type says the colour means, where it does. It SHALL also list the recorded values with their comments, the threshold history and the correction log.
 
 #### Scenario: The chart shows a threshold change as a step
 
@@ -246,6 +256,16 @@ The system SHALL present, for a metric, a trend chart over the team's meetings. 
 
 - **WHEN** the detail of a metric is opened whose target value was 376 until a version with the target value 395 took effect
 - **THEN** the chart draws the target value as a line at 376 that steps to 395 at the meeting from which the new version applies, and the threshold zones step with it
+
+#### Scenario: The detail says what the status is judged by
+
+- **WHEN** the detail of a metric is opened whose threshold has the target value 10 with green and amber tolerances
+- **THEN** it names the status at the meeting shown and gives the threshold with the target value and both tolerances
+
+#### Scenario: The detail says what a RAG colour means
+
+- **WHEN** the detail of a red RAG metric is opened whose type says of red "The deadline or budget will be missed"
+- **THEN** it names the status "Red" with that text
 
 ### Requirement: The recording view has its own address
 
@@ -268,45 +288,27 @@ The system SHALL keep in the board's address whether the recording view of the m
 
 ### Requirement: The board's meeting navigator
 
-The system SHALL place the control for the previous meeting, the chooser of the meeting shown and the control for the next meeting on one line, the chooser no wider than its longest meeting label needs. They SHALL wrap onto separate lines only in a window too narrow to hold them side by side.
+The system SHALL place the control for the previous meeting, the chooser of the meeting shown and the control for the next meeting on one line, followed by the state of the meeting in one sentence: whether it is held, open or planned, with the relative day in brackets for one that is today or ahead, how many values are recorded and how many answered the pulse check. The chooser SHALL be a menu of the team's meetings, latest first, with the one shown marked.
 
 #### Scenario: The navigator stays on one line
 
 - **WHEN** a team's board is opened in a window 1280 pixels wide
 - **THEN** the previous control, the meeting chooser and the next control are on one line, and the chooser is narrower than the board's tile column
 
-### Requirement: The problems and tasks column is wider
+#### Scenario: A meeting is chosen from the menu
 
-The system SHALL keep the board within the same maximum width as the other pages, so a wide window centres it rather than stretching the metrics and the problems and tasks apart, and SHALL give the problems and tasks beside the tiles a column 20% wider than the other pages' side columns, between 21.6rem and 31.2rem. While the values are listed, the listing SHALL take the board's full width.
+- **WHEN** a viewer opens the meeting chooser and chooses an earlier meeting
+- **THEN** the board shows that meeting, and the address names it
 
-#### Scenario: The problems and tasks column is wider
+#### Scenario: The meeting's state is one sentence
 
-- **WHEN** a team's board is opened in a window 1920 pixels wide
-- **THEN** the problems and tasks column is 31.2rem wide and the board is no wider than the dashboard
+- **WHEN** the board shows, in Polish, a past meeting that still takes values with 6 of 7 recorded and 4 of 4 answers, and then one in five days with 2 of 7 and no answer
+- **THEN** the first reads "Zakończone · wpisano 6 z 7 wyników · Pulse Check 4 z 4" and the second "Otwarte (za 5 dni) · wpisano 2 z 7 wyników · Pulse Check 0 z 4"
 
-#### Scenario: The recording view takes the full width
+#### Scenario: A meeting that takes no values says so
 
-- **WHEN** a member opens the recording view in a window 1920 pixels wide
-- **THEN** no problems and tasks column is shown, and the recording table is as wide as the board
-
-### Requirement: The view switch counts the recorded metrics
-
-The system SHALL caption the board's switch to the metrics with how many active metrics have a value recorded at the meeting shown out of how many there are, as the switch to the pulse check is captioned with the answers received out of the members.
-
-#### Scenario: The metrics switch shows the count
-
-- **WHEN** the board of a meeting with 14 active metrics, 12 of them with a number, is displayed in English
-- **THEN** the switch to the metrics reads "Metrics 12/14"
-
-#### Scenario: The count follows a recorded value
-
-- **WHEN** a member records a number for one of the two missing metrics at that meeting
-- **THEN** the switch to the metrics reads "Metrics 13/14" without reloading the page
-
-#### Scenario: The count follows a RAG value
-
-- **WHEN** a member records `green` for a missing RAG metric at a meeting reading "Metrics 12/14"
-- **THEN** the switch to the metrics reads "Metrics 13/14" without reloading the page
+- **WHEN** the board shows a past meeting that no longer takes values
+- **THEN** its state says it is held and read-only
 
 ### Requirement: The recording view's fields
 
@@ -360,143 +362,6 @@ The system SHALL list a metric's recorded values in the detail as a grid with on
 - **WHEN** the detail of a metric with no recorded value is opened
 - **THEN** the detail says there are no values yet instead of an empty grid
 
-### Requirement: A tile's status badge
-
-The system SHALL show, in a tile's top-right corner, a badge outlined in the tile's status colour, or in grey with no number or no threshold: a solid border and text in that colour on a faint tint of it, in both themes. It SHALL name the threshold's target value, or its boundaries when it has none or it is 0, or read "No threshold", or for a RAG metric "RAG status". A colour set by hand SHALL be marked beside it. The tile SHALL NOT print the threshold definition elsewhere.
-
-#### Scenario: The badge names the target value
-
-- **WHEN** a tile is shown for a metric that is green against a threshold with the target value 72.3 and the unit "%"
-- **THEN** its badge is outlined green, with green text on a faint green tint, and reads "Target: 72.3 %" in English and "Cel: 72,3 %" in Polish
-
-#### Scenario: A version without a target value names its boundaries
-
-- **WHEN** a tile is shown for a `lower_is_better` metric whose threshold in force has the green boundary 5 and no target value
-- **THEN** its badge reads "Target: ≤ 5"
-
-#### Scenario: A band without a target value names the band
-
-- **WHEN** a tile is shown for a `within_band` metric whose threshold in force has the green band 90 to 110 and no target value
-- **THEN** its badge reads "Target: 90–110"
-
-#### Scenario: No number makes the badge grey
-
-- **WHEN** a tile is shown for a metric with a threshold and no number at the meeting
-- **THEN** its badge is outlined grey and still names the target
-
-#### Scenario: A metric without a threshold
-
-- **WHEN** a tile is shown for a metric with no threshold in force
-- **THEN** its badge is outlined grey and reads "No threshold"
-
-#### Scenario: The badge is legible in both themes
-
-- **WHEN** the badge colours of every status are checked in the dark and the light theme
-- **THEN** each badge's text reaches a contrast of 4.5:1 against its tint over the tile, and its border 3:1 against the tile
-
-#### Scenario: The badge names the status in words
-
-- **WHEN** assistive technology reads the badge of a red tile whose colour was set by hand
-- **THEN** it announces the status "Red", that the colour was set by hand, and the target
-
-#### Scenario: The threshold is no longer printed on the tile
-
-- **WHEN** a tile is shown for a metric with a threshold
-- **THEN** the threshold's tolerances or boundaries do not appear as text on the tile outside its tooltip
-
-#### Scenario: A RAG metric's badge
-
-- **WHEN** a tile is shown for a RAG metric that is amber, and another for one with no value
-- **THEN** both badges read "RAG status", the first outlined amber and naming the status "Amber" to assistive technology, the second outlined grey
-
-### Requirement: The threshold definition over the badge
-
-For a RAG metric the tooltip SHALL hold the status and what its type says the colour means, and there SHALL be none without such a text, the badge then being plain text. Otherwise the system SHALL show, over a tile's badge, a tooltip with the tile's status and the full definition of the threshold in force, as the metric detail words it. The tooltip SHALL open when the badge is hovered, when it receives keyboard focus, and when it is pressed or tapped. It SHALL stay open while the pointer moves from the badge onto it, and close when the pointer and the focus have left both, on Escape, or on a click or tap elsewhere. It SHALL be drawn next to the badge and above every other part of the page, and at most one tile's tooltip SHALL be open at a time. The badge SHALL be a button named by its status and target that tells assistive technology whether its tooltip is shown.
-
-#### Scenario: Hovering the badge shows the threshold
-
-- **WHEN** a viewer hovers the badge of a tile whose threshold has the target value 10 with green and amber tolerances
-- **THEN** a tooltip shows the status and the threshold definition with the target value and both tolerances
-
-#### Scenario: Keyboard focus shows the threshold
-
-- **WHEN** a viewer moves the keyboard focus onto a tile's badge
-- **THEN** the same tooltip is shown, and assistive technology is told the badge, named by its status and target, is expanded
-
-#### Scenario: Tapping the badge shows the threshold
-
-- **WHEN** a viewer taps or presses a tile's badge
-- **THEN** the same tooltip is shown and stays open when the badge is pressed again
-
-#### Scenario: The tooltip can be hovered
-
-- **WHEN** a tile's tooltip is open and the viewer moves the pointer from the badge onto the tooltip
-- **THEN** the tooltip stays open
-
-#### Scenario: Escape closes the tooltip
-
-- **WHEN** a tile's tooltip is open and the viewer presses Escape
-- **THEN** the tooltip closes and the focus stays on the badge
-
-#### Scenario: The tooltip is not clipped
-
-- **WHEN** the tooltip of a badge in the last tile of a row is shown
-- **THEN** all its text is visible, not cut off by the tile, the board or the window
-
-#### Scenario: One tooltip at a time
-
-- **WHEN** a tile's tooltip is open and the viewer hovers another tile's badge
-- **THEN** only the second tile's tooltip is shown
-
-#### Scenario: A RAG metric's badge shows what the colour means
-
-- **WHEN** a viewer hovers the badge of a red tile whose type says of red "The deadline or budget will be missed"
-- **THEN** a tooltip shows the status "Red" and that text
-
-#### Scenario: A RAG metric's badge without a meaning has no tooltip
-
-- **WHEN** a viewer moves the keyboard focus through the tile of a RAG metric whose type says nothing of its colour
-- **THEN** its badge takes no focus and opens no tooltip
-
-### Requirement: A tile's two change indicators
-
-The system SHALL show on a tile two indicators: the change since the team's previous meeting and the change since its meeting four meetings earlier. Each SHALL show an arrow pointing up for a rise and down for a fall, with the signed difference in the metric's unit and decimals. For a RAG metric the arrow SHALL point up for a better status and down for a worse one, with the earlier status in place of the difference, worded as what it was, "was Red". The arrow SHALL be green for an improvement, red for a decline, and neutral for a band metric. No change SHALL show a level arrow, and no number to compare SHALL show a dash.
-
-#### Scenario: Both indicators for a one-sided metric
-
-- **WHEN** a `higher_is_better` metric is 90 at a meeting, 85 at the previous one and 95 four meetings earlier
-- **THEN** the tile shows a green up arrow with "+5" for the previous meeting and a red down arrow with "−5" for four meetings earlier
-
-#### Scenario: A band metric's arrows are neutral
-
-- **WHEN** a `within_band` metric rose by 4 since the previous meeting
-- **THEN** the tile shows a neutral up arrow with "+4", neither green nor red
-
-#### Scenario: No change shows a level arrow
-
-- **WHEN** a metric has the same number at a meeting and at the previous one
-- **THEN** the indicator for the previous meeting shows a neutral level arrow with "0"
-
-#### Scenario: Nothing to compare shows a dash
-
-- **WHEN** a metric has no number at the meeting four meetings earlier
-- **THEN** the indicator for four meetings earlier shows a dash and no arrow
-
-#### Scenario: The indicators are named in words
-
-- **WHEN** assistive technology reads a tile's indicators
-- **THEN** each is announced with what it compares to, the signed difference and whether it is better, worse or neither, in the active language
-
-#### Scenario: A RAG metric's indicators
-
-- **WHEN** a RAG metric is amber at a meeting, was red at the previous one and green four meetings earlier
-- **THEN** the tile shows a green up arrow with "was Red" for the previous meeting and a red down arrow with "was Green" for four meetings earlier
-
-#### Scenario: A RAG status that did not change
-
-- **WHEN** a RAG metric is green at a meeting and at the previous one
-- **THEN** the indicator for the previous meeting shows a neutral level arrow with "was Green"
-
 ### Requirement: Record a value at a meeting
 
 The system SHALL allow a value to be recorded for an active metric at a meeting of the same team. A value is an optional number, an optional comment, and an optional colour set by hand (green, amber or red). A RAG metric takes a RAG value in place of the number and the colour, as the `rag-metrics` capability sets. Recording again SHALL replace the value. The value SHALL carry who last recorded it and when, and SHALL be returned with its status.
@@ -540,3 +405,137 @@ The system SHALL allow a value to be recorded for an active metric at a meeting 
 
 - **WHEN** a number with an absolute value of 10^15 or more, or with more than 6 decimal places, is recorded
 - **THEN** it is rejected with `metric_value.out_of_range` against `value`
+
+### Requirement: The team's header and tabs
+
+The board SHALL open with the team's name, its leader, its number of members and its schedule, or that it has none. Beside them it SHALL offer the presentation mode, one action on the meeting's values and a "More" menu leading to the viewer's pulse check answer, where they may give one, the team's members and its projects and products. The action SHALL be "Record values", as the page's primary action, to a viewer who may record at the meeting shown; "Correct values" to an administrator at a meeting that takes no values; and "List of values" to anyone else. Below, tabs SHALL lead to the board, the pulse check with its answers counted, the archive with its items counted, the meetings and the team's settings.
+
+#### Scenario: The header describes the team
+
+- **WHEN** the board of a team led by Adam Walek with 4 members that meets on Mondays at 09:30 is displayed in Polish
+- **THEN** under the team's name it reads "Lider: Adam Walek · 4 osoby · spotkania w poniedziałki o 09:30"
+
+#### Scenario: Recording is the primary action
+
+- **WHEN** a member opens the board at a meeting that takes values
+- **THEN** "Record values" is the page's one filled action and opens the recording view of that meeting
+
+#### Scenario: A frozen meeting offers a list
+
+- **WHEN** a member, and then an administrator, opens the board at a meeting that takes no values
+- **THEN** the member is offered "List of values" and the administrator "Correct values", neither filled
+
+#### Scenario: The tabs count the answers and the archive
+
+- **WHEN** the board of a meeting with 3 of 4 pulse answers is displayed for a team with 2 archived items
+- **THEN** the tabs read "Pulse Check · 3/4" and "Archive · 2", and the Board tab is the one selected
+
+#### Scenario: The More menu leads to the team's other pages
+
+- **WHEN** a member opens the "More" menu at a meeting that takes answers
+- **THEN** it leads to their pulse check answer, the team's members and its projects and products
+
+### Requirement: The statuses are summed up and filtered
+
+The board SHALL say, above the tiles, how many of the metrics shown have each status that occurs: red, amber, green, no value, no threshold, in that order, each in words. It SHALL offer a filter between all tiles and those that need attention, the red and the amber ones, each captioned with its count. The filter SHALL start on all tiles and SHALL be in neither the address nor remembered storage. With nothing to show it SHALL say that no metric needs attention.
+
+#### Scenario: The statuses are counted
+
+- **WHEN** the board shows seven tiles: two amber, four green and one without a value
+- **THEN** it reads, in Polish, "2 Żółte", "4 Zielone" and "1 bez wyniku", and names no other status
+
+#### Scenario: Only what needs attention is shown
+
+- **WHEN** the viewer chooses "Needs attention" on a board with one red, two amber and four other tiles
+- **THEN** only the red and the two amber tiles are shown, under their own groups, and the filter reads "All · 7" and "Needs attention · 3"
+
+#### Scenario: Nothing needs attention
+
+- **WHEN** the viewer chooses "Needs attention" on a board whose tiles are all green
+- **THEN** the board says that no metric needs attention
+
+### Requirement: A tile's status chip
+
+The system SHALL show, in a tile's top-right corner, a chip with the tile's status in words and an icon in the status colour, neutral with no value or no threshold. A colour set by hand SHALL be said in the chip. Below the value the tile SHALL name the target of the threshold in force with the side it is met on, or its boundaries when it has no target value or it is 0, or that there is none, followed by the value's comment. A RAG metric's tile SHALL show the comment alone.
+
+#### Scenario: The chip names the status
+
+- **WHEN** tiles are shown for an amber metric, one without a number and one without a threshold
+- **THEN** their chips read "Amber", "No value" and "No threshold"
+
+#### Scenario: A colour set by hand is said in the chip
+
+- **WHEN** a tile is shown for a metric set to amber by hand
+- **THEN** its chip reads "Amber · by hand"
+
+#### Scenario: The tile names the target and the comment
+
+- **WHEN** a tile is shown for a `higher_is_better` metric in % with the target value 99.5, two decimals and the comment "Cluster restart"
+- **THEN** it reads "Target ≥ 99.50 % · “Cluster restart”" in English and "Cel ≥ 99,50 % · „Cluster restart”" in Polish
+
+#### Scenario: A version without a target value names its boundaries
+
+- **WHEN** a tile is shown for a `lower_is_better` metric whose threshold in force has the green boundary 5 and no target value, and for a `within_band` one with the green band 90 to 110
+- **THEN** they read "Target ≤ 5" and "Target 90–110"
+
+#### Scenario: A RAG metric's tile shows its comment
+
+- **WHEN** a tile is shown for a RAG metric that is amber with the comment "Supplier two weeks late"
+- **THEN** its chip reads "Amber" and the tile gives the comment and names no target
+
+### Requirement: A tile's change since the previous meeting
+
+The system SHALL show on a tile one change, since the team's previous meeting: an arrow for a rise, a fall or no change and the signed difference in the metric's unit and decimals, in percentage points for a metric in per cent. For a RAG metric the arrow SHALL point up for a better status and down for a worse one, with the earlier status in words. Whether the change is better or worse SHALL be given in words to assistive technology. A value with nothing to compare SHALL be named as such, and a tile without a value SHALL name who records it.
+
+#### Scenario: The change since the previous meeting is shown
+
+- **WHEN** a metric in % is 99.40 at a meeting and was 99.80 at the previous one
+- **THEN** its tile shows a falling arrow and "−0.40 pp since the previous"
+
+#### Scenario: No change is said in words
+
+- **WHEN** a metric, or a RAG metric, has the same value at a meeting and at the previous one
+- **THEN** its tile shows a level arrow and "no change since the previous"
+
+#### Scenario: A RAG metric's change names the earlier status
+
+- **WHEN** a RAG metric is amber at a meeting and was red at the previous one
+- **THEN** its tile shows a rising arrow and "was Red"
+
+#### Scenario: Better or worse is said in words
+
+- **WHEN** assistive technology reads the tile of a `lower_is_better` metric that fell by 1.8
+- **THEN** the change is announced as better
+
+#### Scenario: Nothing to compare
+
+- **WHEN** a metric has a value at a meeting and none at the previous one
+- **THEN** its tile says there is no previous value
+
+#### Scenario: A tile without a value names who records it
+
+- **WHEN** a tile is shown for a metric without a value owned by Ewa Nowak, and then names are hidden
+- **THEN** the tile shows a dash and "Recorded by: Ewa Nowak", and with names hidden it names no one
+
+### Requirement: A tile opens the metric's detail
+
+The whole tile SHALL be one control that opens the metric's detail, and closing the detail SHALL return the focus to it.
+
+#### Scenario: The tile opens the detail
+
+- **WHEN** a viewer chooses a tile, by pointer or keyboard, and closes the detail
+- **THEN** the metric's detail is shown, and afterwards the focus is on that tile
+
+### Requirement: The problems and tasks stand beside the tiles
+
+The system SHALL show the problems and tasks in a column of a fixed width beside the tiles, which take the rest of the window, and below them in a window too narrow for both. While the values are listed, the listing SHALL take the board's full width.
+
+#### Scenario: The lists stand beside the tiles
+
+- **WHEN** a team's board with at least three metrics in a group is opened in a window 1440 pixels wide
+- **THEN** three tiles stand in a row, and the problems and tasks stand to their right in a column 440 pixels wide
+
+#### Scenario: The recording view takes the full width
+
+- **WHEN** a member opens the recording view in a window 1920 pixels wide
+- **THEN** no problems and tasks column is shown, and the recording table is as wide as the board

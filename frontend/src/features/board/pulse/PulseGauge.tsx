@@ -34,7 +34,7 @@ export function PulseGauge({ average, status }: { average: string | null; status
       <path
         d="M22,100 A78,78 0 0 1 178,100"
         fill="none"
-        stroke="var(--line-2)"
+        stroke="var(--line)"
         strokeWidth="18"
         strokeLinecap="round"
       />
@@ -42,7 +42,7 @@ export function PulseGauge({ average, status }: { average: string | null; status
         <path
           d={`M22,100 A78,78 0 0 1 ${x.toFixed(1)},${y.toFixed(1)}`}
           fill="none"
-          stroke={statusColour(status) ?? 'var(--ink-3)'}
+          stroke={statusColour(status) ?? 'var(--ink-2)'}
           strokeWidth="18"
           strokeLinecap="round"
         />

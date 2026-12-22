@@ -174,8 +174,8 @@ The system SHALL show the chosen segment of a view switch, a pressed toggle butt
 
 #### Scenario: The chosen view is marked selected
 
-- **WHEN** a board is displayed with its metrics view chosen in the view switch
-- **THEN** the Metrics segment is shown in the selected state and reported as pressed, and the other segments are shown unselected and reported as not pressed
+- **WHEN** a board is displayed with all its tiles shown
+- **THEN** the filter's "All" segment is shown in the selected state and reported as pressed, and "Needs attention" is shown unselected and reported as not pressed
 
 #### Scenario: A filter on the page background stays visible
 
@@ -184,12 +184,12 @@ The system SHALL show the chosen segment of a view switch, a pressed toggle butt
 
 ### Requirement: Navigation is a link
 
-The system SHALL present a control that only leads to another page as a link, in the link colour and without a button's border and background. Two kinds remain drawn as buttons: a control that changes data before it leads anywhere, and the next step of a piece of work the design draws as a button, such as a task's action or Start meeting on a dashboard meeting row; to assistive technology these steps are still links.
+The system SHALL present a control that only leads to another page as a link, in the link colour and without a button's border and background. Two kinds remain drawn as buttons: a control that changes data before it leads anywhere, and the next step of a piece of work the design draws as a button, such as a task's action or Start meeting on a dashboard meeting row, or the board's presentation mode; to assistive technology these steps are still links.
 
 #### Scenario: The board's own links are links
 
 - **WHEN** a team's board is displayed
-- **THEN** the controls leading to its meetings page and its metric settings page are links without a button's border, and the meeting navigator's Previous and Next are outlined buttons
+- **THEN** the tabs leading to its meetings page and its settings are links without a button's border, and the meeting navigator's Previous and Next are outlined buttons
 
 #### Scenario: The meetings page's own links are links
 
@@ -199,7 +199,7 @@ The system SHALL present a control that only leads to another page as a link, in
 #### Scenario: No page draws a link as a button
 
 - **WHEN** any page of the application is displayed
-- **THEN** no control that only leads to another page carries a button's outline or the default marking, other than the next step of a piece of work on a dashboard meeting row
+- **THEN** no control that only leads to another page carries a button's outline or the default marking, other than the next step of a piece of work on a dashboard meeting row and the board's presentation mode
 
 #### Scenario: The dashboard's list links are links
 

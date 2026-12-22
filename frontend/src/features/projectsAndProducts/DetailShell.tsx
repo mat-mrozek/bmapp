@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { Metric, MetricGroup } from '../../api/metrics';
 import type { TeamDetail } from '../../api/teams';
+import { recordingPath } from '../board/recording/recordingLinks';
 import { BackLink } from '../../components/BackLink';
 import { ClipboardIcon } from '../../components/icons';
 import { isNotFound } from '../../i18n/apiErrors';
@@ -133,7 +134,7 @@ export function RecordLink({ teamId }: { teamId: string }) {
   const { t } = useTranslation();
   return (
     <p className={styles.note}>
-      <Link className={controls.link} to={`/teams/${encodeURIComponent(teamId)}?mode=record`}>
+      <Link className={controls.link} to={recordingPath(teamId)}>
         <ClipboardIcon />
         {t('projectsAndProducts.detail.recordValues')}
       </Link>

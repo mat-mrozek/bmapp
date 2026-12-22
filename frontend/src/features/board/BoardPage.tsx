@@ -3,14 +3,14 @@
  * tiles beside the team's problems and tasks, and the way between its
  * meetings, its pulse check, its archive and its other pages.
  *
- * The pulse check, the archive and the recording view keep their old look
- * under the new header until their own redesign (stages 5 and 7).
+ * The pulse check and the archive keep their old look under the new header
+ * until their own redesign.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   Link as RouterLink,
+  Navigate,
   useLocation,
-  useNavigate,
   useParams,
   useSearchParams,
 } from 'react-router';
@@ -19,7 +19,6 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
-import GridViewRoundedIcon from '@mui/icons-material/GridViewRounded';
 import ListAltRoundedIcon from '@mui/icons-material/ListAltRounded';
 import SlideshowRoundedIcon from '@mui/icons-material/SlideshowRounded';
 import { DsLink } from '../../../vendor/psei-ds/adapters/mui/DsLink';
@@ -53,8 +52,8 @@ import { LoadFailure, Notice } from './Notice';
 import { organizationToday } from './organizationDate';
 import { PulseView } from './pulse/PulseView';
 import { usePulse } from './pulse/usePulse';
-import { ReadinessPanel, showsReadiness } from './ReadinessPanel';
-import { RecordingView, type RecordingMode } from './RecordingView';
+import { RecordingDoneMessage } from './recording/RecordingDoneMessage';
+import { recordingPath } from './recording/recordingLinks';
 import { useBoard } from './useBoard';
 import { useHiddenNames } from './useHiddenNames';
 
@@ -94,25 +93,9 @@ export function BoardPage() {
   const all = meetings.data?.meetings ?? [];
   const shown = meetingShown(all, search.get('meeting'), today);
   const view = viewOf(search.get('view'));
-  // The open toggle lives in the address, so a reload or a shared link keeps it.
-  // A mode the view does not have is ignored; whether it can be used is
-  // decided where the view is drawn.
   const mode = search.get('mode');
-  // An address naming a list wants that list in view, and the lists are not
-  // drawn while the values are listed: the list wins and the mode is dropped,
-  // replacing the entry so going back does not return to the conflict (D5).
-  // An item's own fragment (`#task-<id>`) names its entry, which is in a list.
+  // An address naming a list or an item (`#tasks`, `#task-<id>`) wants the board.
   const namesList = /^#(problems|tasks|problem-.+|task-.+)$/.test(location.hash);
-  const navigate = useNavigate();
-  useEffect(() => {
-    if (!namesList || mode !== 'record') return;
-    const next = new URLSearchParams(search);
-    next.delete('mode');
-    void navigate(
-      { search: next.toString(), hash: location.hash },
-      { replace: true, state: location.state },
-    );
-  }, [namesList, mode, search, navigate, location.hash, location.state]);
   const board = useBoard(teamId, shown?.id);
   // What an item may be linked to; independent of the meeting shown.
   const boardMetrics = useMetrics(teamId);
@@ -121,6 +104,31 @@ export function BoardPage() {
   const archivedProblems = useProblems(teamId, 'archived').data;
   const archivedTasks = useTasks(teamId, 'archived').data;
   const teamPath = `/teams/${encodeURIComponent(teamId)}`;
+
+  // The recording view and its readiness panel used to be part of the board:
+  // their earlier addresses, bookmarked or sent to someone, lead to its page.
+  if (view === 'metrics' && !namesList && (mode === 'record' || location.hash === '#readiness')) {
+    return (
+      <Navigate
+        to={recordingPath(teamId, search.get('meeting') ?? undefined)}
+        state={location.state}
+        replace
+      />
+    );
+  }
+
+  // Both asked for: what the address names wins, and it stops asking for the other.
+  if (namesList && mode === 'record') {
+    const rest = new URLSearchParams(search);
+    rest.delete('mode');
+    return (
+      <Navigate
+        to={{ search: rest.toString(), hash: location.hash }}
+        state={location.state}
+        replace
+      />
+    );
+  }
 
   if (team.isPending || meetings.isPending) {
     return (
@@ -157,12 +165,6 @@ export function BoardPage() {
   const mayRecord = isAdmin || viewer !== undefined;
   // Membership alone: an administrator does not answer on a team's behalf.
   const mayAnswer = viewer !== undefined;
-  // Whether the board lists the values (recorded, corrected or read) rather
-  // than showing tiles. Not with a list named, which the effect above is about
-  // to settle, nor for a board with no metrics to list.
-  const listing =
-    view === 'metrics' && mode === 'record' && !namesList && board.data?.metrics.length !== 0;
-
   /** The address of one of the board's views, on the meeting shown. */
   function searchOf(next: BoardTab, extra: Record<string, string> = {}): string {
     const params = new URLSearchParams({
@@ -173,15 +175,11 @@ export function BoardPage() {
     return params.size > 0 ? `${teamPath}?${params.toString()}` : teamPath;
   }
 
-  /**
-   * Shows another meeting in the same view. The recording view stays open from
-   * meeting to meeting; any other mode belongs to the meeting it was set on.
-   */
+  /** Shows another meeting in the same view. */
   function show(meeting: Meeting) {
     setSearch({
       meeting: meeting.id,
       ...(view !== 'metrics' && { view }),
-      ...(view === 'metrics' && mode === 'record' && { mode }),
     });
   }
 
@@ -204,40 +202,28 @@ export function BoardPage() {
   // Recording is offered only to those who may record here: anyone on the
   // team inside the editing window, an administrator - as a correction -
   // outside it. Everyone else may still list the values.
-  const recording: RecordingMode = !board.data
-    ? 'readOnly'
-    : board.data.editable && mayRecord
-      ? 'edit'
-      : !board.data.editable && isAdmin
+  const values =
+    board.data?.editable && mayRecord
+      ? 'record'
+      : board.data && !board.data.editable && isAdmin
         ? 'correct'
-        : 'readOnly';
+        : 'list';
 
-  const valuesAction =
-    !shown || !board.data?.metrics.length ? null : listing ? (
-      <Button
-        variant="outlined"
-        size="medium"
-        startIcon={<GridViewRoundedIcon />}
-        onClick={() => setSearch({ meeting: shown.id })}
-      >
-        {t('board.showTiles')}
-      </Button>
-    ) : (
-      <Button
-        variant={recording === 'edit' ? 'contained' : 'outlined'}
-        size="medium"
-        startIcon={recording === 'readOnly' ? <ListAltRoundedIcon /> : <EditRoundedIcon />}
-        onClick={() => setSearch({ meeting: shown.id, mode: 'record' })}
-      >
-        {t(
-          recording === 'edit'
-            ? 'board.record'
-            : recording === 'correct'
-              ? 'board.correct'
-              : 'board.list',
-        )}
-      </Button>
-    );
+  const valuesAction = shown && board.data && board.data.metrics.length > 0 && (
+    <Button
+      component={RouterLink}
+      to={recordingPath(teamId, shown.id)}
+      state={hideNames ? { hideNames } : undefined}
+      // One filled action on the page: with the pulse form open, it is its submit.
+      variant={
+        values === 'record' && !(view === 'pulse' && mode === 'answer') ? 'contained' : 'outlined'
+      }
+      size="medium"
+      startIcon={values === 'list' ? <ListAltRoundedIcon /> : <EditRoundedIcon />}
+    >
+      {t(`board.${values}`)}
+    </Button>
+  );
 
   return (
     <Box component="main" sx={PAGE}>
@@ -292,15 +278,6 @@ export function BoardPage() {
             <HideNamesSwitch checked={hideNames} onChange={setHideNames} />
           </Box>
         )}
-        {view === 'metrics' && board.data && showsReadiness(board.data, today) && (
-          // Keyed so another meeting starts collapsed, as a view switch does.
-          <ReadinessPanel
-            key={board.data.meeting.id}
-            board={board.data}
-            pulse={pulse.data}
-            hideNames={hideNames}
-          />
-        )}
       </Box>
 
       {view === 'archived' ? (
@@ -322,14 +299,6 @@ export function BoardPage() {
           hideNames={hideNames}
           declined={declined}
           onDecline={decline}
-        />
-      ) : listing && board.data ? (
-        <RecordingView
-          key={board.data.meeting.id}
-          teamId={teamId}
-          board={board.data}
-          mode={recording}
-          hideNames={hideNames}
         />
       ) : (
         <>
@@ -388,6 +357,8 @@ export function BoardPage() {
           </Box>
         </>
       )}
+
+      <RecordingDoneMessage teamId={teamId} />
 
       {detail && (
         <MetricDetail

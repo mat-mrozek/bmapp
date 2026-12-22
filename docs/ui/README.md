@@ -13,7 +13,7 @@ Obraz jest kopią. Jeśli różni się od Figmy, rację ma Figma, a obraz trzeba
 | `pulpit-menu-zespoly-light.png` | 139:9795 | 139:10152 | Otwarte menu „Zespoły” w pasku aplikacji | każdy ekran | każdy ekran |
 | `deklaracje-okno-light.png` | 121:7643 | 121:7668 | Okno deklaracji firmy (klik w pasek deklaracji) | — | nakładka |
 | `tablica-light.png`, `tablica-dark.png` | 23:606 | 34:1457 | Tablica zespołu, spotkanie 08.12 | `/teams/:teamId` | `/teams/:teamId` |
-| `wpisz-wyniki-light.png`, `wpisz-wyniki-dark.png` | 64:1955 | 74:4864 | Wpisz wyniki, spotkanie przed terminem | widok na tablicy | do ustalenia w `redesign-recording-view` |
+| `wpisz-wyniki-light.png`, `wpisz-wyniki-dark.png` | 64:1955 | 74:4864 | Wpisz wyniki, spotkanie przed terminem | `/teams/:teamId/recording` | `/teams/:teamId/recording` |
 | `wpisz-wyniki-zamrozone-light.png` | 65:2986 | 74:5385 | Wpisz wyniki: spotkanie zamrożone, członek | j.w. | j.w. |
 | `wpisz-wyniki-korekta-light.png` | 66:2697 | 74:5713 | Wpisz wyniki: korekta administratora | j.w. | j.w. |
 | `wpisz-wyniki-komplet-light.png` | 67:3674 | 74:6195 | Wpisz wyniki: wszystko wpisane | j.w. | j.w. |

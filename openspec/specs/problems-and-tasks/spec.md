@@ -213,7 +213,7 @@ The system SHALL return a team's problems and, separately, its tasks, either the
 
 ### Requirement: The board shows the active problems and tasks
 
-The board page SHALL show, beside the tiles of the meeting shown, the team's active problems and its active tasks as two lists, in the order the system returns them. While the meeting's values are listed, recorded or corrected, the lists SHALL NOT be shown. Each entry SHALL show its summary, its responsible person, its due date with an overdue mark, and its stage. Entries raised at the meeting shown SHALL be marked new, and the count of items closed at it SHALL be shown.
+The board page SHALL show, beside the tiles of the meeting shown, the team's active problems and its active tasks as two lists, in the order the system returns them. While the meeting's values are listed, recorded or corrected, the lists SHALL NOT be shown. Each list SHALL have its count of active items beside its title. Each entry SHALL show its summary, its responsible person, its due date with an overdue mark, the metric or the problem it concerns, and its stage. Entries raised at the meeting shown SHALL be marked new, and the count of items closed at it SHALL be shown on the link to the archive.
 
 #### Scenario: The lists are shown
 
@@ -228,7 +228,7 @@ The board page SHALL show, beside the tiles of the meeting shown, the team's act
 #### Scenario: The overdue mark and the stage are not colour alone
 
 - **WHEN** an entry is overdue, and another is at the stage `do`
-- **THEN** the first is marked overdue in words, and the second's stage is named in words alongside its PDCA symbol
+- **THEN** the first is marked overdue in words, and the second's stage is named in words alongside its icon
 
 #### Scenario: New at this meeting
 
@@ -238,7 +238,7 @@ The board page SHALL show, beside the tiles of the meeting shown, the team's act
 #### Scenario: Closed at this meeting
 
 - **WHEN** the board shows a meeting at which two items were closed
-- **THEN** the board says that two items were closed at this meeting
+- **THEN** the board says that two items were closed at this meeting, on a link that leads to the archive
 
 #### Scenario: The lists do not depend on the meeting shown
 
@@ -249,35 +249,6 @@ The board page SHALL show, beside the tiles of the meeting shown, the team's act
 
 - **WHEN** a team has no active problems
 - **THEN** the problems list says so in the active language rather than showing an empty area
-
-### Requirement: Problems and tasks are added and changed in a dialog
-
-The board SHALL offer adding a problem and adding a task, each opening a dialog with the item's fields, and SHALL open the same dialog to change an entry. The stage SHALL also be movable to the next one from the entry itself. A problem's dialog SHALL offer raising a task from it. Due dates SHALL be shown in the active language's format.
-
-#### Scenario: A problem is added
-
-- **WHEN** a member adds a problem through the dialog with a summary and a reason
-- **THEN** it appears in the problems list without reloading the page
-
-#### Scenario: A stage is moved on from the list
-
-- **WHEN** a member activates the stage symbol of a task at `do`
-- **THEN** the task moves to `check`, and the list shows it there
-
-#### Scenario: Closing is confirmed
-
-- **WHEN** a member moves an entry to `act`, from the list or in the dialog
-- **THEN** the board asks them to confirm that the item will be archived, and only on confirmation does the item close and leave the list
-
-#### Scenario: A task is raised from a problem
-
-- **WHEN** a member chooses to raise a task from a problem's dialog and saves it
-- **THEN** the task is raised linked to that problem, and its entry names the problem it comes from
-
-#### Scenario: A rejection is shown in the active language
-
-- **WHEN** a member saves a dialog naming a responsible person who has meanwhile left the team
-- **THEN** the dialog stays open and shows the `item_responsible.not_member` message in the active language against the responsible person
 
 ### Requirement: The Archived view
 
@@ -365,110 +336,19 @@ The system SHALL accept as an item's metric only a metric of the item's team's b
 - **WHEN** a metric without values that a problem is linked to is deleted from the board
 - **THEN** the deletion succeeds and the problem carries no metric
 
-### Requirement: A step from the list shows that it is saving
-
-The board SHALL mark an entry's stage control as busy from the moment it is activated until the stage change succeeds or fails. While busy, the control SHALL keep focus and SHALL ignore further activations, so one activation moves the stage on by exactly one.
-
-#### Scenario: A second activation while saving is ignored
-
-- **WHEN** a member activates the stage control of a task at `plan` twice before the first change has been saved
-- **THEN** the control is marked busy and keeps focus, one change to `do` is sent, and the task ends at `do`
-
-#### Scenario: A failed step releases the control
-
-- **WHEN** a member steps a task whose change is rejected
-- **THEN** the control is no longer busy, the task shows its earlier stage, and the rejection is shown in the active language
-
 ### Requirement: A stage change on the list is announced
 
-The board SHALL announce, through a polite live region and in the active language, each stage change made from its lists: a step names the item's summary and its new stage, an undo names the stage it went back to, and a close says that the item was closed and archived.
+The board SHALL announce, through a polite live region and in the active language, each stage change made from its lists: a change names the item's summary and its new stage, and a close says that the item was closed and archived.
 
 #### Scenario: A step is announced
 
-- **WHEN** a member steps the task "Update the agenda" from `do` to `check` from the list
+- **WHEN** a member moves the task "Update the agenda" from `do` to `check` from its menu
 - **THEN** a polite live region reads that "Update the agenda" moved to Check, in the active language
 
 #### Scenario: A close is announced
 
 - **WHEN** a member confirms closing the problem "Builds are flaky" from the list
 - **THEN** a polite live region reads that "Builds are flaky" was closed and archived
-
-### Requirement: A step from the list can be undone
-
-After a step from an entry's stage control succeeds, the entry SHALL offer "Undo", which moves the item back to the stage it came from. It SHALL stay for 10 seconds, and beyond them for as long as it is hovered or focused. It SHALL go when undone, or when the viewer steps an item or opens a dialog. A close, a stage set in the dialog and an undo SHALL NOT offer it.
-
-#### Scenario: A mis-click is undone
-
-- **WHEN** a member steps a task from `plan` to `do` from the list and chooses "Undo"
-- **THEN** the task is at `plan` and still active, "Undo" is no longer offered, the move back is announced, and focus is on the task's stage control
-
-#### Scenario: Undo lapses after its time
-
-- **WHEN** a member steps a task from the list and neither hovers nor focuses "Undo" for 10 seconds
-- **THEN** "Undo" is no longer offered and the task stays at its new stage
-
-#### Scenario: Undo waits while it is focused
-
-- **WHEN** a member steps a task from the list and moves focus to "Undo" before 10 seconds have passed
-- **THEN** "Undo" is still offered after 10 seconds, for as long as it keeps focus
-
-#### Scenario: The next step replaces the undo
-
-- **WHEN** a member steps one task from the list and then steps another
-- **THEN** only the second task offers "Undo"
-
-#### Scenario: A close cannot be undone
-
-- **WHEN** a member confirms closing a task from the list
-- **THEN** no "Undo" is offered, and the task is archived
-
-#### Scenario: A stage set in the dialog offers no undo
-
-- **WHEN** a member changes a problem's stage from `check` to `plan` in its dialog and saves
-- **THEN** the problem's entry offers no "Undo"
-
-### Requirement: Focus has a place after an item closes
-
-When an item is closed from the board, from its stage control or its dialog, and leaves its list, the board SHALL move focus to the stage control of the entry now in its place. If there is none, focus SHALL move to the entry before it. If the list is now empty, focus SHALL move to the list's heading. Focus SHALL never fall back to the page as a whole.
-
-#### Scenario: Focus moves to the next entry
-
-- **WHEN** a member closes the first of three active tasks from its stage control
-- **THEN** focus is on the stage control of the task that is now first
-
-#### Scenario: Focus moves to the entry before
-
-- **WHEN** a member closes the last of three active tasks from its dialog
-- **THEN** focus is on the stage control of the task that is now last
-
-#### Scenario: Focus moves to the heading of an emptied list
-
-- **WHEN** a member closes the only active problem
-- **THEN** focus is on the problems list's heading, and the list says there are no problems
-
-### Requirement: The board shows only the viewer's items on request
-
-The board SHALL offer an "Assigned to me" toggle over its problems and tasks lists, off whenever the board is opened, unless it is opened from the dashboard's "All my items", which turns it on. On, both lists SHALL show only the active items the viewer is responsible for, in the same order, and a list with none SHALL say so. The toggle SHALL be in neither the address nor remembered storage, and SHALL leave the counts, the new marks and the closed count unchanged.
-
-#### Scenario: Only the viewer's items are shown
-
-- **WHEN** a member responsible for one of three active tasks and none of two active problems turns "Assigned to me" on
-- **THEN** the tasks list shows only that task, the problems list says no problems are assigned to the viewer, and each list still counts all its active items
-
-#### Scenario: The toggle starts off
-
-- **WHEN** a member turns "Assigned to me" on, leaves the board and opens it again, or reloads it
-- **THEN** the toggle is off and every active item is listed
-
-#### Scenario: The toggle states its state
-
-- **WHEN** "Assigned to me" is on
-- **THEN** the toggle is announced as pressed, and the lists are not told apart by colour alone
-
-#### Scenario: The dashboard's All my items turns it on
-
-- **WHEN** a member opens a team's board from "All my items" on the dashboard
-- **THEN** "Assigned to me" is on and both lists show only the viewer's active items; reloading the board turns it off
 
 ### Requirement: Raising a task does not discard a problem's edits
 
@@ -483,3 +363,99 @@ While a problem's dialog holds changes that are not saved, "Raise a task from th
 
 - **WHEN** a member opens a problem's dialog and changes nothing
 - **THEN** "Raise a task from this problem" opens a new task linked to that problem, and no hint is shown
+
+### Requirement: An entry is changed from its menu
+
+The board SHALL offer adding a problem and adding a task, each opening a dialog with the item's fields. Choosing an entry SHALL open the same dialog to change it. Each entry SHALL carry a menu that changes its stage to any other stage and opens the dialog. The stage shown on the entry SHALL NOT itself be a control. A problem's dialog SHALL offer raising a task from it. Due dates SHALL be shown as day and month.
+
+#### Scenario: A problem is added
+
+- **WHEN** a member adds a problem through the dialog with a summary and a reason
+- **THEN** it appears in the problems list without reloading the page
+
+#### Scenario: A stage is changed from the menu
+
+- **WHEN** a member opens the menu of a task at `do` and chooses `plan`
+- **THEN** the task moves to `plan`, and the list shows it there
+
+#### Scenario: Closing is confirmed
+
+- **WHEN** a member moves an entry to `act`, from its menu or in the dialog
+- **THEN** the board asks them to confirm that the item will be archived, and only on confirmation does the item close and leave the list
+
+#### Scenario: Choosing an entry opens it
+
+- **WHEN** a member chooses an entry's summary, or "Edit" in its menu
+- **THEN** the dialog opens with the item's fields
+
+#### Scenario: A task is raised from a problem
+
+- **WHEN** a member chooses to raise a task from a problem's dialog and saves it
+- **THEN** the task is raised linked to that problem, and its entry names the problem it comes from
+
+#### Scenario: A rejection is shown in the active language
+
+- **WHEN** a member saves a dialog naming a responsible person who has meanwhile left the team
+- **THEN** the dialog stays open and shows the `item_responsible.not_member` message in the active language against the responsible person
+
+### Requirement: A stage change from the menu shows that it is saving
+
+The board SHALL mark an entry's menu control as busy from the moment a stage is chosen until the change succeeds or fails, and SHALL ignore it meanwhile without taking the focus from it.
+
+#### Scenario: A second change while saving is ignored
+
+- **WHEN** a member chooses a stage for a task and activates its menu again before the change has been saved
+- **THEN** the control is marked busy and keeps focus, the menu does not open, and one change is sent
+
+#### Scenario: A failed change releases the control
+
+- **WHEN** a member changes the stage of a task and the change is rejected
+- **THEN** the control is no longer busy, the task shows its earlier stage, and the rejection is shown in the active language
+
+### Requirement: Focus stays in the list after an item closes
+
+When an item is closed from the board, from its menu or its dialog, and leaves its list, the board SHALL move focus to the menu control of the entry now in its place. If there is none, focus SHALL move to that of the entry before it. If the list is now empty, focus SHALL move to the list's heading. Focus SHALL never fall back to the page as a whole.
+
+#### Scenario: Focus moves to the next entry
+
+- **WHEN** a member closes the first of three active tasks from its menu
+- **THEN** focus is on the menu control of the task that is now first
+
+#### Scenario: Focus moves to the entry before
+
+- **WHEN** a member closes the last of three active tasks from its dialog
+- **THEN** focus is on the menu control of the task that is now last
+
+#### Scenario: Focus moves to the heading of an emptied list
+
+- **WHEN** a member closes the only active problem
+- **THEN** focus is on the problems list's heading, and the list says there are no problems
+
+### Requirement: Each list shows only the viewer's items on request
+
+Each of the board's two lists SHALL offer an "Only mine" toggle, off whenever the board is opened, unless it is opened from the dashboard's "All my items", which turns both on. On, the list SHALL show only the active items the viewer is responsible for, in the same order, and SHALL say so when there are none. The toggles SHALL be in neither the address nor remembered storage, and SHALL leave the counts, the new marks and the closed count unchanged.
+
+#### Scenario: Only the viewer's items are shown
+
+- **WHEN** a member responsible for one of three active tasks and none of two active problems turns "Only mine" on over both lists
+- **THEN** the tasks list shows only that task, the problems list says no problems are assigned to the viewer, and each list still counts all its active items
+
+#### Scenario: Each list has its own toggle
+
+- **WHEN** a member turns "Only mine" on over the tasks
+- **THEN** the problems list still shows every active problem
+
+#### Scenario: The toggle starts off
+
+- **WHEN** a member turns "Only mine" on, leaves the board and opens it again, or reloads it
+- **THEN** the toggle is off and every active item is listed
+
+#### Scenario: The toggle states its state
+
+- **WHEN** "Only mine" is on
+- **THEN** the toggle is announced as pressed, and the lists are not told apart by colour alone
+
+#### Scenario: The dashboard's All my items turns it on
+
+- **WHEN** a member opens a team's board from "All my items" on the dashboard
+- **THEN** both toggles are on and both lists show only the viewer's active items; reloading the board turns them off

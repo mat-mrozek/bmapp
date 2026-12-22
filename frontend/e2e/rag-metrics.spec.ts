@@ -55,23 +55,22 @@ test("a project's RAG status is added, recorded with its reason and shown on the
   // A member records red: nothing is saved until it has a comment.
   await signInAs(page, member);
   await page.goto(`/teams/${team.id}`);
-  await page.getByRole('button', { name: en.board.record }).click();
-  const status = page.getByRole('combobox', { name: `RAG status: ${label}` });
-  // Choosing an option does not focus the list, and it is leaving it that saves.
-  await status.focus();
-  await status.selectOption('red');
+  await page.getByRole('link', { name: en.board.record }).click();
+  await page
+    .getByRole('group', { name: `RAG status: ${label}` })
+    .getByRole('button', { name: en.status.red })
+    .click();
   const comment = page.getByRole('textbox', { name: `Comment: ${label}` });
-  await comment.click();
-  const waiting = page.getByText(en.rag.commentNeeded.replace('{{status}}', en.status.red));
+  const waiting = page.getByText(en.recording.addComment);
   await expect(waiting).toBeVisible();
-  await expect(meetingState(page)).toContainText('0 of 1');
+  await expect(page.getByText('0 of 1 recorded')).toBeVisible();
   await comment.fill(reason);
   await comment.blur();
   await expect(page.getByText(en.recording.saved).first()).toBeVisible();
   await expect(waiting).toBeHidden();
 
   // The tile says red and why, and the metric counts as recorded.
-  await page.getByRole('button', { name: en.board.showTiles }).click();
+  await page.getByRole('button', { name: en.recording.done }).click();
   const tile = metricTile(page, label);
   await expect(tile).toHaveAttribute('data-status', 'red');
   await expect(tile).toContainText(en.status.red);

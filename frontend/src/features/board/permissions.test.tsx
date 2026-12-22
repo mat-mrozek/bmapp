@@ -9,6 +9,7 @@ import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router';
 import { BoardPage } from './BoardPage';
+import { RecordingPage } from './recording/RecordingPage';
 import { MetricSettingsPage } from '../metrics/MetricSettingsPage';
 import { renderWithLanguage } from '../../test/render';
 import { en } from '../../i18n/en';
@@ -72,6 +73,7 @@ async function openBoard(auth: { email: string; isAdmin?: boolean }, meetingId: 
     <Routes>
       <Route path="/teams/:teamId" element={<BoardPage />} />
       <Route path="/teams/:teamId/metrics" element={<MetricSettingsPage />} />
+      <Route path="/teams/:teamId/recording" element={<RecordingPage />} />
     </Routes>,
     'en',
     { route: `/teams/${TEAM_ID}?meeting=${meetingId}`, auth },
@@ -81,9 +83,9 @@ async function openBoard(auth: { email: string; isAdmin?: boolean }, meetingId: 
 
 function recordingControls() {
   return {
-    record: screen.queryByRole('button', { name: en.board.record }),
-    correct: screen.queryByRole('button', { name: en.board.correct }),
-    list: screen.queryByRole('button', { name: en.board.list }),
+    record: screen.queryByRole('link', { name: en.board.record }),
+    correct: screen.queryByRole('link', { name: en.board.correct }),
+    list: screen.queryByRole('link', { name: en.board.list }),
   };
 }
 
@@ -123,8 +125,8 @@ describe('the board offers only what its viewer may do', () => {
     await openBoard({ email: ADMIN, isAdmin: true }, 'm-2026-09-30');
 
     expect(recordingControls().record).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: en.board.correct }));
-    expect(screen.getByLabelText(en.recording.reasonLabel)).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: en.board.correct }));
+    expect(await screen.findByLabelText(en.recording.reasonLabel)).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Value: Revenue' })).toBeInTheDocument();
   });
 

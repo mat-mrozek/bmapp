@@ -99,12 +99,12 @@ test('a metric type is defined, followed by a board, recorded there and detached
   // A member records a value at the coming meeting and sees it judged by the type.
   await signInAs(page, member);
   await page.goto(`/teams/${team.id}`);
-  await page.getByRole('button', { name: en.board.record }).click();
+  await page.getByRole('link', { name: en.board.record }).click();
   await page.getByRole('textbox', { name: caption(en.recording.valueLabel, { name }) }).fill('97');
   await page.getByRole('textbox', { name: caption(en.recording.commentLabel, { name }) }).click();
   await expect(page.getByText(en.recording.saved).first()).toBeVisible();
 
-  await page.getByRole('button', { name: en.board.showTiles }).click();
+  await page.getByRole('button', { name: en.recording.done }).click();
   const tile = metricTile(page, name);
   await expect(tile).toContainText('97.0%');
   await expect(tile).toHaveAttribute('data-status', 'amber');

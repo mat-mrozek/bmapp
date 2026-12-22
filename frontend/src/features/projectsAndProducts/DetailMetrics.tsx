@@ -29,7 +29,6 @@ import {
   describeThreshold,
   describeValue,
   StatusBadge,
-  statusColour,
 } from '../metrics/display';
 import { HiddenSwitch, MetricForm, type MetricDraft } from '../metrics/MetricForm';
 import { BoardThresholdDialog, BoardThresholdHistory } from '../metrics/MetricRow';
@@ -241,7 +240,7 @@ function DetailMetricRow({
                 <>
                   <span
                     className={styles.latestValue}
-                    style={latest.rag ? { color: statusColour(latest.rag) } : undefined}
+                    style={latest.rag ? { color: `var(--status-${latest.rag}-text)` } : undefined}
                   >
                     {describeValue(t, format, metric, latest)}
                   </span>

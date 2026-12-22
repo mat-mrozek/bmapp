@@ -196,15 +196,12 @@ for (const theme of THEMES) {
 
     test("the board's other states", async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto(`${boardOf(next)}#readiness`);
+      await page.goto(boardOf(next));
       await settle(page);
-      await shoot(page, theme, 'tablica-nadchodzace-gotowosc');
+      await shoot(page, theme, 'tablica-nadchodzace');
       await page.goto(boardOf(held) + '&view=pulse');
       await settle(page);
       await shoot(page, theme, 'tablica-pulse-check');
-      await page.goto(boardOf(held) + '&mode=record');
-      await settle(page);
-      await shoot(page, theme, 'tablica-wpisz-wyniki');
 
       const boards = '**/api/teams/*/meetings/*/board';
       const hold = () => new Promise<void>(() => undefined);

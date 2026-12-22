@@ -82,14 +82,13 @@ test('a member records values in Polish and sees them judged', async ({ page, re
   await page.goto(`/teams/${team.id}`);
 
   // The board opens on the coming meeting; the member records its values.
-  await page.getByRole('button', { name: pl.board.record }).click();
+  await page.getByRole('link', { name: pl.board.record }).click();
   await page.getByRole('textbox', { name: 'Wartość: Przychód' }).fill('95,3');
   await page.getByRole('textbox', { name: 'Komentarz: Przychód' }).click();
   await expect(page.getByText(pl.recording.saved).first()).toBeVisible();
   await page.getByRole('textbox', { name: 'Wartość: Otwarte błędy' }).fill('3');
-  await page
-    .getByRole('combobox', { name: 'Status: Otwarte błędy' })
-    .selectOption({ label: pl.status.red });
+  await page.getByRole('button', { name: /^Status: Otwarte błędy,/ }).click();
+  await page.getByRole('menuitemradio', { name: pl.status.red }).click();
   await page.getByRole('textbox', { name: 'Komentarz: Otwarte błędy' }).fill('Krytyczny błąd');
   // The hidden metric is listed for recording like any other.
   await page.getByRole('textbox', { name: 'Wartość: Zatrudnienie' }).fill('38');
@@ -124,7 +123,7 @@ test('a member records values in Polish and sees them judged', async ({ page, re
   await page.setViewportSize({ width: 1280, height: 900 });
 
   // Back on the board: the statuses, the target, the change and the colour set by hand.
-  await page.getByRole('button', { name: pl.board.showTiles }).click();
+  await page.getByRole('button', { name: pl.recording.done }).click();
   const tile = (name: string) => metricTile(page, name);
   await expect(tile('Przychód')).toContainText('95,3%');
   await expect(tile('Przychód')).toContainText(pl.status.green);
@@ -166,9 +165,9 @@ test('a member records values in Polish and sees them judged', async ({ page, re
   await page.getByRole('menuitemradio', { name: `${day}.${month}.` }).click();
   await expect(page).toHaveURL(new RegExp(`meeting=${older.id}$`));
   await expect(meetingState(page)).toContainText(pl.meetingBar.heldReadOnly);
-  await expect(page.getByRole('button', { name: pl.board.record })).toBeHidden();
-  await page.getByRole('button', { name: pl.board.list }).click();
-  await expect(page.getByText(pl.recording.readOnly)).toBeVisible();
+  await expect(page.getByRole('link', { name: pl.board.record })).toBeHidden();
+  await page.getByRole('link', { name: pl.board.list }).click();
+  await expect(page.getByText(pl.recording.frozenTitle)).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Wartość: Przychód' })).toBeHidden();
 });
 
@@ -217,7 +216,7 @@ test('a member derives a mean from two recorded values', async ({ page, request 
   );
   await signInAs(page, member);
   await page.goto(`/teams/${team.id}`);
-  await page.getByRole('button', { name: pl.board.record }).click();
+  await page.getByRole('link', { name: pl.board.record }).click();
 
   const field = (name: string) =>
     page.getByRole('textbox', { name: `Wartość: ${name}`, exact: true });
@@ -240,7 +239,7 @@ test('a member derives a mean from two recorded values', async ({ page, request 
   await expect(row('OTIF E').getByText(pl.recording.saved)).toBeVisible();
 
   // On the board, the derived number is a value like any other, judged by its threshold.
-  await page.getByRole('button', { name: pl.board.showTiles }).click();
+  await page.getByRole('button', { name: pl.recording.done }).click();
   const tile = metricTile(page, 'OTIF E');
   await expect(tile).toContainText('93,5%');
   await expect(tile).toHaveAttribute('data-status', 'amber');
@@ -305,7 +304,7 @@ test('a member derives a weighted mean in the full-width recording view', async 
   );
   await signInAs(page, member);
   await page.goto(`/teams/${team.id}`);
-  await page.getByRole('button', { name: pl.board.record }).click();
+  await page.getByRole('link', { name: pl.board.record }).click();
 
   // The groups head their metrics, in the board's order, the ungrouped last.
   const recording = page.getByRole('table');
@@ -331,7 +330,7 @@ test('a member derives a weighted mean in the full-width recording view', async 
 
   // A metric's details stay on one line: its threshold and previous number,
   // at least 60 characters, laid out as a single line box.
-  const meta = row('OTIF E').locator('[class*="_metricMeta_"]');
+  const meta = row('OTIF E').locator('[data-facts]');
   expect(((await meta.textContent()) ?? '').length).toBeGreaterThanOrEqual(60);
   const lines = await meta.evaluate((node) => {
     const range = document.createRange();
@@ -355,7 +354,7 @@ test('a member derives a weighted mean in the full-width recording view', async 
   await expect(row('OTIF E').getByText(pl.recording.saved)).toBeVisible();
 
   // The detail lists the sources the value came from, with their weights.
-  await page.getByRole('button', { name: pl.board.showTiles }).click();
+  await page.getByRole('button', { name: pl.recording.done }).click();
   await metricTile(page, 'OTIF E').getByRole('button').click();
   const detail = page.getByRole('dialog', { name: 'OTIF E' });
   await detail.getByText(pl.detail.sourcesHeading, { exact: true }).click();
@@ -425,22 +424,5 @@ test.describe("the board's layout", () => {
       .boundingBox())!;
     expect(lists.width).toBeCloseTo(440, 0);
     expect(lists.x).toBeGreaterThan(Math.max(...tiles.map(({ x, width }) => x + width)));
-  });
-
-  test('The recording view takes the full width', async ({ page, request }) => {
-    await page.setViewportSize({ width: 1920, height: 1080 });
-    await openBoard(page, request);
-
-    await page.getByRole('button', { name: en.board.record }).click();
-
-    const table = page.getByRole('table');
-    await expect(table).toBeVisible();
-    await expect(page.getByRole('complementary', { name: en.items.listsLabel })).toHaveCount(0);
-    const [tableBox, tabsBox] = [
-      (await table.boundingBox())!,
-      (await page.getByRole('navigation', { name: en.teamHeader.tabsLabel }).boundingBox())!,
-    ];
-    // As wide as the board, the region's own padding aside.
-    expect(tableBox.width).toBeGreaterThan(tabsBox.width - 64);
   });
 });
